@@ -44,10 +44,15 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Android keystore (sensitive — do not commit)
+# Android keystore (sensitive - do not commit)
 /android/app/release.keystore
 /android/app/release.keystore.b64
+/android/app/*.keystore
+/android/app/*.jks
 /android/key.properties
 
-# Environment variables (sensitive — do not commit)
+# Environment variables (sensitive - do not commit)
+# Release builds receive these through --dart-define instead; see
+# .github/workflows/build-apk.yml and lib/config/env.dart.
 .env
+*.env.local

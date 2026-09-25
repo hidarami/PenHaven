@@ -14,7 +14,13 @@ import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
+  // Release builds receive configuration through --dart-define, so a missing
+  // .env asset is a supported, fully-offline configuration.
+  try {
+    await dotenv.load(fileName: ".env");
+  } catch (_) {
+    debugPrint('[boot] no .env asset - using dart-define configuration only');
+  }
   await SupabaseService.initialize();
   await NotificationService.instance.init();
   unawaited(NotificationService.instance.requestPermission());

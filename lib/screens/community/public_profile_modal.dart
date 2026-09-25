@@ -151,7 +151,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
               Widget inner;
               if (hasSelfImg) {
                 inner = ClipOval(
-                  child: Image.file(File(selfPath!),
+                  child: Image.file(File(selfPath),
                       width: 80, height: 80, fit: BoxFit.cover),
                 );
               } else if (hasRemoteImg) {

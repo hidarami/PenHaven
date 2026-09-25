@@ -11,8 +11,8 @@ import '../../models/published_entry.dart';
 import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/image_service.dart';
-import '../../services/permission_service.dart';
+
+
 import '../../services/supabase_service.dart';
 import '../../theme/app_colors.dart';
 import 'community_entry_viewer.dart';

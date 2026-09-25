@@ -1,16 +1,16 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../config/env.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/story.dart';
 import '../models/entry.dart';
 import '../models/todo.dart';
-import '../models/time_capsule.dart';
 import '../models/published_entry.dart';
 import '../models/community_comment.dart';
+import 'backend_service.dart';
 
 // OAuth provider helper methods
 // ─────────────────────────────────────────────────────────────────────────────
@@ -25,17 +25,19 @@ import '../models/community_comment.dart';
 //   4. Enable email auth in Supabase Dashboard → Auth → Providers
 // ─────────────────────────────────────────────────────────────────────────────
 
-class SupabaseService {
+class SupabaseService implements BackendService {
   SupabaseService._();
   static final SupabaseService instance = SupabaseService._();
 
-  // ── Load credentials from .env file ─────────────────────────────────────────
-  static String get _supabaseUrl => dotenv.env['SUPABASE_URL'] ?? '';
-  static String get _supabaseAnonKey => dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+  // ── Credentials ─────────────────────────────────────────────────────────────
+  // Resolved from --dart-define first, then the optional .env asset.
+  // See lib/config/env.dart.
+  static String get _supabaseUrl => Env.supabaseUrl;
+  static String get _supabaseAnonKey => Env.supabaseAnonKey;
   // Web Client ID from Google Cloud Console — required so google_sign_in can
   // request an ID token that Supabase's signInWithIdToken() will accept.
   static String get _googleWebClientId =>
-      dotenv.env['GOOGLE_WEB_CLIENT_ID'] ?? '';
+      Env.googleWebClientId;
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> initialize() async {
@@ -342,25 +344,18 @@ class SupabaseService {
     }
   }
 
-  // ── Time Capsules ─────────────────────────────────────────────────────────
-
-  Future<void> upsertCapsule(TimeCapsule capsule) async {
-    if (!isAuthenticated) return;
-    try {
-      await _client?.from('time_capsules').upsert({
-        ...capsule.toMap(),
-        'user_id': userId,
-      });
-    } catch (e) {
-      debugPrint('[Supabase] upsertCapsule: $e');
-    }
-  }
   // ─────────────────────────────────────────────────────────────────────────
   // COMMUNITY
   // ─────────────────────────────────────────────────────────────────────────
 
+  @override
+  bool get isConfigured => isSupabaseConfigured;
+
+  /// Retained for existing call sites - prefer [isConfigured].
   bool get isSupabaseConfigured =>
+      _supabaseUrl.isNotEmpty &&
       _supabaseUrl != 'YOUR_SUPABASE_URL' &&
+      _supabaseAnonKey.isNotEmpty &&
       _supabaseAnonKey != 'YOUR_SUPABASE_ANON_KEY';
 
   Future<void> publishEntry({

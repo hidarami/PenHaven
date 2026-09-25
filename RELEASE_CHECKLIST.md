@@ -2,9 +2,13 @@
 
 Run through this before publishing a new version of PenHaven.
 
+CI (`.github/workflows/build-apk.yml`) enforces the first two items on every
+push and pull request via a `verify` job. Run them locally too — they are the
+cheapest possible bug filter.
+
 ## Code
-- [ ] `flutter analyze` — zero errors/warnings
-- [ ] `flutter test` — all tests pass (if present)
+- [ ] `flutter analyze` — no errors (skim the warnings too)
+- [ ] `flutter test` — all tests pass
 - [ ] Bump `version:` in `pubspec.yaml` (format `x.y.z+buildNumber`)
 - [ ] Update `CHANGELOG.md` with the new version's notes
 
@@ -23,6 +27,9 @@ Run through this before publishing a new version of PenHaven.
 - [ ] Toggle Sanctuary off/on in Settings, confirm published entries
       hide/reappear
 - [ ] Confirm mercy-rule archiving on an old to-do
+- [ ] Upgrade test: install over a previous build and confirm the app opens
+      (DB migration runs; the removed `time_capsules` table is dropped)
+- [ ] Backup & Export produces a JSON file, and restoring it succeeds
 
 ## Store readiness (Android)
 - [ ] Signed release keystore configured via GitHub secrets
@@ -30,10 +37,19 @@ Run through this before publishing a new version of PenHaven.
       flutter_launcher_icons`)
 - [ ] Privacy Policy URL ready for Play Console (host `PRIVACY.md`, e.g. via
       the GitHub Pages site)
-- [ ] Screenshots captured for store listing
+- [ ] Screenshots captured for store listing (also referenced from `README.md`)
+- [ ] Data Safety form completed in Play Console (no ads, no data sales;
+      Supabase + Open-Meteo + OpenStreetMap disclosed)
+- [ ] `LICENSE` present at the repo root
 
 ## Release
 - [ ] Tag the release: `git tag vX.Y.Z && git push origin vX.Y.Z`
 - [ ] Confirm GitHub Actions built and attached the APK to the new Release
 - [ ] Update the download website (`docs/index.html`) version label if shown
 - [ ] Announce 🎉
+
+## Backend cutover (only when migrating providers)
+
+See `MIGRATION_SUPABASE_TO_POCKETBASE.md`. Do not tag a release mid-cutover — run
+the full cutover test matrix against the new backend first, and keep
+`BACKEND=supabase` as the documented rollback.

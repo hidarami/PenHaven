@@ -25,7 +25,6 @@ class BackupService {
     'stories',
     'entries',
     'todos',
-    'time_capsules',
     'app_log',
     'entry_versions',
   ];
@@ -38,7 +37,7 @@ class BackupService {
     try {
       final db = await DatabaseHelper.instance.database;
       final backup = <String, dynamic>{
-        'version': 1,
+        'version': 2,
         'exportedAt': DateTime.now().toIso8601String(),
         'tables': <String, dynamic>{},
       };

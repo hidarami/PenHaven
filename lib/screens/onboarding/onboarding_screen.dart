@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/app_state.dart';
 import '../../theme/app_colors.dart';
-import '../home_screen.dart';
+
 import 'mode_choice_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────

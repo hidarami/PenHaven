@@ -156,7 +156,7 @@ class _EditorScreenState extends State<EditorScreen> {
     final isEmpty = _titleController.text.trim().isEmpty &&
         (_blocks.isEmpty ||
             _blocks.every(
-                (b) => b is TextBlock && (b as TextBlock).text.trim().isEmpty));
+                (b) => b is TextBlock && b.text.trim().isEmpty));
 
     // Reflection: ask to publish/keep-private/discard, or silently sync if
     // the user already chose Private up front (no need to ask again).

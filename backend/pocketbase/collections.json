@@ -1,0 +1,236 @@
+{
+  "_readme": [
+    "PenHaven - PocketBase collection definitions.",
+    "Import via PocketBase Admin UI -> Settings -> Import collections, or use",
+    "as the reference when creating collections by hand.",
+    "Mirrors DATABASE_SCHEMA.md minus the removed time_capsules table.",
+    "NOTE: PocketBase uses camelCase field names; the Dart adapter maps them to",
+    "the snake_case keys the existing models already emit (PublishedEntry.toMap()",
+    "etc). No model change is required."
+  ],
+  "_removed": {
+    "time_capsules": "Removed in app schema v8. Do not recreate."
+  },
+  "collections": [
+    {
+      "name": "stories",
+      "type": "base",
+      "comment": "Optional cloud mirror of a local Story row (lib/models/story.dart).",
+      "listRule": "user = @request.auth.id",
+      "viewRule": "user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": "user = @request.auth.id",
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "title", "type": "text", "required": true, "max": 500 },
+        { "name": "description", "type": "text", "max": 5000 },
+        { "name": "clientCreatedAt", "type": "text" },
+        { "name": "clientUpdatedAt", "type": "text" },
+        { "name": "isLocked", "type": "bool" },
+        { "name": "isDeleted", "type": "bool" },
+        { "name": "themeLock", "type": "text", "max": 20 },
+        { "name": "coverImage", "type": "text", "max": 500 }
+      ]
+    },
+    {
+      "name": "entries",
+      "type": "base",
+      "comment": "Optional cloud mirror of a local Entry row (lib/models/entry.dart).",
+      "listRule": "user = @request.auth.id",
+      "viewRule": "user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": "user = @request.auth.id",
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "story", "type": "relation", "required": true, "collectionId": "stories", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "title", "type": "text", "max": 500 },
+        { "name": "content", "type": "text", "max": 2000000 },
+        { "name": "blocksJson", "type": "json", "maxSize": 5000000 },
+        { "name": "clientCreatedAt", "type": "text" },
+        { "name": "clientUpdatedAt", "type": "text" },
+        { "name": "timeSpentSeconds", "type": "number" },
+        { "name": "moodColor", "type": "text", "max": 40 },
+        { "name": "headerImage", "type": "text", "max": 500 },
+        { "name": "headerImageRatio", "type": "text", "max": 20 },
+        { "name": "isDeleted", "type": "bool" },
+        { "name": "textAlignment", "type": "text", "max": 20 }
+      ]
+    },
+    {
+      "name": "todos",
+      "type": "base",
+      "comment": "Optional cloud mirror of a local Todo row (lib/models/todo.dart).",
+      "listRule": "user = @request.auth.id",
+      "viewRule": "user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": "user = @request.auth.id",
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "title", "type": "text", "required": true, "max": 500 },
+        { "name": "isCompleted", "type": "bool" },
+        { "name": "clientCreatedAt", "type": "text" },
+        { "name": "deadline", "type": "text" },
+        { "name": "isArchived", "type": "bool" },
+        { "name": "completedAt", "type": "text" }
+      ]
+    },
+    {
+      "name": "published_entries",
+      "type": "base",
+      "comment": "The Sanctuary feed. Publicly readable, owner-writable.",
+      "listRule": "isHidden = false || user = @request.auth.id",
+      "viewRule": "isHidden = false || user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": "user = @request.auth.id",
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "title", "type": "text", "max": 500 },
+        { "name": "content", "type": "text", "max": 2000000 },
+        { "name": "blocksJson", "type": "json", "maxSize": 5000000 },
+        { "name": "isAnonymous", "type": "bool" },
+        { "name": "displayName", "type": "text", "max": 200 },
+        { "name": "headerImage", "type": "text", "max": 500 },
+        { "name": "headerImageRatio", "type": "text", "max": 20 },
+        { "name": "category", "type": "text", "max": 80 },
+        { "name": "profileImageUrl", "type": "text", "max": 500 },
+        { "name": "clapCount", "type": "number" },
+        { "name": "commentCount", "type": "number" },
+        { "name": "isHidden", "type": "bool" }
+      ]
+    },
+    {
+      "name": "community_claps",
+      "type": "base",
+      "comment": "One row per (entry, user) - enforced by the unique index below.",
+      "listRule": "user = @request.auth.id",
+      "viewRule": "user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": null,
+      "deleteRule": "user = @request.auth.id",
+      "indexes": ["CREATE UNIQUE INDEX idx_clap_unique ON community_claps (entry, user)"],
+      "fields": [
+        { "name": "entry", "type": "relation", "required": true, "collectionId": "published_entries", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true }
+      ]
+    },
+    {
+      "name": "community_comments",
+      "type": "base",
+      "comment": "Open to read; author-writable. Replaces the Supabase increment_comment_count RPC with a server-side hook or client counter bump.",
+      "listRule": "",
+      "viewRule": "",
+      "createRule": "user = @request.auth.id",
+      "updateRule": null,
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "entry", "type": "relation", "required": true, "collectionId": "published_entries", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "body", "type": "text", "required": true, "max": 5000 },
+        { "name": "isAnonymous", "type": "bool" },
+        { "name": "displayName", "type": "text", "max": 200 },
+        { "name": "profileImageUrl", "type": "text", "max": 500 }
+      ]
+    },
+    {
+      "name": "write_backs",
+      "type": "base",
+      "comment": "Reflections: private drafts plus public responses to another entry.",
+      "listRule": "isPrivate = false || user = @request.auth.id || originAuthor = @request.auth.id",
+      "viewRule": "isPrivate = false || user = @request.auth.id || originAuthor = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": "user = @request.auth.id",
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "originEntry", "type": "relation", "required": true, "collectionId": "published_entries", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "inspiration", "type": "relation", "collectionId": "write_backs", "maxSelect": 1 },
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "originAuthor", "type": "relation", "collectionId": "_pb_users_auth_", "maxSelect": 1 },
+        { "name": "originAuthorName", "type": "text", "max": 200 },
+        { "name": "title", "type": "text", "max": 500 },
+        { "name": "content", "type": "text", "max": 2000000 },
+        { "name": "blocksJson", "type": "json", "maxSize": 5000000 },
+        { "name": "isPrivate", "type": "bool" },
+        { "name": "isAnonymous", "type": "bool" },
+        { "name": "displayName", "type": "text", "max": 200 },
+        { "name": "headerImage", "type": "text", "max": 500 },
+        { "name": "category", "type": "text", "max": 80 },
+        { "name": "clapCount", "type": "number" },
+        { "name": "replyCount", "type": "number" },
+        { "name": "originTitle", "type": "text", "max": 500 },
+        { "name": "originExcerpt", "type": "text", "max": 1000 },
+        { "name": "originHeaderImage", "type": "text", "max": 500 },
+        { "name": "inspirationAuthor", "type": "text", "max": 200 },
+        { "name": "inspirationTitle", "type": "text", "max": 500 },
+        { "name": "profileImageUrl", "type": "text", "max": 500 },
+        { "name": "isHidden", "type": "bool" }
+      ]
+    },
+    {
+      "name": "reflection_replies",
+      "type": "base",
+      "comment": "Replies to a reflection. Replaces the increment_reply_count RPC.",
+      "listRule": "",
+      "viewRule": "",
+      "createRule": "user = @request.auth.id",
+      "updateRule": null,
+      "deleteRule": "user = @request.auth.id",
+      "fields": [
+        { "name": "reflection", "type": "relation", "required": true, "collectionId": "write_backs", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "body", "type": "text", "required": true, "max": 5000 },
+        { "name": "isAnonymous", "type": "bool" },
+        { "name": "displayName", "type": "text", "max": 200 },
+        { "name": "profileImageUrl", "type": "text", "max": 500 }
+      ]
+    },
+    {
+      "name": "reflection_claps",
+      "type": "base",
+      "comment": "One row per (reflection, user).",
+      "listRule": "user = @request.auth.id",
+      "viewRule": "user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": null,
+      "deleteRule": "user = @request.auth.id",
+      "indexes": ["CREATE UNIQUE INDEX idx_reflection_clap_unique ON reflection_claps (reflection, user)"],
+      "fields": [
+        { "name": "reflection", "type": "relation", "required": true, "collectionId": "write_backs", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true }
+      ]
+    },
+    {
+      "name": "community_views",
+      "type": "base",
+      "comment": "Dedupes views per (entry, user) - backs getTotalUniqueViewsByUser().",
+      "listRule": "user = @request.auth.id",
+      "viewRule": "user = @request.auth.id",
+      "createRule": "user = @request.auth.id",
+      "updateRule": null,
+      "deleteRule": null,
+      "indexes": ["CREATE UNIQUE INDEX idx_view_unique ON community_views (entry, user)"],
+      "fields": [
+        { "name": "entry", "type": "relation", "required": true, "collectionId": "published_entries", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "user", "type": "relation", "required": true, "collectionId": "_pb_users_auth_", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "viewedAt", "type": "date" }
+      ]
+    },
+    {
+      "name": "featured_entries",
+      "type": "base",
+      "comment": "Curated spotlight. Writer access only - no client-side create/update.",
+      "listRule": "",
+      "viewRule": "",
+      "createRule": null,
+      "updateRule": null,
+      "deleteRule": null,
+      "fields": [
+        { "name": "entry", "type": "relation", "required": true, "collectionId": "published_entries", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "featuredUntil", "type": "date", "required": true }
+      ]
+    }
+  ]
+}

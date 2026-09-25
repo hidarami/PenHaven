@@ -200,7 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               height: bannerH,
                               width: double.infinity,
                               child: hasBanner
-                                  ? Image.file(File(bannerPath!),
+                                  ? Image.file(File(bannerPath),
                                       width: double.infinity,
                                       height: bannerH,
                                       fit: BoxFit.cover)
@@ -209,7 +209,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           ImageFiltered(
                                             imageFilter: ImageFilter.blur(
                                                 sigmaX: 44, sigmaY: 44),
-                                            child: Image.file(File(imagePath!),
+                                            child: Image.file(File(imagePath),
                                                 fit: BoxFit.cover),
                                           ),
                                           Container(
@@ -284,7 +284,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                                 child: ClipOval(
                                   child: hasImage
-                                      ? Image.file(File(imagePath!),
+                                      ? Image.file(File(imagePath),
                                           width: avatarD,
                                           height: avatarD,
                                           fit: BoxFit.cover)

@@ -1,5 +1,17 @@
 -- WARNING: This schema is for context only and is not meant to be run.
 -- Table order and constraints may not be valid for execution.
+--
+-- NOTE: `time_capsules` was removed in app schema v8 and is intentionally
+-- absent below.
+--
+-- NOTE: this file describes the Supabase project. PenHaven is planned to move to
+-- a self-hosted PocketBase backend, because the Supabase free tier pauses
+-- inactive projects and caps you at 2 active projects. Equivalent collection
+-- definitions live in backend/pocketbase/collections.json; see
+-- MIGRATION_SUPABASE_TO_POCKETBASE.md.
+--
+-- The local SQLite schema -- the real source of truth -- is defined in
+-- lib/data/database_helper.dart.
 
 CREATE TABLE public.stories (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -46,16 +58,6 @@ CREATE TABLE public.todos (
   completedat text,
   CONSTRAINT todos_pkey PRIMARY KEY (id),
   CONSTRAINT todos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
-);
-CREATE TABLE public.time_capsules (
-  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  message text NOT NULL,
-  createdat text NOT NULL,
-  openat text NOT NULL,
-  isopened integer NOT NULL DEFAULT 0,
-  CONSTRAINT time_capsules_pkey PRIMARY KEY (id),
-  CONSTRAINT time_capsules_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
 );
 CREATE TABLE public.published_entries (
   id uuid NOT NULL DEFAULT gen_random_uuid(),

@@ -131,24 +131,6 @@ class EntryDao {
     await db.delete('entries', where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Returns entries created on the same day-of-year as [date]
-  /// but in a different year. Used for Time Capsule "On this day" feature.
-  Future<List<Entry>> getTimeCapsuleEntries(DateTime date) async {
-    final db = await DatabaseHelper.instance.database;
-    // SQLite: strftime('%m-%d', createdAt) matches month-day
-    final monthDay =
-        '${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    final maps = await db.rawQuery(
-      '''SELECT * FROM entries
-         WHERE isDeleted = 0
-           AND strftime('%m-%d', createdAt) = ?
-           AND strftime('%Y', createdAt) != ?
-         ORDER BY createdAt DESC''',
-      [monthDay, date.year.toString()],
-    );
-    return maps.map(_rowToEntry).toList();
-  }
-
   /// Count of non-deleted entries in a story.
   Future<int> countByStory(String storyId) async {
     final db = await DatabaseHelper.instance.database;

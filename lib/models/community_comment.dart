@@ -19,9 +19,14 @@ class CommunityComment {
     this.profileImagePath,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  String get authorLabel => isAnonymous
-      ? 'Anonymous'
-      : (displayName?.isNotEmpty == true ? displayName! : 'A Writer');
+  /// Author name for the comment thread. Anonymous comments are always
+  /// "Anonymous", and a whitespace-only display name must never render as an
+  /// empty byline.
+  String get authorLabel {
+    if (isAnonymous) return 'Anonymous';
+    final name = displayName?.trim() ?? '';
+    return name.isEmpty ? 'A Writer' : name;
+  }
 
   factory CommunityComment.fromMap(Map<String, dynamic> map) =>
       CommunityComment(

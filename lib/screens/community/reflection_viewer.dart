@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../entry_read/entry_header_image.dart' show headerHeightForRatio;
 import 'package:flutter/services.dart';
@@ -17,7 +16,7 @@ import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/supabase_service.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_typography.dart';
+
 import '../../widgets/shared_widgets.dart';
 import '../../widgets/action_pill.dart';
 import '../editor/editor_canvas.dart';
@@ -25,7 +24,7 @@ import 'community_entry_viewer.dart'
     show SanctuaryShareSheet, CommunityEntryViewer;
 import 'reflection_editor_screen.dart';
 import 'write_back_sheet.dart';
-import '../../models/reflection.dart';
+
 import 'public_profile_modal.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -196,7 +195,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
   }
 
   void _showShareSheetForReflection(BuildContext context) {
-    final origin = widget.originEntry ??
+    final _origin = widget.originEntry ??
         PublishedEntry(
           id: _reflection.originEntryId,
           userId: '',

@@ -38,9 +38,13 @@ class PublishedEntry {
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now();
 
-  String get authorLabel => isAnonymous
-      ? 'Anonymous'
-      : (displayName?.isNotEmpty == true ? displayName! : 'A Writer');
+  /// Author name for the feed. Anonymous entries are always "Anonymous", and a
+  /// whitespace-only display name must never render as an empty byline.
+  String get authorLabel {
+    if (isAnonymous) return 'Anonymous';
+    final name = displayName?.trim() ?? '';
+    return name.isEmpty ? 'A Writer' : name;
+  }
 
   String preview([int length = 140]) {
     final plain = content

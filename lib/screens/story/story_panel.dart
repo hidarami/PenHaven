@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../models/entry.dart';
 import '../../models/story.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+
 import '../../services/image_service.dart';
 import '../../services/permission_service.dart';
 import '../../theme/app_colors.dart';
@@ -46,22 +46,6 @@ class _StoryPanelContentState extends State<_StoryPanelContent> {
   @override
   void initState() {
     super.initState();
-  }
-
-  Future<void> _addEntry(BuildContext context) async {
-    final appState = context.read<AppState>();
-    try {
-      final entry = await appState.createEntry();
-      if (!context.mounted) return;
-      final result = await Navigator.of(context).push<Entry>(
-        MaterialPageRoute(builder: (_) => EditorScreen(entry: entry)),
-      );
-      if (result != null && context.mounted) appState.refreshEntries();
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to add entry: $e')));
-    }
   }
 
   void _openEntry(BuildContext context, Entry entry) {

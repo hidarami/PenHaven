@@ -32,7 +32,6 @@ class _LibraryPanelState extends State<LibraryPanel>
     with TickerProviderStateMixin {
   _SortBy _sortBy = _SortBy.lastEdited;
   late final TabController _mainTab;
-  late final TabController _wbTab;
   bool _wbLoaded = false;
 
   @override
@@ -558,7 +557,7 @@ class _ReceivedReflectionCard extends StatelessWidget {
                   Widget avatar;
                   if (hasSelfImg) {
                     avatar = ClipOval(
-                      child: Image.file(File(selfImg!),
+                      child: Image.file(File(selfImg),
                           width: 18, height: 18, fit: BoxFit.cover),
                     );
                   } else {

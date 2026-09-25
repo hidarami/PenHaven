@@ -6,11 +6,9 @@ import '../services/supabase_service.dart';
 import '../models/story.dart';
 import '../models/entry.dart';
 import '../models/todo.dart';
-import '../models/time_capsule.dart';
 import '../data/story_dao.dart';
 import '../data/entry_dao.dart';
 import '../data/todo_dao.dart';
-import '../data/capsule_dao.dart';
 import '../services/notification_service.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -67,13 +65,6 @@ class AppState extends ChangeNotifier {
   List<Todo> get activeTodos => _activeTodos;
   List<Todo> get archivedTodos => _archivedTodos;
 
-  // ── Time Capsules ─────────────────────────────────────────────────────────
-  List<TimeCapsule> _timeCapsules = [];
-  List<Entry> _timeCapsuleEntries = []; // "On this day" entries
-
-  List<TimeCapsule> get timeCapsules => _timeCapsules;
-  List<Entry> get timeCapsuleEntries => _timeCapsuleEntries;
-
   // ── Story theme override ──────────────────────────────────────────────────
   String? _storyThemeOverride; // 'dark', 'light', or null
 
@@ -110,8 +101,6 @@ class AppState extends ChangeNotifier {
     await _loadStories();
     await _loadDeletedEntries();
     await _loadTodos();
-    await _loadTimeCapsules();
-    await _loadTimeCapsuleEntries();
     _isLoading = false;
     notifyListeners();
   }
@@ -508,53 +497,4 @@ class AppState extends ChangeNotifier {
     await _loadTodos();
     notifyListeners();
   }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // TIME CAPSULES
-  // ─────────────────────────────────────────────────────────────────────────
-
-  Future<void> _loadTimeCapsules() async {
-    _timeCapsules = await CapsuleDao.instance.getAllCapsules();
-    // Notify if any capsules are ready and not yet opened
-    final ready =
-        _timeCapsules.where((c) => c.isReadyToOpen && !c.isOpened).toList();
-    if (ready.isNotEmpty) {
-      NotificationService.instance.showTimeCapsuleReady(
-        ready.first.message,
-      );
-    }
-  }
-
-  Future<void> _loadTimeCapsuleEntries() async {
-    _timeCapsuleEntries =
-        await EntryDao.instance.getTimeCapsuleEntries(DateTime.now());
-  }
-
-  Future<void> addTimeCapsule({
-    required String message,
-    required DateTime openAt,
-  }) async {
-    final capsule = TimeCapsule(message: message, openAt: openAt);
-    await CapsuleDao.instance.insertCapsule(capsule);
-    _timeCapsules.add(capsule);
-    notifyListeners();
-  }
-
-  Future<void> openCapsule(String id) async {
-    await CapsuleDao.instance.markOpened(id);
-    final idx = _timeCapsules.indexWhere((c) => c.id == id);
-    if (idx != -1) {
-      _timeCapsules[idx] = _timeCapsules[idx].copyWith(isOpened: true);
-    }
-    notifyListeners();
-  }
-
-  Future<void> deleteCapsule(String id) async {
-    await CapsuleDao.instance.deleteCapsule(id);
-    _timeCapsules.removeWhere((c) => c.id == id);
-    notifyListeners();
-  }
-
-  List<TimeCapsule> get readyCapsules =>
-      _timeCapsules.where((c) => c.isReadyToOpen && !c.isOpened).toList();
 }

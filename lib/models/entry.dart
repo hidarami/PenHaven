@@ -166,7 +166,7 @@ class Entry {
   bool get hasImages => images.isNotEmpty;
   bool get hasHeaderImage => headerImage != null && headerImage!.isNotEmpty;
 
-  /// Time Capsule check: same day + month, different year.
+  /// Same day + month, in a different year.
   bool isSameDayAs(DateTime other) {
     return createdAt.day == other.day && createdAt.month == other.month;
   }

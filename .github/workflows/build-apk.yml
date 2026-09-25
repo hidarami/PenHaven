@@ -9,7 +9,38 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Gate: nothing is built or released unless the analyzer and the test suite
+  # are happy. --no-fatal-infos/--no-fatal-warnings keeps the gate on real
+  # errors while the legacy lint backlog is burned down.
+  verify:
+    name: Analyze & test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.41.9'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+
+      - name: Run tests
+        run: flutter test --no-pub
+
   build:
+    name: Build signed release APK
+    needs: verify
+    # Pull requests only run the gate above - no APK, no release.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
@@ -29,12 +60,6 @@ jobs:
           flutter-version: '3.41.9'
           cache: true
 
-      - name: Create .env file
-        run: |
-          echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" > .env
-          echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env
-          echo "GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}" >> .env
-
       - name: Install dependencies
         run: flutter pub get
 
@@ -51,8 +76,15 @@ jobs:
           storeFile=release.keystore
           EOF
 
+      # Configuration is injected at compile time so that no credentials file
+      # is ever written to disk or bundled into the APK. Read precedence is
+      # defined in lib/config/env.dart.
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
 
       - name: Rename APK
         run: |

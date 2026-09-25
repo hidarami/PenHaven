@@ -45,9 +45,6 @@ class EditorCanvas extends StatefulWidget {
 class EditorCanvasState extends State<EditorCanvas> {
   late List<EditorBlock> _blocks;
 
-  bool get _isReflectionEntry =>
-      _blocks.isNotEmpty && _blocks.first is ReflectionHeaderBlock;
-
   // Exposed for toolbar use
   List<EditorBlock> get blocks => _blocks;
   String textAlignment = 'justify';
@@ -1107,7 +1104,7 @@ class _YoutubeBlockWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mutedColor = isDark ? AppColors.mutedDark : AppColors.mutedLight;
+    final _mutedColor = isDark ? AppColors.mutedDark : AppColors.mutedLight;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

@@ -1,11 +1,16 @@
-import 'dart:io';
+
+// The inline comments sheet in this file is intentionally dormant: the backend
+// stays live but the sheet is not currently reachable from the UI. Kept for the
+// upcoming comments redesign instead of being deleted.
+// ignore_for_file: unused_element
+
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
+
 
 import '../../models/entry.dart';
 import '../../atmosphere/atmosphere_overlay.dart';

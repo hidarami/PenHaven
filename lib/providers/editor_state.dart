@@ -199,12 +199,6 @@ class EditorState extends ChangeNotifier {
   // ─────────────────────────────────────────────────────────────────────────
 
   static const List<int> _milestones = [500, 1000, 2000, 5000];
-  static const Map<int, String> _milestoneMessages = {
-    500: '500 words. keep going.',
-    1000: 'a thousand words. remarkable.',
-    2000: 'two thousand words. you\'re in it.',
-    5000: 'five thousand words. extraordinary.',
-  };
 
   void _checkWordMilestone(int count) {
     for (final m in _milestones) {

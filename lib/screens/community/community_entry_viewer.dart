@@ -1,3 +1,9 @@
+// The Sanctuary comments UI in this file is intentionally dormant: the backend
+// (BackendService.addCommunityComment / getCommunityComments) stays live, but
+// the comment widgets are not currently wired into the view tree. Kept for the
+// upcoming comments redesign instead of being deleted.
+// ignore_for_file: unused_element, unused_element_parameter
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -66,7 +72,6 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
 
   // Reflection detection — null means this is a regular entry, not a write back
   Map<String, dynamic>? _writeBackData;
-  bool _writeBackLoaded = false;
 
   // Reply state (used when this entry is a write back)
   List<CommunityComment> _replies = [];
@@ -363,7 +368,6 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     if (mounted) {
       setState(() {
         _writeBackData = wb;
-        _writeBackLoaded = true;
       });
     }
   }
@@ -414,7 +418,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     // Check if this entry has a local header image
-    final localImageExists = _entry.headerImage != null &&
+    final _localImageExists = _entry.headerImage != null &&
         _entry.headerImage!.isNotEmpty &&
         File(_entry.headerImage!).existsSync();
 
@@ -2102,7 +2106,7 @@ class _ReflectionsFeedSection extends StatelessWidget {
             final content = r['content'] as String? ?? '';
             final clapCount = (r['clap_count'] as int?) ?? 0;
             final replyCount = (r['reply_count'] as int?) ?? 0;
-            final createdAt = r['created_at'] != null
+            final _createdAt = r['created_at'] != null
                 ? DateTime.parse(r['created_at'] as String)
                 : DateTime.now();
 

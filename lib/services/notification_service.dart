@@ -7,7 +7,6 @@ import 'package:timezone/timezone.dart' as tz;
 // ─────────────────────────────────────────────────────────────────────────────
 // NOTIFICATION SERVICE
 // Handles local push notifications for:
-//   - Time capsules ready to open
 //   - Task deadlines (1h before)
 //
 // Uses flutter_local_notifications. No backend required.
@@ -34,7 +33,6 @@ class NotificationService {
   );
 
   // ── IDs ──────────────────────────────────────────────────────────────────
-  static const int _capsuleReadyId = 1001;
   static const int _taskBaseId = 3000; // task notifications start here
 
   Future<void> init() async {
@@ -107,17 +105,6 @@ class NotificationService {
       );
 
   // ── Immediate notifications ───────────────────────────────────────────────
-
-  Future<void> showTimeCapsuleReady(String preview) async {
-    if (!_initialized) await init();
-    final body = preview.length > 70 ? '${preview.substring(0, 70)}…' : preview;
-    try {
-      await _plugin.show(
-          _capsuleReadyId, '⏳ Time Capsule Ready', body, _details);
-    } catch (e) {
-      debugPrint('[NotificationService] showTimeCapsuleReady: $e');
-    }
-  }
 
   Future<void> showMilestone(int words) async {
     if (!_initialized) await init();

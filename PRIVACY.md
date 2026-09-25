@@ -12,7 +12,7 @@ By default, PenHaven is fully offline. The following never leave your
 device unless you explicitly enable cloud sync or publish something:
 
 - Your Stories and Entries (text, formatting, images)
-- Your To-Dos and Time Capsules
+- Your To-Dos
 - Your reading preferences, theme, and app settings
 - Your PIN (stored only as a salted, one-way cryptographic hash — never in
   plaintext or any reversible form)

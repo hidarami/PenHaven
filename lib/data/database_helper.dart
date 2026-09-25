@@ -12,7 +12,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static Database? _db;
-  static const int _version = 7;
+  static const int _version = 8;
   static const String _dbName = 'flow.db';
 
   Future<Database> get database async {
@@ -41,7 +41,6 @@ class DatabaseHelper {
     await _createStories(db);
     await _createEntries(db);
     await _createTodos(db);
-    await _createTimeCapsules(db);
     await _createAppLog(db);
     await _createEntryVersions(db);
   }
@@ -104,18 +103,6 @@ class DatabaseHelper {
     ''');
   }
 
-  Future<void> _createTimeCapsules(Database db) async {
-    await db.execute('''
-      CREATE TABLE time_capsules (
-        id TEXT PRIMARY KEY,
-        message TEXT NOT NULL,
-        createdAt TEXT NOT NULL,
-        openAt TEXT NOT NULL,
-        isOpened INTEGER NOT NULL DEFAULT 0
-      )
-    ''');
-  }
-
   Future<void> _createAppLog(Database db) async {
     await db.execute('''
       CREATE TABLE app_log (
@@ -154,6 +141,10 @@ class DatabaseHelper {
       // Safety check: ensure coverImage column exists
       await db.execute('ALTER TABLE stories ADD COLUMN coverImage TEXT');
     }
+    if (oldVersion < 8) {
+      // Time Capsules were removed from the app - drop the orphaned table.
+      await db.execute('DROP TABLE IF EXISTS time_capsules');
+    }
   }
 
   // ── Utility ───────────────────────────────────────────────────────────────
@@ -175,7 +166,6 @@ class DatabaseHelper {
     await db.delete('entries');
     await db.delete('stories');
     await db.delete('todos');
-    await db.delete('time_capsules');
     await db.delete('app_log');
   }
 

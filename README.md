@@ -78,7 +78,6 @@ Read the full [vision](vision.md) and [product philosophy](product.md).
 ### 🕰️ The Mercy Rule
 - Uncompleted to-dos fade away 48h after creation (24h after their deadline)
   instead of guilt-tripping you
-- "Time Capsule" letters to your future self, with "on this day" resurfacing
 
 ## Screenshots
 
@@ -124,47 +123,81 @@ Cloud sync and the Sanctuary community features require a free
 2. Run the schema in `DATABASE_SCHEMA.md` via the Supabase SQL editor
    (that file documents the tables — adapt as needed for your project).
 3. Enable **Email** auth under **Auth → Providers**.
-4. Update `lib/services/supabase_service.dart` with your project URL and
-   anon key:
-```dart
-   static const String _supabaseUrl = 'YOUR_SUPABASE_URL';
-   static const String _supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+4. Provide credentials at build time. Copy `.env.example` to `.env`, fill it
+   in, and run:
+```bash
+   flutter run --dart-define-from-file=.env
 ```
 5. (Optional) Deploy the `supabase/functions/share` Edge Function for rich
    link previews when sharing entries.
 
-Without Supabase configured, PenHaven works entirely offline — journaling,
+Configuration resolution lives in `lib/config/env.dart`: `--dart-define` wins,
+then the `.env` asset if one is bundled. `.env` is gitignored and is **never**
+bundled into a release APK — CI passes the same values as `--dart-define`.
+
+### Switching backends
+
+`BACKEND=supabase` (default) or `BACKEND=pocketbase`. The adapter seam is
+`lib/services/backend.dart`, the contract is
+`lib/services/backend_service.dart`, and PocketBase collection definitions ship
+in `backend/pocketbase/`. See
+[MIGRATION_SUPABASE_TO_POCKETBASE.md](MIGRATION_SUPABASE_TO_POCKETBASE.md).
+
+Without a backend configured, PenHaven works entirely offline — journaling,
 atmosphere, themes, fonts, PIN lock, and export all function with zero setup.
 
 ## Project Structure
 
 lib/
 ├── atmosphere/ # Time/weather-reactive painters & overlays
+├── config/ # Build-time configuration (env.dart)
 ├── data/ # SQLite DAOs + JSON backup/restore
 ├── models/ # Plain data models (Entry, Story, Todo, ...)
 ├── providers/ # App-wide state (Provider/ChangeNotifier)
 ├── screens/ # All UI, organized by feature area
-├── services/ # Image, lock, notification, permission, Supabase
+├── services/ # Image, lock, notification, backend adapters
 ├── theme/ # Colors & typography — single source of truth
 └── widgets/ # Shared, reusable widgets
 
+The local SQLite database is the source of truth. Cloud features sit behind
+`lib/services/backend_service.dart` and are resolved through
+`lib/services/backend.dart`, so the provider can change without touching a
+screen. PocketBase collection definitions live in `backend/pocketbase/`.
+
 See [information_architecture.md](information_architecture.md) for the full
-navigation map.
+navigation map, [MIGRATION_SUPABASE_TO_POCKETBASE.md](MIGRATION_SUPABASE_TO_POCKETBASE.md)
+for the backend plan, and [OBSERVABILITY.md](OBSERVABILITY.md) for launch
+telemetry and user-count strategy.
+
+## Testing & analysis
+
+```bash
+flutter analyze   # must report no errors
+flutter test      # 21 unit tests, no device or network required
+```
+
+CI runs both in a `verify` job before it will build anything; pull requests are
+gated on them and never produce an APK.
 
 ## Building for Release
 
 ### Android
 ```bash
-flutter build apk --release
+flutter build apk --release \
+  --dart-define-from-file=.env
 ```
 A GitHub Actions workflow (`.github/workflows/build-apk.yml`) builds a signed
 release APK automatically and — when you push a `v*` tag — publishes it to
-GitHub Releases. Required repo secrets:
+GitHub Releases. It injects configuration with `--dart-define`, so no `.env`
+file is ever written to the runner or bundled into the APK. Required repo
+secrets:
 
 - `RELEASE_KEYSTORE_BASE64` — your keystore, base64-encoded
 - `RELEASE_STORE_PASSWORD`
 - `RELEASE_KEY_PASSWORD`
 - `RELEASE_KEY_ALIAS`
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID` — all optional;
+  leave them unset to ship a fully-offline build
 
 ### iOS
 ```bash

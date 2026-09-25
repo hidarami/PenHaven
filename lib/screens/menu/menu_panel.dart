@@ -7,15 +7,15 @@ import 'package:provider/provider.dart';
 
 import '../../data/backup_service.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+
 import '../../providers/community_state.dart';
 import '../../services/supabase_service.dart';
 import '../../theme/app_colors.dart';
 import '../settings/appearance_screen.dart';
 import '../settings/settings_screen.dart';
-import '../settings/themes_screen.dart';
+
 import 'package:url_launcher/url_launcher.dart';
-import '../community/profile_screen.dart';
+
 import '../community/community_panel.dart';
 
 class MenuPanel extends StatelessWidget {
@@ -70,12 +70,12 @@ class MenuPanel extends StatelessWidget {
     final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
-    final divColor = isDark ? AppColors.dividerDark : AppColors.dividerLight;
+    final _divColor = isDark ? AppColors.dividerDark : AppColors.dividerLight;
 
-    final displayName = communityState.profileDisplayName ??
+    final _displayName = communityState.profileDisplayName ??
         (SupabaseService.instance.userEmail?.split('@').first ?? 'You');
     final imagePath = communityState.profileImagePath;
-    final hasImage = imagePath != null &&
+    final _hasImage = imagePath != null &&
         imagePath.isNotEmpty &&
         File(imagePath).existsSync();
 

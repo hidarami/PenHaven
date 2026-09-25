@@ -3,7 +3,46 @@
 All notable changes to PenHaven are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.0.0] — Unreleased
+## [Unreleased]
+
+### Added
+- `lib/config/env.dart` — central configuration layer. `--dart-define` values
+  take precedence over the optional `.env` asset, so release builds carry no
+  credentials file.
+- `lib/services/backend_service.dart` and `lib/services/backend.dart` — a
+  backend adapter contract plus a single seam, so the cloud provider can be
+  swapped without touching any screen.
+- `backend/pocketbase/` — PocketBase collection definitions (11 collections with
+  fields and API rules) and hosting notes, plus a full migration guide at
+  `MIGRATION_SUPABASE_TO_POCKETBASE.md`.
+- `LICENSE` (MIT), matching the badge already in the README.
+- Real test suite: `test/models_test.dart`, 21 tests covering model
+  serialisation, markdown previews and the mercy-rule archiving thresholds.
+  Replaces the default Flutter counter template.
+- CI now runs a `verify` job (`flutter analyze` + `flutter test`) before
+  building, and pull requests no longer produce APKs.
+
+### Changed
+- Release builds receive `SUPABASE_URL`, `SUPABASE_ANON_KEY` and
+  `GOOGLE_WEB_CLIENT_ID` through `--dart-define`; CI no longer writes a `.env`
+  file to the runner.
+- `.env` is no longer bundled as a Flutter asset. Local development uses
+  `flutter run --dart-define-from-file=.env`.
+- `authorLabel` on `PublishedEntry` and `CommunityComment` now trims
+  whitespace, so a whitespace-only display name can no longer render as a blank
+  byline.
+
+### Removed
+- **Time Capsules**, removed in full: the `TimeCapsule` model, `CapsuleDao`, the
+  local `time_capsules` table, the `upsertCapsule` cloud write, the "capsule
+  ready" notification and the "on this day" resurfacing helper. Local DB schema
+  goes 7 → 8 and drops the orphaned table on upgrade; older backups restore
+  normally and simply skip it. `DATABASE_SCHEMA.md` and the help docs no longer
+  mention it.
+
+---
+
+## [1.0.0] — 2026-07-27
 
 ### Fixed
 - **Share sheet**: the Sanctuary share sheet's "Share card" button now
