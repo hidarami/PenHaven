@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to PenHaven are documented here.
+All notable changes to Cadmus are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
@@ -39,6 +39,45 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   goes 7 → 8 and drops the orphaned table on upgrade; older backups restore
   normally and simply skip it. `DATABASE_SCHEMA.md` and the help docs no longer
   mention it.
+
+---
+
+## [1.1.0] — 2026-12-10
+
+### Changed
+- **Renamed PenHaven → Cadmus** across the app (Dart package `cadmus`,
+  Android application id `com.cadmus.app`, iOS/macOS/Windows/web names)
+  and the GitHub repository. Installing 1.1.0 over 1.0.x is a fresh
+  install (new app id) — export a backup first if you need your data.
+- **Backend migrated Supabase → Cloudflare.** Auth, sync mirror, Sanctuary
+  and media now run on a Cloudflare Worker with D1 + R2 (`cloudflare/`),
+  behind the same `BackendService` contract. Email/password accounts
+  (PBKDF2-SHA256) and Google sign-in (ID token verified by the Worker) are
+  supported; other social providers return a graceful unavailable message.
+  The app remains fully offline-first and works with no backend configured.
+  See `CLOUDFLARE_SETUP.md`.
+- **Docs rewritten to match the code.** README, the download page
+  (`docs/index.html`), Privacy Policy, database schema doc, onboarding,
+  nav-tutorial and Settings → About texts now describe implemented
+  behaviour only. Legacy philosophy documents (vision/product/etc.) are
+  kept for history and flagged as outdated in the README.
+
+### Fixed
+- Share-card links no longer build through the retired Supabase Edge
+  Function; the hosted R2 image URL is shared directly.
+- Nav tutorial claimed double-tap opens the editor in the reader; only
+  long-press does. Text corrected.
+- "Backend not configured" Sanctuary screen pointed at Supabase settings;
+  now names `CLOUDFLARE_API_URL`.
+
+### Removed
+- Supabase backend (`supabase_flutter`,
+  `lib/services/supabase_service.dart`, `supabase/functions/`), the
+  unimplemented PocketBase placeholder (`backend/`, its migration doc),
+  and the Deno config for edge functions.
+- Dead code: `PremiumService` stub (never called; no paywall exists) and
+  `Todo.shouldAutoArchive` (superseded by `TodoDao.archiveExpired()`, the
+  live mercy auto-archive path). Test count 25 → 23.
 
 ---
 
