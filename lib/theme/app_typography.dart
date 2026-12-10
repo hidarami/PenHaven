@@ -61,7 +61,7 @@ class AppTypography {
   static TextStyle whisper(Color color) => GoogleFonts.crimsonPro(
         fontSize: 16,
         fontStyle: FontStyle.italic,
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         height: 1.4,
       );
 
@@ -140,7 +140,7 @@ class AppTypography {
   static TextStyle metaSmall(Color color) => GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w400,
-        color: color.withOpacity(0.5),
+        color: color.withValues(alpha: 0.5),
       );
 
   /// Button label — 14pt medium sans

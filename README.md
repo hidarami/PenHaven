@@ -173,7 +173,7 @@ telemetry and user-count strategy.
 
 ```bash
 flutter analyze   # must report no errors
-flutter test      # 21 unit tests, no device or network required
+flutter test      # 25 unit tests, no device or network required
 ```
 
 CI runs both in a `verify` job before it will build anything; pull requests are

@@ -96,7 +96,7 @@ class _WhisperTextState extends State<_WhisperText>
             fontSize: 16,
             fontStyle: FontStyle.italic,
             // 15% opacity — felt more than seen
-            color: widget.color.withOpacity(0.15),
+            color: widget.color.withValues(alpha: 0.15),
             height: 1.4,
           ),
           textAlign: TextAlign.center,
@@ -122,8 +122,8 @@ class ComfortTintOverlay extends StatelessWidget {
         if (!editor.isComfortMode) return const SizedBox.shrink();
 
         final tint = app.isDarkMode
-            ? AppColors.comfortDark.withOpacity(editor.comfortProgress * 0.3)
-            : AppColors.comfortLight.withOpacity(editor.comfortProgress * 0.25);
+            ? AppColors.comfortDark.withValues(alpha: editor.comfortProgress * 0.3)
+            : AppColors.comfortLight.withValues(alpha: editor.comfortProgress * 0.25);
 
         return Positioned.fill(
           child: IgnorePointer(
@@ -204,7 +204,7 @@ class _MilestoneOverlayState extends State<MilestoneOverlay>
                   style: GoogleFonts.crimsonPro(
                     fontSize: 13,
                     fontStyle: FontStyle.italic,
-                    color: textColor.withOpacity(0.25),
+                    color: textColor.withValues(alpha: 0.25),
                     letterSpacing: 1.5,
                   ),
                 ),

@@ -97,7 +97,7 @@ class _StoryFirstTimeState extends State<StoryFirstTime> {
       backgroundColor: bg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => SafeArea(
+      builder: (sheetCtx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
           child: Column(
@@ -108,7 +108,7 @@ class _StoryFirstTimeState extends State<StoryFirstTime> {
                 child: Container(
                   width: 36, height: 4,
                   decoration: BoxDecoration(
-                      color: mutedColor.withOpacity(0.3),
+                      color: mutedColor.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(2)),
                 ),
               ),
@@ -128,12 +128,12 @@ class _StoryFirstTimeState extends State<StoryFirstTime> {
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => Navigator.pop(_, false),
+                      onTap: () => Navigator.pop(sheetCtx, false),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
                           border: Border.all(
-                              color: mutedColor.withOpacity(0.3)),
+                              color: mutedColor.withValues(alpha: 0.3)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
@@ -147,13 +147,13 @@ class _StoryFirstTimeState extends State<StoryFirstTime> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => Navigator.pop(_, true),
+                      onTap: () => Navigator.pop(sheetCtx, true),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
-                          color: AppColors.aqua.withOpacity(0.1),
+                          color: AppColors.aqua.withValues(alpha: 0.1),
                           border: Border.all(
-                              color: AppColors.aqua.withOpacity(0.4)),
+                              color: AppColors.aqua.withValues(alpha: 0.4)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
@@ -239,7 +239,7 @@ class _StoryFirstTimeState extends State<StoryFirstTime> {
                             hintStyle: GoogleFonts.crimsonPro(
                               fontSize: 16,
                               fontStyle: FontStyle.italic,
-                              color: mutedColor.withOpacity(0.5),
+                              color: mutedColor.withValues(alpha: 0.5),
                             ),
                           ),
                         ),
@@ -276,7 +276,7 @@ class _StoryFirstTimeState extends State<StoryFirstTime> {
                     style: GoogleFonts.crimsonPro(
                       fontSize: 16,
                       fontStyle: FontStyle.italic,
-                      color: mutedColor.withOpacity(0.5),
+                      color: mutedColor.withValues(alpha: 0.5),
                     ),
                   ),
                 ),

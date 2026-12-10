@@ -327,20 +327,20 @@ class _PublishedStatsPillState extends State<_PublishedStatsPill> {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(
-                      color: Colors.white.withOpacity(0.28), width: 0.5),
+                      color: Colors.white.withValues(alpha: 0.28), width: 0.5),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.14),
+                      color: Colors.black.withValues(alpha: 0.14),
                       blurRadius: 20,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
                 child: Icon(Icons.ios_share_outlined,
-                    size: 20, color: Colors.white.withOpacity(0.9)),
+                    size: 20, color: Colors.white.withValues(alpha: 0.9)),
               ),
             ),
           ),
@@ -462,7 +462,7 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: mutedColor.withOpacity(0.3),
+                        color: mutedColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 14),
             Padding(
@@ -479,8 +479,8 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
               child: Container(
                 decoration: BoxDecoration(
                   color: dark
-                      ? Colors.white.withOpacity(0.05)
-                      : Colors.black.withOpacity(0.03),
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
@@ -520,7 +520,7 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
                                   border: Border.all(
                                       color: _isAnon
                                           ? AppColors.aqua
-                                          : mutedColor.withOpacity(0.5),
+                                          : mutedColor.withValues(alpha: 0.5),
                                       width: 1.5)),
                               child: _isAnon
                                   ? const Icon(Icons.check,
@@ -540,10 +540,10 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 7),
                             decoration: BoxDecoration(
-                                color: AppColors.aqua.withOpacity(0.12),
+                                color: AppColors.aqua.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                    color: AppColors.aqua.withOpacity(0.4))),
+                                    color: AppColors.aqua.withValues(alpha: 0.4))),
                             child: _submitting
                                 ? const SizedBox(
                                     width: 12,
@@ -615,7 +615,7 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
                                           style: GoogleFonts.inter(
                                               fontSize: 14,
                                               color:
-                                                  textColor.withOpacity(0.85),
+                                                  textColor.withValues(alpha: 0.85),
                                               height: 1.5)),
                                     ],
                                   ),
@@ -727,7 +727,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final divColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
     final cardBg =
-        dark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03);
+        dark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -747,7 +747,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: mutedColor.withOpacity(0.3),
+                        color: mutedColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 14),
             Padding(
@@ -777,7 +777,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                 decoration: BoxDecoration(
                     color: cardBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: divColor.withOpacity(0.5))),
+                    border: Border.all(color: divColor.withValues(alpha: 0.5))),
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -816,7 +816,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                                   border: Border.all(
                                       color: _isAnon
                                           ? AppColors.aqua
-                                          : mutedColor.withOpacity(0.5),
+                                          : mutedColor.withValues(alpha: 0.5),
                                       width: 1.5)),
                               child: _isAnon
                                   ? const Icon(Icons.check,
@@ -836,10 +836,10 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 7),
                             decoration: BoxDecoration(
-                                color: AppColors.aqua.withOpacity(0.12),
+                                color: AppColors.aqua.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                    color: AppColors.aqua.withOpacity(0.4))),
+                                    color: AppColors.aqua.withValues(alpha: 0.4))),
                             child: _submitting
                                 ? const SizedBox(
                                     width: 12,
@@ -876,7 +876,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                           itemCount: _comments.length,
                           separatorBuilder: (_, __) => Divider(
-                              color: divColor.withOpacity(0.5), height: 20),
+                              color: divColor.withValues(alpha: 0.5), height: 20),
                           itemBuilder: (_, i) {
                             final c = _comments[i];
                             final diff = DateTime.now().difference(c.createdAt);
@@ -960,7 +960,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                                               style: GoogleFonts.inter(
                                                   fontSize: 14,
                                                   color: textColor
-                                                      .withOpacity(0.85),
+                                                      .withValues(alpha: 0.85),
                                                   height: 1.5)),
                                         ])),
                                   ]),

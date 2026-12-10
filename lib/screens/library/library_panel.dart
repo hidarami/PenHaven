@@ -129,8 +129,8 @@ class _LibraryPanelState extends State<LibraryPanel>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: dark
-                                      ? Colors.white.withOpacity(0.08)
-                                      : Colors.black.withOpacity(0.06),
+                                      ? Colors.white.withValues(alpha: 0.08)
+                                      : Colors.black.withValues(alpha: 0.06),
                                 ),
                                 child: Icon(Icons.add,
                                     size: 18, color: accent),
@@ -181,7 +181,7 @@ class _LibraryPanelState extends State<LibraryPanel>
                               children: [
                                 Icon(Icons.menu_book_outlined,
                                     size: 15,
-                                    color: accent.withOpacity(0.8)),
+                                    color: accent.withValues(alpha: 0.8)),
                                 const SizedBox(width: 6),
                                 Text(
                                   '${stories.length} ${stories.length == 1 ? "story" : "stories"}',
@@ -387,7 +387,7 @@ class _ReflectionsTab extends StatelessWidget {
             style: GoogleFonts.crimsonPro(
               fontSize: 17,
               fontStyle: FontStyle.italic,
-              color: mutedColor.withOpacity(0.65),
+              color: mutedColor.withValues(alpha: 0.65),
               height: 1.6,
             ),
           ),

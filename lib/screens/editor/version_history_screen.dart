@@ -120,6 +120,7 @@ class _VersionHistoryScreenState extends State<VersionHistoryScreen> {
             onPressed: () async {
               await VersionDao.instance
                   .updateLabel(version.id, ctrl.text.trim());
+              if (!ctx.mounted) return;
               Navigator.pop(ctx);
               _load();
             },
@@ -151,8 +152,8 @@ class _VersionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -203,7 +204,7 @@ class _VersionTile extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.aqua.withOpacity(0.15),
+                    color: AppColors.aqua.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(

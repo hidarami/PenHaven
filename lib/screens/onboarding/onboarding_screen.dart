@@ -168,7 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           decoration: BoxDecoration(
                             color: i == _page
                                 ? page.accent
-                                : AppColors.mutedDark.withOpacity(0.35),
+                                : AppColors.mutedDark.withValues(alpha: 0.35),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         );
@@ -183,10 +183,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 22, vertical: 13),
                         decoration: BoxDecoration(
-                          color: page.accent.withOpacity(0.14),
+                          color: page.accent.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(26),
                           border: Border.all(
-                              color: page.accent.withOpacity(0.45), width: 1.5),
+                              color: page.accent.withValues(alpha: 0.45), width: 1.5),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -259,13 +259,13 @@ class _PageView extends StatelessWidget {
             width: 68,
             height: 68,
             decoration: BoxDecoration(
-              color: page.accent.withOpacity(0.10),
+              color: page.accent.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(18),
               border:
-                  Border.all(color: page.accent.withOpacity(0.22), width: 1.5),
+                  Border.all(color: page.accent.withValues(alpha: 0.22), width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: page.accent.withOpacity(0.18),
+                  color: page.accent.withValues(alpha: 0.18),
                   blurRadius: 28,
                   spreadRadius: 2,
                 ),

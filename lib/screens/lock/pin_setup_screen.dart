@@ -180,7 +180,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                     shape: BoxShape.circle,
                     color: i < _input.length
                         ? accent
-                        : Colors.white.withOpacity(0.18),
+                        : Colors.white.withValues(alpha: 0.18),
                   ),
                 );
               }),
@@ -197,7 +197,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                             : "PINs don't match. Try again.",
                         style: GoogleFonts.inter(
                           fontSize: 12,
-                          color: AppColors.danger.withOpacity(0.85),
+                          color: AppColors.danger.withValues(alpha: 0.85),
                         ),
                       ),
                     )
@@ -299,10 +299,10 @@ class _RecoveryCodeDisplay extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 36, vertical: 22),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.07),
+                    color: Colors.white.withValues(alpha: 0.07),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: accentColor.withOpacity(0.35),
+                      color: accentColor.withValues(alpha: 0.35),
                       width: 1.5,
                     ),
                   ),

@@ -197,10 +197,10 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
-                        color: AppColors.teal.withOpacity(0.08),
+                        color: AppColors.teal.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: AppColors.teal.withOpacity(0.3)),
+                            color: AppColors.teal.withValues(alpha: 0.3)),
                       ),
                       child: Text('Save Private',
                           style: GoogleFonts.inter(
@@ -219,13 +219,13 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                         horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
                       color: _canPublish
-                          ? AppColors.aqua.withOpacity(0.12)
-                          : Colors.grey.withOpacity(0.08),
+                          ? AppColors.aqua.withValues(alpha: 0.12)
+                          : Colors.grey.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                           color: _canPublish
-                              ? AppColors.aqua.withOpacity(0.4)
-                              : Colors.grey.withOpacity(0.2)),
+                              ? AppColors.aqua.withValues(alpha: 0.4)
+                              : Colors.grey.withValues(alpha: 0.2)),
                     ),
                     child: _saving
                         ? const SizedBox(
@@ -269,14 +269,14 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.aqua.withOpacity(0.06),
+                        color: AppColors.aqua.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: AppColors.aqua.withOpacity(0.2)),
+                            color: AppColors.aqua.withValues(alpha: 0.2)),
                       ),
                       child: Row(children: [
                         Icon(Icons.info_outline_rounded,
-                            size: 14, color: AppColors.aqua.withOpacity(0.7)),
+                            size: 14, color: AppColors.aqua.withValues(alpha: 0.7)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -284,7 +284,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                             'Shorter pieces can be saved privately.',
                             style: GoogleFonts.inter(
                                 fontSize: 12,
-                                color: AppColors.aqua.withOpacity(0.85),
+                                color: AppColors.aqua.withValues(alpha: 0.85),
                                 height: 1.4),
                           ),
                         ),
@@ -307,7 +307,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                       hintStyle: GoogleFonts.crimsonPro(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
-                          color: mutedColor.withOpacity(0.45),
+                          color: mutedColor.withValues(alpha: 0.45),
                           height: 1.2),
                     ),
                   ),
@@ -328,7 +328,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                       hintText: 'Write your reflection...',
                       hintStyle: GoogleFonts.crimsonPro(
                           fontSize: 18,
-                          color: mutedColor.withOpacity(0.45),
+                          color: mutedColor.withValues(alpha: 0.45),
                           fontStyle: FontStyle.italic,
                           height: 1.7),
                     ),
@@ -349,7 +349,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                           border: Border.all(
                               color: _isAnon
                                   ? AppColors.aqua
-                                  : mutedColor.withOpacity(0.5),
+                                  : mutedColor.withValues(alpha: 0.5),
                               width: 1.5),
                         ),
                         child: _isAnon
@@ -409,11 +409,11 @@ class ReflectionOnCard extends StatelessWidget {
         originEntry.headerImage!.isNotEmpty &&
         File(originEntry.headerImage!).existsSync();
     final cardBg = dark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
     final borderColor = dark
-        ? Colors.white.withOpacity(0.08)
-        : Colors.black.withOpacity(0.07);
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.07);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +498,7 @@ class ReflectionOnCard extends StatelessWidget {
                 ),
                 if (onTapOrigin != null)
                   Icon(Icons.chevron_right_rounded,
-                      size: 16, color: mutedColor.withOpacity(0.5)),
+                      size: 16, color: mutedColor.withValues(alpha: 0.5)),
               ],
             ),
           ),

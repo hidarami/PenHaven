@@ -36,6 +36,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     if (ok) {
       // Remove old PIN first, then set a new one
       await LockService.instance.removePin();
+      if (!mounted || !context.mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => const PinSetupScreen(mode: PinSetupMode.reset),
@@ -85,7 +86,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               const SizedBox(height: 32),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.07),
+                  color: Colors.white.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: TextField(
@@ -116,7 +117,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                 Text(_error!,
                     style: GoogleFonts.inter(
                       fontSize: 12,
-                      color: AppColors.danger.withOpacity(0.85),
+                      color: AppColors.danger.withValues(alpha: 0.85),
                     )),
               ],
               const SizedBox(height: 24),
@@ -125,7 +126,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                 child: ElevatedButton(
                   onPressed: _busy ? null : _verify,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: accent.withOpacity(0.2),
+                    backgroundColor: accent.withValues(alpha: 0.2),
                     foregroundColor: accent,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(

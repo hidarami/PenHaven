@@ -74,17 +74,16 @@ class _LockScreenState extends State<LockScreen> {
           .timeout(const Duration(seconds: 30), onTimeout: () => false);
     } catch (e) {
       ok = false;
-    } finally {
-      if (!mounted) return;
-      if (ok) {
-        context.read<AppState>().unlockApp();
-      } else {
-        setState(() {
-          _attempting = false;
-          _showPinEntry = true;
-          _statusMessage = 'Biometric failed. Enter PIN to unlock.';
-        });
-      }
+    }
+    if (!mounted) return;
+    if (ok) {
+      context.read<AppState>().unlockApp();
+    } else {
+      setState(() {
+        _attempting = false;
+        _showPinEntry = true;
+        _statusMessage = 'Biometric failed. Enter PIN to unlock.';
+      });
     }
   }
 
@@ -210,7 +209,7 @@ class _BiometricView extends StatelessWidget {
                   'your sanctuary',
                   style: GoogleFonts.inter(
                     fontSize: 12,
-                    color: textColor.withOpacity(0.4),
+                    color: textColor.withValues(alpha: 0.4),
                     letterSpacing: 3,
                   ),
                 ),
@@ -231,7 +230,7 @@ class _BiometricView extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 1.5,
-                      color: accentColor.withOpacity(0.7),
+                      color: accentColor.withValues(alpha: 0.7),
                     ),
                   )
                 else
@@ -251,7 +250,7 @@ class _BiometricView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                       fontSize: 12,
-                      color: textColor.withOpacity(0.45),
+                      color: textColor.withValues(alpha: 0.45),
                       height: 1.5,
                     ),
                     ),
@@ -352,8 +351,8 @@ class _PinEntryView extends StatelessWidget {
                     color: i < pinInput.length
                         ? accentColor
                         : (isDark
-                            ? Colors.white.withOpacity(0.18)
-                            : Colors.black.withOpacity(0.15)),
+                            ? Colors.white.withValues(alpha: 0.18)
+                            : Colors.black.withValues(alpha: 0.15)),
                   ),
                 );
               }),
@@ -368,7 +367,7 @@ class _PinEntryView extends StatelessWidget {
                         'Incorrect PIN.',
                         style: GoogleFonts.inter(
                           fontSize: 12,
-                          color: AppColors.danger.withOpacity(0.85),
+                          color: AppColors.danger.withValues(alpha: 0.85),
                         ),
                       ),
                     )
@@ -384,7 +383,7 @@ class _PinEntryView extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 12,
-                    color: AppColors.textDark.withOpacity(0.45),
+                    color: AppColors.textDark.withValues(alpha: 0.45),
                   ),
                 ),
               ),
@@ -429,7 +428,7 @@ class _PinEntryView extends StatelessWidget {
                 'Forgot PIN?',
                 style: GoogleFonts.inter(
                   fontSize: 12,
-                  color: mutedColor.withOpacity(0.65),
+                  color: mutedColor.withValues(alpha: 0.65),
                 ),
               ),
             ),

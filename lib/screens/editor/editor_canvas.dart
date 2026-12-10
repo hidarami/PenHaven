@@ -807,7 +807,7 @@ class _TextBlockWidget extends StatelessWidget {
         fillColor: Colors.transparent,
         filled: true,
         hintText: _hintForType(block.type),
-        hintStyle: _styleForType(block.type, mutedColor.withOpacity(0.5))
+        hintStyle: _styleForType(block.type, mutedColor.withValues(alpha: 0.5))
             .copyWith(fontStyle: FontStyle.italic),
         isDense: true,
       ),
@@ -973,7 +973,7 @@ class _ImageBlockWidget extends StatelessWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.6),
+                        color: Colors.black.withValues(alpha: 0.6),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.close,
@@ -996,7 +996,7 @@ class _ImageBlockWidget extends StatelessWidget {
             Text(
               'Photo: ${block.unsplashCredit}',
               style: GoogleFonts.inter(
-                  fontSize: 10, color: mutedColor.withOpacity(0.6)),
+                  fontSize: 10, color: mutedColor.withValues(alpha: 0.6)),
             ),
           ],
         ],
@@ -1073,7 +1073,7 @@ class _ImageGridBlockWidget extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.close, size: 18, color: Colors.white),
@@ -1135,7 +1135,7 @@ class _YoutubeBlockWidget extends StatelessWidget {
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.9),
+                      color: Colors.red.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(Icons.play_arrow_rounded,
@@ -1155,7 +1155,7 @@ class _YoutubeBlockWidget extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.close, size: 18, color: Colors.white),
@@ -1206,8 +1206,8 @@ class _TweetBlockWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.black.withOpacity(0.1),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.1),
                 ),
               ),
               child: Row(
@@ -1247,7 +1247,7 @@ class _TweetBlockWidget extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.close, size: 14, color: Colors.white),
@@ -1343,7 +1343,7 @@ class _CodeBlockWidgetState extends State<_CodeBlockWidget> {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
+                    color: Colors.black.withValues(alpha: 0.5),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.close, size: 14, color: Colors.white),
@@ -1448,7 +1448,7 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
                   color: checked ? AppColors.aqua : Colors.transparent,
                   border: Border.all(
                     color:
-                        checked ? AppColors.aqua : mutedColor.withOpacity(0.5),
+                        checked ? AppColors.aqua : mutedColor.withValues(alpha: 0.5),
                     width: 1.5,
                   ),
                 ),
@@ -1469,7 +1469,7 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
                       style: GoogleFonts.inter(
                         fontSize: 16,
                         color:
-                            checked ? mutedColor.withOpacity(0.5) : textColor,
+                            checked ? mutedColor.withValues(alpha: 0.5) : textColor,
                         decoration: checked ? TextDecoration.lineThrough : null,
                         decorationColor: mutedColor,
                         height: 1.5,
@@ -1481,7 +1481,7 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
                         hintText: 'Task...',
                         hintStyle: GoogleFonts.inter(
                           fontSize: 16,
-                          color: mutedColor.withOpacity(0.35),
+                          color: mutedColor.withValues(alpha: 0.35),
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -1496,7 +1496,7 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
                       style: GoogleFonts.inter(
                         fontSize: 16,
                         color:
-                            checked ? mutedColor.withOpacity(0.5) : textColor,
+                            checked ? mutedColor.withValues(alpha: 0.5) : textColor,
                         decoration: checked ? TextDecoration.lineThrough : null,
                         decorationColor: mutedColor,
                         height: 1.5,
@@ -1511,7 +1511,7 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
                   child: Icon(
                     Icons.close_rounded,
                     size: 16,
-                    color: mutedColor.withOpacity(0.35),
+                    color: mutedColor.withValues(alpha: 0.35),
                   ),
                 ),
               ),
@@ -1565,7 +1565,7 @@ class _ChecklistReadViewState extends State<_ChecklistReadView> {
                 color: _checked ? AppColors.aqua : Colors.transparent,
                 border: Border.all(
                   color:
-                      _checked ? AppColors.aqua : mutedColor.withOpacity(0.5),
+                      _checked ? AppColors.aqua : mutedColor.withValues(alpha: 0.5),
                   width: 1.5,
                 ),
               ),
@@ -1580,7 +1580,7 @@ class _ChecklistReadViewState extends State<_ChecklistReadView> {
               widget.block.text,
               style: GoogleFonts.inter(
                 fontSize: 16,
-                color: _checked ? mutedColor.withOpacity(0.5) : textColor,
+                color: _checked ? mutedColor.withValues(alpha: 0.5) : textColor,
                 decoration: _checked ? TextDecoration.lineThrough : null,
                 decorationColor: mutedColor,
                 height: 1.5,
@@ -1865,7 +1865,7 @@ class _TextBlockReadViewState extends State<_TextBlockReadView> {
         style = style.copyWith(decoration: TextDecoration.combine(decos));
       }
       if (highlight != null) {
-        style = style.copyWith(backgroundColor: highlight.withOpacity(0.35));
+        style = style.copyWith(backgroundColor: highlight.withValues(alpha: 0.35));
       }
 
       GestureRecognizer? recognizer;
@@ -1957,11 +1957,11 @@ class _ReflectionHeaderWidget extends StatelessWidget {
     final textColor = isDark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = isDark ? AppColors.mutedDark : AppColors.mutedLight;
     final cardBg = isDark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
     final borderColor = isDark
-        ? Colors.white.withOpacity(0.08)
-        : Colors.black.withOpacity(0.07);
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.07);
     final hasImage = block.originHeaderImage != null &&
         block.originHeaderImage!.isNotEmpty &&
         File(block.originHeaderImage!).existsSync();

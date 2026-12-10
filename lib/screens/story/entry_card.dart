@@ -101,7 +101,7 @@ class EntryCard extends StatelessWidget {
                             _entryDate(),
                             style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: mutedColor.withOpacity(0.7),
+                              color: mutedColor.withValues(alpha: 0.7),
                             ),
                           ),
                           if (readTime.isNotEmpty)
@@ -109,7 +109,7 @@ class EntryCard extends StatelessWidget {
                               '  ·  $readTime',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: mutedColor.withOpacity(0.7),
+                                color: mutedColor.withValues(alpha: 0.7),
                               ),
                             ),
                         ],

@@ -260,7 +260,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
               child: Container(
                 height: 2.5,
                 width: MediaQuery.of(context).size.width * _readProgress,
-                color: AppColors.teal.withOpacity(0.7),
+                color: AppColors.teal.withValues(alpha: 0.7),
               ),
             ),
 
@@ -400,7 +400,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                         } else {
                           final orig = await SupabaseService.instance
                               .getPublishedEntry(_reflection.originEntryId);
-                          if (!mounted) return;
+                          if (!mounted || !context.mounted) return;
                           if (orig != null) {
                             Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => CommunityEntryViewer(entry: orig),
@@ -427,14 +427,14 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: AppColors.teal.withOpacity(0.08),
+                          color: AppColors.teal.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: AppColors.teal.withOpacity(0.25)),
+                              color: AppColors.teal.withValues(alpha: 0.25)),
                         ),
                         child: Row(children: [
                           Icon(Icons.lock_outline_rounded,
-                              size: 14, color: AppColors.teal.withOpacity(0.8)),
+                              size: 14, color: AppColors.teal.withValues(alpha: 0.8)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -443,7 +443,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                               'and respond, but cannot edit or delete it.',
                               style: GoogleFonts.inter(
                                   fontSize: 11,
-                                  color: AppColors.teal.withOpacity(0.85),
+                                  color: AppColors.teal.withValues(alpha: 0.85),
                                   height: 1.4),
                             ),
                           ),
@@ -585,8 +585,8 @@ class _RespondSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final divColor = isDark ? AppColors.dividerDark : AppColors.dividerLight;
     final cardBg = isDark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
@@ -602,7 +602,7 @@ class _RespondSection extends StatelessWidget {
           decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: divColor.withOpacity(0.5))),
+              border: Border.all(color: divColor.withValues(alpha: 0.5))),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -637,7 +637,7 @@ class _RespondSection extends StatelessWidget {
                       border: Border.all(
                           color: isAnon
                               ? AppColors.aqua
-                              : mutedColor.withOpacity(0.5),
+                              : mutedColor.withValues(alpha: 0.5),
                           width: 1.5),
                     ),
                     child: isAnon
@@ -657,10 +657,10 @@ class _RespondSection extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                      color: AppColors.aqua.withOpacity(0.12),
+                      color: AppColors.aqua.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(18),
                       border:
-                          Border.all(color: AppColors.aqua.withOpacity(0.4))),
+                          Border.all(color: AppColors.aqua.withValues(alpha: 0.4))),
                   child: submitting
                       ? const SizedBox(
                           width: 12,
@@ -741,7 +741,7 @@ class _ReplyCard extends StatelessWidget {
             Text(reply.body,
                 style: GoogleFonts.inter(
                     fontSize: 14,
-                    color: textColor.withOpacity(0.85),
+                    color: textColor.withValues(alpha: 0.85),
                     height: 1.5)),
           ]),
         ),

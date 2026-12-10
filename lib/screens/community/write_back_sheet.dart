@@ -95,13 +95,14 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
       // the homescreen entry list immediately regardless of any stale state.
       await appState.refreshEntries();
 
-      if (!mounted) return;
-      Navigator.pop(context); // close sheet only after the entry truly exists
+      if (!mounted || !context.mounted) return;
+      final navigator = Navigator.of(context);
+      navigator.pop(); // close sheet only after the entry truly exists
 
-      await Navigator.of(context).push<Entry>(
+      await navigator.push<Entry>(
         MaterialPageRoute(builder: (_) => EditorScreen(entry: entryWithHeader)),
       );
-      if (context.mounted) appState.refreshEntries();
+      appState.refreshEntries();
     } catch (e) {
       if (mounted) setState(() => _processing = false);
       if (context.mounted) {
@@ -143,7 +144,7 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                            color: mutedColor.withOpacity(0.3),
+                            color: mutedColor.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(2)),
                       ),
                     ),
@@ -196,7 +197,7 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
               if (_processing)
                 Positioned.fill(
                   child: Container(
-                    color: (dark ? Colors.black : Colors.white).withOpacity(0.55),
+                    color: (dark ? Colors.black : Colors.white).withValues(alpha: 0.55),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -256,16 +257,16 @@ class _OptionCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: accentColor.withOpacity(0.07),
+            color: accentColor.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: accentColor.withOpacity(0.25), width: 1.5),
+            border: Border.all(color: accentColor.withValues(alpha: 0.25), width: 1.5),
           ),
           child: Row(children: [
             Container(
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.12), shape: BoxShape.circle),
+                  color: accentColor.withValues(alpha: 0.12), shape: BoxShape.circle),
               child: Icon(icon, size: 20, color: accentColor),
             ),
             const SizedBox(width: 14),
@@ -280,7 +281,7 @@ class _OptionCard extends StatelessWidget {
               ]),
             ),
             Icon(Icons.chevron_right_rounded,
-                size: 18, color: accentColor.withOpacity(0.5)),
+                size: 18, color: accentColor.withValues(alpha: 0.5)),
           ]),
         ),
       ),
@@ -309,7 +310,7 @@ class _SmallOriginCard extends StatelessWidget {
         entry.headerImage!.isNotEmpty &&
         File(entry.headerImage!).existsSync();
     final bg =
-        dark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03);
+        dark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -317,8 +318,8 @@ class _SmallOriginCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: dark
-              ? Colors.white.withOpacity(0.08)
-              : Colors.black.withOpacity(0.07),
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.07),
         ),
       ),
       child: Row(children: [

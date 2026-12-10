@@ -57,7 +57,7 @@ class InlineImageWidget extends StatelessWidget {
     final dark = context.watch<AppState>().isDarkMode;
     return Container(
       height: 120,
-      color: AppColors.neuDark(dark).withOpacity(0.1),
+      color: AppColors.neuDark(dark).withValues(alpha: 0.1),
       child: const Center(
         child: Icon(
           Icons.broken_image_outlined,
@@ -278,7 +278,7 @@ class PenHavenMarkdownBody extends StatelessWidget {
         blockquote: AppTypography.bodyTextFor(preferredFont, mutedColor)
             .copyWith(fontStyle: FontStyle.italic),
         blockquoteDecoration: BoxDecoration(
-          color: accent.withOpacity(0.08),
+          color: accent.withValues(alpha: 0.08),
           border: Border(
             left: BorderSide(
               color: accent,
@@ -400,12 +400,12 @@ class _CoverPickerRow extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.add_photo_alternate_outlined,
-              size: 18, color: mutedColor.withOpacity(0.7)),
+              size: 18, color: mutedColor.withValues(alpha: 0.7)),
           const SizedBox(width: 8),
           Text(
             'Add cover image (optional)',
             style: GoogleFonts.inter(
-                fontSize: 13, color: mutedColor.withOpacity(0.8)),
+                fontSize: 13, color: mutedColor.withValues(alpha: 0.8)),
           ),
         ],
       ),

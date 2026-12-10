@@ -345,7 +345,7 @@ class AtmosphereState extends ChangeNotifier {
     final isDay = _isDayTime();
     // Manual theme: use its accent for the sun/moon indicator
     if (_manualTheme != null) {
-      return AppColors.manualThemeAccent(_manualTheme!).withOpacity(0.88);
+      return AppColors.manualThemeAccent(_manualTheme!).withValues(alpha: 0.88);
     }
     return AppColors.sunMoonColor(_current, isDay);
   }

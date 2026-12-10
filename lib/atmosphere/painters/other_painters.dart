@@ -25,8 +25,8 @@ class MidnightInkPainter extends CustomPainter {
           center: const Alignment(0.0, -1.2),
           radius: 0.9,
           colors: [
-            const Color(0xFFB8C8E8).withOpacity(0.14),
-            const Color(0xFF8899CC).withOpacity(0.06),
+            const Color(0xFFB8C8E8).withValues(alpha: 0.14),
+            const Color(0xFF8899CC).withValues(alpha: 0.06),
             Colors.transparent,
           ],
           stops: const [0.0, 0.45, 1.0],
@@ -40,8 +40,8 @@ class MidnightInkPainter extends CustomPainter {
           center: const Alignment(0.0, -1.0),
           radius: 1.1,
           colors: [
-            const Color(0xFFD8E4F8).withOpacity(0.18),
-            const Color(0xFFE8EFF8).withOpacity(0.08),
+            const Color(0xFFD8E4F8).withValues(alpha: 0.18),
+            const Color(0xFFE8EFF8).withValues(alpha: 0.08),
             Colors.transparent,
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -79,7 +79,7 @@ class SundayMorningPainter extends CustomPainter {
           center: const Alignment(0.0, -1.0),
           radius: 1.0,
           colors: [
-            const Color(0xFFCCD8EE).withOpacity(0.10),
+            const Color(0xFFCCD8EE).withValues(alpha: 0.10),
             Colors.transparent,
           ],
           stops: const [0.0, 1.0],
@@ -93,8 +93,8 @@ class SundayMorningPainter extends CustomPainter {
           center: const Alignment(0.0, -0.9),
           radius: 1.1,
           colors: [
-            const Color(0xFFEEE0C0).withOpacity(0.16),
-            const Color(0xFFF5EED8).withOpacity(0.07),
+            const Color(0xFFEEE0C0).withValues(alpha: 0.16),
+            const Color(0xFFF5EED8).withValues(alpha: 0.07),
             Colors.transparent,
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -109,7 +109,7 @@ class SundayMorningPainter extends CustomPainter {
 
   void _paintParchmentLines(Canvas canvas, Size size) {
     final linePaint = Paint()
-      ..color = const Color(0xFFD4C090).withOpacity(0.04)
+      ..color = const Color(0xFFD4C090).withValues(alpha: 0.04)
       ..strokeWidth = 1.0;
 
     // Sparse, irregular horizontal lines suggesting paper grain
@@ -153,7 +153,7 @@ class GoldenHourPainter extends CustomPainter {
           center: const Alignment(-0.3, -1.0),
           radius: 1.0,
           colors: [
-            const Color(0xFFB8C8E0).withOpacity(0.10),
+            const Color(0xFFB8C8E0).withValues(alpha: 0.10),
             Colors.transparent,
           ],
         ).createShader(rect);
@@ -167,7 +167,7 @@ class GoldenHourPainter extends CustomPainter {
           center: const Alignment(-0.7, -0.8),
           radius: 1.0,
           colors: [
-            const Color(0xFFFFEECC).withOpacity(0.15),
+            const Color(0xFFFFEECC).withValues(alpha: 0.15),
             Colors.transparent,
           ],
         ).createShader(rect);
@@ -192,7 +192,7 @@ class GoldenHourPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          const Color(0xFFFFF5E0).withOpacity(0.12),
+          const Color(0xFFFFF5E0).withValues(alpha: 0.12),
           Colors.transparent,
         ],
       ).createShader(path.getBounds())
@@ -244,8 +244,8 @@ class RainyPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF8899BB).withOpacity(isDark ? 0.12 : 0.09),
-          const Color(0xFF6677AA).withOpacity(isDark ? 0.06 : 0.04),
+          const Color(0xFF8899BB).withValues(alpha: isDark ? 0.12 : 0.09),
+          const Color(0xFF6677AA).withValues(alpha: isDark ? 0.06 : 0.04),
           Colors.transparent,
         ],
         stops: const [0.0, 0.5, 1.0],
@@ -259,8 +259,8 @@ class RainyPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF3A4560).withOpacity(isDark ? 0.22 : 0.16),
-          const Color(0xFF252E48).withOpacity(isDark ? 0.12 : 0.08),
+          const Color(0xFF3A4560).withValues(alpha: isDark ? 0.22 : 0.16),
+          const Color(0xFF252E48).withValues(alpha: isDark ? 0.12 : 0.08),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],
@@ -275,7 +275,7 @@ class RainyPainter extends CustomPainter {
         radius: 1.1,
         colors: [
           (isDark ? const Color(0xFF8888AA) : const Color(0xFFBBBBCC))
-              .withOpacity(isDark ? 0.08 : 0.10),
+              .withValues(alpha: isDark ? 0.08 : 0.10),
           Colors.transparent,
         ],
       ).createShader(rect);
@@ -291,8 +291,8 @@ class RainyPainter extends CustomPainter {
         colors: [
           Colors.transparent,
           isDark
-              ? const Color(0xFF888888).withOpacity(0.08)
-              : const Color(0xFFDDDDDD).withOpacity(0.15),
+              ? const Color(0xFF888888).withValues(alpha: 0.08)
+              : const Color(0xFFDDDDDD).withValues(alpha: 0.15),
         ],
         stops: const [0.4, 1.0],
       ).createShader(rect);
@@ -306,7 +306,7 @@ class RainyPainter extends CustomPainter {
         center: const Alignment(0.0, -1.0),
         radius: 1.1,
         colors: [
-          const Color(0xFFCCDDFF).withOpacity(isDark ? 0.10 : 0.12),
+          const Color(0xFFCCDDFF).withValues(alpha: isDark ? 0.10 : 0.12),
           Colors.transparent,
         ],
       ).createShader(rect);
@@ -338,7 +338,7 @@ class SummerHeatPainter extends CustomPainter {
           center: Alignment.center,
           radius: 1.3,
           colors: [
-            const Color(0xFF3A2410).withOpacity(0.10),
+            const Color(0xFF3A2410).withValues(alpha: 0.10),
             Colors.transparent,
           ],
         ).createShader(rect);
@@ -349,8 +349,8 @@ class SummerHeatPainter extends CustomPainter {
           center: const Alignment(0.0, -0.6),
           radius: 1.4,
           colors: [
-            const Color(0xFFFFF4D6).withOpacity(0.22),
-            const Color(0xFFFFE9B0).withOpacity(0.10),
+            const Color(0xFFFFF4D6).withValues(alpha: 0.22),
+            const Color(0xFFFFE9B0).withValues(alpha: 0.10),
             Colors.transparent,
           ],
           stops: const [0.0, 0.45, 1.0],
@@ -358,7 +358,7 @@ class SummerHeatPainter extends CustomPainter {
       canvas.drawRect(rect, paint);
 
       final shimmerPaint = Paint()
-        ..color = const Color(0xFFFFE9B0).withOpacity(0.05)
+        ..color = const Color(0xFFFFE9B0).withValues(alpha: 0.05)
         ..strokeWidth = 1.0;
       for (int i = 0; i < 5; i++) {
         final y = size.height * (0.82 + i * 0.035);

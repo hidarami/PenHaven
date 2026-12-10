@@ -117,7 +117,7 @@ class ImageService {
           toolbarWidgetColor: toolbarWidgetColor,
           backgroundColor: bg,
           activeControlsWidgetColor: AppColors.aqua,
-          cropGridColor: AppColors.aqua.withOpacity(0.4),
+          cropGridColor: AppColors.aqua.withValues(alpha: 0.4),
           cropFrameColor: AppColors.aqua,
           initAspectRatio: CropAspectRatioPreset.original,
           lockAspectRatio: aspectRatio != null,

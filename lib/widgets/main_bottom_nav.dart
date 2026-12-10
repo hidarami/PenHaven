@@ -44,15 +44,15 @@ class MainBottomNav extends StatelessWidget {
           child: Container(
             height: 56,
             decoration: BoxDecoration(
-              color: (dark ? Colors.black : Colors.white).withOpacity(0.35),
+              color: (dark ? Colors.black : Colors.white).withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(
-                color: Colors.white.withOpacity(0.18),
+                color: Colors.white.withValues(alpha: 0.18),
                 width: 0.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.16),
+                  color: Colors.black.withValues(alpha: 0.16),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -110,7 +110,7 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inactive = (dark ? Colors.white : Colors.black).withOpacity(0.45);
+    final inactive = (dark ? Colors.white : Colors.black).withValues(alpha: 0.45);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -149,7 +149,7 @@ class _CenterAddButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: accent.withOpacity(0.5),
+              color: accent.withValues(alpha: 0.5),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),

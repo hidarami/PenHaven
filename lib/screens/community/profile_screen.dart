@@ -214,7 +214,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           ),
                                           Container(
                                               color: Colors.black
-                                                  .withOpacity(0.42)),
+                                                  .withValues(alpha: 0.42)),
                                         ])
                                       : Container(
                                           decoration: BoxDecoration(
@@ -276,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.15),
+                                      color: Colors.black.withValues(alpha: 0.15),
                                       blurRadius: 12,
                                       offset: const Offset(0, 4),
                                     ),
@@ -289,7 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           height: avatarD,
                                           fit: BoxFit.cover)
                                       : Container(
-                                          color: accentColor.withOpacity(0.18),
+                                          color: accentColor.withValues(alpha: 0.18),
                                           child: Center(
                                             child: Text(
                                               displayName.isNotEmpty
@@ -358,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: GoogleFonts.crimsonPro(
                                 fontSize: 15,
                                 fontStyle: FontStyle.italic,
-                                color: textColor.withOpacity(0.7),
+                                color: textColor.withValues(alpha: 0.7),
                                 height: 1.5,
                               ),
                             )
@@ -366,7 +366,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               'Tap to add a bio...',
                               style: GoogleFonts.inter(
                                 fontSize: 13,
-                                color: accentColor.withOpacity(0.6),
+                                color: accentColor.withValues(alpha: 0.6),
                                 fontStyle: FontStyle.italic,
                               ),
                             ),
@@ -629,7 +629,7 @@ class _BioEditDialogState extends State<_BioEditDialog> {
         TextButton(
           onPressed: () async {
             await widget.state.saveProfile(bio: _ctrl.text.trim());
-            if (mounted) Navigator.pop(context);
+            if (context.mounted) Navigator.pop(context);
           },
           child: const Text('Save'),
         ),
@@ -701,7 +701,7 @@ class _NameEditDialogState extends State<_NameEditDialog> {
             if (name.isNotEmpty) {
               await widget.state.saveProfile(name: name);
             }
-            if (mounted) Navigator.pop(context);
+            if (context.mounted) Navigator.pop(context);
           },
           child: const Text('Save'),
         ),
@@ -805,7 +805,7 @@ class _ProfileStoryCard extends StatelessWidget {
                           '$count ${count == 1 ? "entry" : "entries"}',
                           style: GoogleFonts.inter(
                             fontSize: 9,
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                       ],
@@ -906,8 +906,8 @@ class _PublicationTile extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  catColor.withOpacity(0.6),
-                                  catColor.withOpacity(0.3)
+                                  catColor.withValues(alpha: 0.6),
+                                  catColor.withValues(alpha: 0.3)
                                 ],
                               ),
                             ),
@@ -950,7 +950,7 @@ class _PublicationTile extends StatelessWidget {
                         '${_readTime(entry.content)}  ·  ${_relDate(entry.createdAt)}',
                         style: GoogleFonts.inter(
                           fontSize: 11,
-                          color: mutedColor.withOpacity(0.7),
+                          color: mutedColor.withValues(alpha: 0.7),
                         ),
                       ),
                     ],

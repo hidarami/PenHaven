@@ -62,7 +62,7 @@ class _ExportSheetState extends State<ExportSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: mutedColor.withOpacity(0.3),
+                  color: mutedColor.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -106,7 +106,7 @@ class _ExportSheetState extends State<ExportSheet> {
                               await ExportService.instance
                                   .exportAsPdf(widget.entry);
                             } catch (e) {
-                              if (mounted) {
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                       content: Text(
@@ -134,7 +134,7 @@ class _ExportSheetState extends State<ExportSheet> {
                               await ExportService.instance
                                   .exportAsTxt(widget.entry);
                             } catch (e) {
-                              if (mounted) {
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                       content: Text(
@@ -184,7 +184,7 @@ class _ExportBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04);
+    final bg = isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04);
     
     return GestureDetector(
       onTap: onTap,
@@ -223,7 +223,7 @@ class _ExportBtn extends StatelessWidget {
                     sub,
                     style: GoogleFonts.inter(
                       fontSize: 12,
-                      color: color.withOpacity(0.7),
+                      color: color.withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -237,7 +237,7 @@ class _ExportBtn extends StatelessWidget {
               )
             else
               Icon(Icons.chevron_right_rounded,
-                  size: 20, color: color.withOpacity(0.5)),
+                  size: 20, color: color.withValues(alpha: 0.5)),
           ],
         ),
       ),

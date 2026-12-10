@@ -44,7 +44,7 @@ class SupabaseService implements BackendService {
     try {
       await Supabase.initialize(
         url: _supabaseUrl,
-        anonKey: _supabaseAnonKey,
+        publishableKey: _supabaseAnonKey,
         debug: kDebugMode,
       );
     } catch (e) {

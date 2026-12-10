@@ -389,7 +389,7 @@ class _CommunityPanelState extends State<CommunityPanel>
                       Text(
                         'What would you like to read today?',
                         style: GoogleFonts.inter(
-                            fontSize: 12, color: mutedColor.withOpacity(0.65)),
+                            fontSize: 12, color: mutedColor.withValues(alpha: 0.65)),
                       ),
                     ],
                   ),
@@ -401,10 +401,10 @@ class _CommunityPanelState extends State<CommunityPanel>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.aqua.withOpacity(0.10),
+                      color: AppColors.aqua.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(20),
                       border:
-                          Border.all(color: AppColors.aqua.withOpacity(0.35)),
+                          Border.all(color: AppColors.aqua.withValues(alpha: 0.35)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -560,7 +560,7 @@ class _ForYouTab extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.auto_stories_outlined,
-                        size: 52, color: mutedColor.withOpacity(0.3)),
+                        size: 52, color: mutedColor.withValues(alpha: 0.3)),
                     const SizedBox(height: 16),
                     Text(
                       'No entries yet.\nBe the first to share.',
@@ -568,7 +568,7 @@ class _ForYouTab extends StatelessWidget {
                       style: GoogleFonts.crimsonPro(
                         fontSize: 18,
                         fontStyle: FontStyle.italic,
-                        color: mutedColor.withOpacity(0.6),
+                        color: mutedColor.withValues(alpha: 0.6),
                         height: 1.6,
                       ),
                     ),
@@ -579,10 +579,10 @@ class _ForYouTab extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 24, vertical: 12),
                         decoration: BoxDecoration(
-                          color: accentColor.withOpacity(0.12),
+                          color: accentColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                           border:
-                              Border.all(color: accentColor.withOpacity(0.4)),
+                              Border.all(color: accentColor.withValues(alpha: 0.4)),
                         ),
                         child: Text('Share Something',
                             style: GoogleFonts.inter(
@@ -715,7 +715,7 @@ class _CategoryChipsRow extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -821,7 +821,7 @@ class _CategoryChipsRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(6, 0, 24, 0),
               child: Icon(Icons.more_horiz_rounded,
-                  size: 20, color: mutedColor.withOpacity(0.8)),
+                  size: 20, color: mutedColor.withValues(alpha: 0.8)),
             ),
           ),
         ],
@@ -879,8 +879,8 @@ class _FeaturedCard extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withOpacity(0.25),
-                      Colors.black.withOpacity(0.82),
+                      Colors.black.withValues(alpha: 0.25),
+                      Colors.black.withValues(alpha: 0.82),
                     ],
                     stops: const [0.0, 0.38, 1.0],
                   ),
@@ -930,7 +930,7 @@ class _FeaturedCard extends StatelessWidget {
                         entry.preview(90),
                         style: GoogleFonts.inter(
                           fontSize: 12,
-                          color: Colors.white.withOpacity(0.72),
+                          color: Colors.white.withValues(alpha: 0.72),
                           height: 1.45,
                         ),
                         maxLines: 2,
@@ -966,7 +966,7 @@ class _FeaturedCard extends StatelessWidget {
                               Text(_readTime(entry.content),
                                   style: GoogleFonts.inter(
                                       fontSize: 10,
-                                      color: Colors.white.withOpacity(0.6))),
+                                      color: Colors.white.withValues(alpha: 0.6))),
                             ],
                           ),
                         ),
@@ -1143,7 +1143,7 @@ class _CompactEntryCard extends StatelessWidget {
                           Text(_readTime(entry.content),
                               style: GoogleFonts.inter(
                                   fontSize: 11,
-                                  color: mutedColor.withOpacity(0.6))),
+                                  color: mutedColor.withValues(alpha: 0.6))),
                           const Spacer(),
                           GestureDetector(
                             onTap: () {
@@ -1157,12 +1157,12 @@ class _CompactEntryCard extends StatelessWidget {
                               size: 15,
                               color: entry.hasClapped
                                   ? const Color(0xFFE87FA0)
-                                  : mutedColor.withOpacity(0.5),
+                                  : mutedColor.withValues(alpha: 0.5),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Icon(Icons.bookmark_border_rounded,
-                              size: 15, color: mutedColor.withOpacity(0.5)),
+                              size: 15, color: mutedColor.withValues(alpha: 0.5)),
                         ],
                       ),
                     ],
@@ -1217,7 +1217,7 @@ class _RecentTab extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.auto_stories_outlined,
-                size: 52, color: mutedColor.withOpacity(0.3)),
+                size: 52, color: mutedColor.withValues(alpha: 0.3)),
             const SizedBox(height: 14),
             Text(
               'Nothing shared yet.\nBe the first.',
@@ -1225,7 +1225,7 @@ class _RecentTab extends StatelessWidget {
               style: GoogleFonts.crimsonPro(
                 fontSize: 18,
                 fontStyle: FontStyle.italic,
-                color: mutedColor.withOpacity(0.6),
+                color: mutedColor.withValues(alpha: 0.6),
                 height: 1.6,
               ),
             ),
@@ -1236,9 +1236,9 @@ class _RecentTab extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.aqua.withOpacity(0.12),
+                  color: AppColors.aqua.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.aqua.withOpacity(0.4)),
+                  border: Border.all(color: AppColors.aqua.withValues(alpha: 0.4)),
                 ),
                 child: Text('Publish Something',
                     style: GoogleFonts.inter(
@@ -1471,7 +1471,7 @@ class _FeedEntryCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Icon(Icons.bookmark_border_rounded,
-                        size: 16, color: mutedColor.withOpacity(0.55)),
+                        size: 16, color: mutedColor.withValues(alpha: 0.55)),
                   ],
                 ),
               ],
@@ -1568,7 +1568,7 @@ class _PublishSheetState extends State<_PublishSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: mutedColor.withOpacity(0.3),
+                        color: mutedColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 16),
             Padding(
@@ -1610,10 +1610,10 @@ class _PublishSheetState extends State<_PublishSheet> {
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               color: sel
-                                  ? accentColor.withOpacity(0.1)
+                                  ? accentColor.withValues(alpha: 0.1)
                                   : (dark
-                                      ? Colors.white.withOpacity(0.04)
-                                      : Colors.black.withOpacity(0.03)),
+                                      ? Colors.white.withValues(alpha: 0.04)
+                                      : Colors.black.withValues(alpha: 0.03)),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                   color:
@@ -1690,14 +1690,14 @@ class _PublishSheetState extends State<_PublishSheet> {
                                 horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
                               color: isSel
-                                  ? color.withOpacity(0.15)
+                                  ? color.withValues(alpha: 0.15)
                                   : (dark
-                                      ? Colors.white.withOpacity(0.07)
-                                      : Colors.black.withOpacity(0.05)),
+                                      ? Colors.white.withValues(alpha: 0.07)
+                                      : Colors.black.withValues(alpha: 0.05)),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                   color: isSel
-                                      ? color.withOpacity(0.5)
+                                      ? color.withValues(alpha: 0.5)
                                       : Colors.transparent,
                                   width: 1.5),
                             ),
@@ -1718,8 +1718,8 @@ class _PublishSheetState extends State<_PublishSheet> {
                     Container(
                       decoration: BoxDecoration(
                         color: dark
-                            ? Colors.white.withOpacity(0.06)
-                            : Colors.black.withOpacity(0.04),
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.black.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: TextField(
@@ -1794,13 +1794,13 @@ class _PublishSheetState extends State<_PublishSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
                           color: _selected != null
-                              ? accentColor.withOpacity(0.12)
-                              : Colors.grey.withOpacity(0.1),
+                              ? accentColor.withValues(alpha: 0.12)
+                              : Colors.grey.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _selected != null
-                                ? accentColor.withOpacity(0.5)
-                                : Colors.grey.withOpacity(0.2),
+                                ? accentColor.withValues(alpha: 0.5)
+                                : Colors.grey.withValues(alpha: 0.2),
                           ),
                         ),
                         child: Center(
@@ -1955,7 +1955,7 @@ class AuthSheetState extends State<AuthSheet>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: mutedColor.withOpacity(0.3),
+                        color: mutedColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 20),
             Text('Join the Sanctuary',
@@ -2003,9 +2003,9 @@ class AuthSheetState extends State<AuthSheet>
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.aqua.withOpacity(0.12),
+                    color: AppColors.aqua.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.aqua.withOpacity(0.5)),
+                    border: Border.all(color: AppColors.aqua.withValues(alpha: 0.5)),
                   ),
                   child: Center(
                     child: _loading
@@ -2026,14 +2026,14 @@ class AuthSheetState extends State<AuthSheet>
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: Divider(color: mutedColor.withOpacity(0.2))),
+                Expanded(child: Divider(color: mutedColor.withValues(alpha: 0.2))),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text('or',
                       style:
                           GoogleFonts.inter(fontSize: 12, color: mutedColor)),
                 ),
-                Expanded(child: Divider(color: mutedColor.withOpacity(0.2))),
+                Expanded(child: Divider(color: mutedColor.withValues(alpha: 0.2))),
               ],
             ),
             const SizedBox(height: 12),
@@ -2045,10 +2045,10 @@ class AuthSheetState extends State<AuthSheet>
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
                     color: dark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.black.withOpacity(0.03),
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: mutedColor.withOpacity(0.2)),
+                    border: Border.all(color: mutedColor.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -2095,8 +2095,8 @@ class _InputField extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark
-            ? Colors.white.withOpacity(0.06)
-            : Colors.black.withOpacity(0.04),
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.black.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(10),
       ),
       child: TextField(
@@ -2220,7 +2220,7 @@ class _SetupRequired extends StatelessWidget {
                     color: textColor)),
             const SizedBox(height: 32),
             Icon(Icons.cloud_off_rounded,
-                size: 48, color: mutedColor.withOpacity(0.3)),
+                size: 48, color: mutedColor.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
             Text('Supabase not configured.',
                 style: GoogleFonts.inter(

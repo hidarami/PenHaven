@@ -129,7 +129,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: mutedColor.withOpacity(0.3),
+                  color: mutedColor.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -194,7 +194,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.12),
+                      color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -291,7 +291,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
                           itemCount: _entries.length,
                           separatorBuilder: (_, __) => Divider(
-                              color: divColor.withOpacity(0.5), height: 1),
+                              color: divColor.withValues(alpha: 0.5), height: 1),
                           itemBuilder: (ctx, i) => _PublicEntryTile(
                             entry: _entries[i],
                             isDark: dark,
@@ -422,7 +422,7 @@ class _PublicEntryTile extends StatelessWidget {
                   Text(
                     '${_readTime(entry.content)}  ·  ${_relDate(entry.createdAt)}',
                     style: GoogleFonts.inter(
-                        fontSize: 11, color: mutedColor.withOpacity(0.7)),
+                        fontSize: 11, color: mutedColor.withValues(alpha: 0.7)),
                   ),
                 ],
               ),
@@ -431,7 +431,7 @@ class _PublicEntryTile extends StatelessWidget {
             Column(
               children: [
                 Icon(Icons.favorite_border_rounded,
-                    size: 13, color: mutedColor.withOpacity(0.5)),
+                    size: 13, color: mutedColor.withValues(alpha: 0.5)),
                 Text('${entry.clapCount}',
                     style:
                         GoogleFonts.inter(fontSize: 10, color: mutedColor)),

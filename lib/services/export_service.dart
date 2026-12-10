@@ -291,7 +291,7 @@ class ExportService {
               'PenHaven',
               style: GoogleFonts.inter(
                 fontSize: 11,
-                color: mutedColor.withOpacity(0.5),
+                color: mutedColor.withValues(alpha: 0.5),
                 letterSpacing: 2.0,
                 fontWeight: FontWeight.w600,
               ),

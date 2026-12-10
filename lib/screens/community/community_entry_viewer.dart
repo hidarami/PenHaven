@@ -277,7 +277,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                          color: mutedColor.withOpacity(0.3),
+                          color: mutedColor.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(2)))),
               const SizedBox(height: 14),
               Padding(
@@ -293,7 +293,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: fonts.length,
-                  itemBuilder: (_, i) {
+                  itemBuilder: (itemCtx, i) {
                     final key = fonts[i].key;
                     final name = fonts[i].value;
                     final current =
@@ -308,7 +308,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                           : null,
                       onTap: () {
                         setState(() => _viewerFontName = key);
-                        Navigator.pop(_);
+                        Navigator.pop(itemCtx);
                       },
                     );
                   },
@@ -424,7 +424,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => SafeArea(
+      builder: (sheetCtx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -437,9 +437,9 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                 title: const Text('Delete from Sanctuary',
                     style: TextStyle(color: AppColors.danger)),
                 onTap: () async {
-                  Navigator.pop(_);
+                  Navigator.pop(sheetCtx);
                   await ctx.read<CommunityState>().deletePost(_entry.id);
-                  if (mounted) Navigator.of(ctx).pop();
+                  if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
 
@@ -448,7 +448,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
               title:
                   Text('Share this entry', style: TextStyle(color: textColor)),
               onTap: () {
-                Navigator.pop(_);
+                Navigator.pop(sheetCtx);
                 _handleShare();
               },
             ),
@@ -505,7 +505,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
               child: Container(
                 height: 2.5,
                 width: MediaQuery.of(context).size.width * _readProgress,
-                color: AppColors.aqua.withOpacity(0.7),
+                color: AppColors.aqua.withValues(alpha: 0.7),
               ),
             ),
 
@@ -693,7 +693,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                           if (originId == null || originId.isEmpty) return;
                           final orig = await SupabaseService.instance
                               .getPublishedEntry(originId);
-                          if (!mounted) return;
+                          if (!mounted || !context.mounted) return;
                           if (orig != null) {
                             Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => CommunityEntryViewer(entry: orig),
@@ -902,10 +902,10 @@ class _NavIconButton extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.28),
+              color: Colors.black.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: Colors.white.withOpacity(0.22),
+                color: Colors.white.withValues(alpha: 0.22),
                 width: 0.5,
               ),
             ),
@@ -1021,8 +1021,8 @@ class _CommentsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final divColor = isDark ? AppColors.dividerDark : AppColors.dividerLight;
     final cardBg = isDark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
@@ -1046,7 +1046,7 @@ class _CommentsSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: divColor.withOpacity(0.5)),
+              border: Border.all(color: divColor.withValues(alpha: 0.5)),
             ),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             child: Column(
@@ -1087,7 +1087,7 @@ class _CommentsSection extends StatelessWidget {
                               border: Border.all(
                                 color: isAnon
                                     ? AppColors.aqua
-                                    : mutedColor.withOpacity(0.5),
+                                    : mutedColor.withValues(alpha: 0.5),
                                 width: 1.5,
                               ),
                             ),
@@ -1110,10 +1110,10 @@ class _CommentsSection extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 7),
                         decoration: BoxDecoration(
-                          color: AppColors.aqua.withOpacity(0.12),
+                          color: AppColors.aqua.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: AppColors.aqua.withOpacity(0.4)),
+                              color: AppColors.aqua.withValues(alpha: 0.4)),
                         ),
                         child: submitting
                             ? const SizedBox(
@@ -1307,7 +1307,7 @@ class _CommentCard extends StatelessWidget {
                           child: Icon(
                             Icons.delete_outline_rounded,
                             size: 16,
-                            color: mutedColor.withOpacity(0.6),
+                            color: mutedColor.withValues(alpha: 0.6),
                           ),
                         ),
                       ],
@@ -1318,7 +1318,7 @@ class _CommentCard extends StatelessWidget {
                     comment.body,
                     style: GoogleFonts.inter(
                       fontSize: 14,
-                      color: textColor.withOpacity(0.85),
+                      color: textColor.withValues(alpha: 0.85),
                       height: 1.55,
                     ),
                   ),
@@ -1396,6 +1396,7 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
     setState(() => _sharing = true);
     try {
       await Future.delayed(const Duration(milliseconds: 150));
+      if (!mounted) return;
       final boundary = _previewKey.currentContext?.findRenderObject()
           as RenderRepaintBoundary?;
       if (boundary == null) {
@@ -1416,6 +1417,7 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
           '${dir.path}/sanctuary_${DateTime.now().millisecondsSinceEpoch}.png');
       await file.writeAsBytes(bytes);
 
+      if (!mounted) return;
       // Anchor point for the share sheet (required on iPad, and generally
       // safer than invoking share after this widget has been popped).
       Rect? sharePositionOrigin;
@@ -1499,7 +1501,7 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1607,13 +1609,13 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
                       Container(
                         decoration: BoxDecoration(
                           color: widget.isDark
-                              ? Colors.white.withOpacity(0.06)
-                              : Colors.black.withOpacity(0.04),
+                              ? Colors.white.withValues(alpha: 0.06)
+                              : Colors.black.withValues(alpha: 0.04),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                               color: widget.isDark
-                                  ? Colors.white.withOpacity(0.1)
-                                  : Colors.black.withOpacity(0.08)),
+                                  ? Colors.white.withValues(alpha: 0.1)
+                                  : Colors.black.withValues(alpha: 0.08)),
                         ),
                         child: TextField(
                           controller: _quoteTextCtrl,
@@ -1678,10 +1680,10 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color: AppColors.aqua.withOpacity(0.12),
+                      color: AppColors.aqua.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                       border:
-                          Border.all(color: AppColors.aqua.withOpacity(0.5)),
+                          Border.all(color: AppColors.aqua.withValues(alpha: 0.5)),
                     ),
                     child: Center(
                       child: _sharing
@@ -1735,12 +1737,12 @@ class _ShareTab extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color:
-              selected ? AppColors.aqua.withOpacity(0.12) : Colors.transparent,
+              selected ? AppColors.aqua.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
               color: selected
-                  ? AppColors.aqua.withOpacity(0.5)
-                  : Colors.grey.withOpacity(0.3)),
+                  ? AppColors.aqua.withValues(alpha: 0.5)
+                  : Colors.grey.withValues(alpha: 0.3)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 13, color: selected ? AppColors.aqua : Colors.grey),
@@ -1765,7 +1767,7 @@ class _SanctuaryMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color =
-        light ? Colors.white.withOpacity(0.55) : const Color(0xFF8A8178);
+        light ? Colors.white.withValues(alpha: 0.55) : const Color(0xFF8A8178);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.nightlight_rounded, size: 9, color: color),
       const SizedBox(width: 4),
@@ -1891,7 +1893,7 @@ class _EditorialShareCard extends StatelessWidget {
                     ),
                     child: Center(
                         child: Icon(Icons.nightlight_rounded,
-                            size: 32, color: Colors.white.withOpacity(0.15))),
+                            size: 32, color: Colors.white.withValues(alpha: 0.15))),
                   ),
           ),
         ],
@@ -1934,7 +1936,7 @@ class _MagazineShareCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Colors.transparent, Colors.black.withOpacity(0.90)],
+              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.90)],
               stops: const [0.25, 1.0],
             ),
           ),
@@ -1980,7 +1982,7 @@ class _MagazineShareCard extends StatelessWidget {
                 Text(entry.authorLabel,
                     style: GoogleFonts.inter(
                         fontSize: 8,
-                        color: Colors.white.withOpacity(0.75),
+                        color: Colors.white.withValues(alpha: 0.75),
                         fontWeight: FontWeight.w500)),
                 const Spacer(),
                 const _SanctuaryMark(light: true),
@@ -2194,25 +2196,25 @@ class _ReflectionsFeedSection extends StatelessWidget {
                                   Text('$readMins min',
                                       style: GoogleFonts.inter(
                                           fontSize: 11,
-                                          color: mutedColor.withOpacity(0.7))),
+                                          color: mutedColor.withValues(alpha: 0.7))),
                                   const Spacer(),
                                   Icon(Icons.favorite_border_rounded,
                                       size: 13,
-                                      color: mutedColor.withOpacity(0.5)),
+                                      color: mutedColor.withValues(alpha: 0.5)),
                                   const SizedBox(width: 3),
                                   Text('$clapCount',
                                       style: GoogleFonts.inter(
                                           fontSize: 11,
-                                          color: mutedColor.withOpacity(0.7))),
+                                          color: mutedColor.withValues(alpha: 0.7))),
                                   const SizedBox(width: 10),
                                   Icon(Icons.chat_bubble_outline_rounded,
                                       size: 12,
-                                      color: mutedColor.withOpacity(0.5)),
+                                      color: mutedColor.withValues(alpha: 0.5)),
                                   const SizedBox(width: 3),
                                   Text('$replyCount',
                                       style: GoogleFonts.inter(
                                           fontSize: 11,
-                                          color: mutedColor.withOpacity(0.7))),
+                                          color: mutedColor.withValues(alpha: 0.7))),
                                 ]),
                                 if ((r['inspiration_id'] as String?)
                                         ?.isNotEmpty ==
@@ -2236,7 +2238,7 @@ class _ReflectionsFeedSection extends StatelessWidget {
                         ),
                       ]),
                 ),
-                Divider(color: divColor.withOpacity(0.5), height: 0),
+                Divider(color: divColor.withValues(alpha: 0.5), height: 0),
               ]),
             );
           }),
@@ -2270,12 +2272,12 @@ class _SizeChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
           color:
-              selected ? AppColors.aqua.withOpacity(0.12) : Colors.transparent,
+              selected ? AppColors.aqua.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected
-                ? AppColors.aqua.withOpacity(0.5)
-                : mutedColor.withOpacity(0.3),
+                ? AppColors.aqua.withValues(alpha: 0.5)
+                : mutedColor.withValues(alpha: 0.3),
             width: 1.5,
           ),
         ),
@@ -2326,7 +2328,7 @@ class _QuoteShareCard extends StatelessWidget {
           Text('"',
               style: GoogleFonts.crimsonPro(
                   fontSize: isSquare ? 48 : 64,
-                  color: const Color(0xFF7BA591).withOpacity(0.35),
+                  color: const Color(0xFF7BA591).withValues(alpha: 0.35),
                   height: 0.8)),
           const SizedBox(height: 6),
           // Auto-sized quote text
@@ -2343,7 +2345,7 @@ class _QuoteShareCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Container(height: 0.5, color: Colors.white.withOpacity(0.12)),
+          Container(height: 0.5, color: Colors.white.withValues(alpha: 0.12)),
           const SizedBox(height: 10),
           Text('— ${entry.authorLabel}',
               style: GoogleFonts.inter(
@@ -2475,8 +2477,8 @@ class _CommunityRespondSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final divColor = isDark ? AppColors.dividerDark : AppColors.dividerLight;
     final cardBg = isDark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
@@ -2491,7 +2493,7 @@ class _CommunityRespondSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: divColor.withOpacity(0.5)),
+            border: Border.all(color: divColor.withValues(alpha: 0.5)),
           ),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           child: Column(
@@ -2528,7 +2530,7 @@ class _CommunityRespondSection extends StatelessWidget {
                         border: Border.all(
                             color: isAnon
                                 ? AppColors.aqua
-                                : mutedColor.withOpacity(0.5),
+                                : mutedColor.withValues(alpha: 0.5),
                             width: 1.5),
                       ),
                       child: isAnon
@@ -2549,10 +2551,10 @@ class _CommunityRespondSection extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.aqua.withOpacity(0.12),
+                      color: AppColors.aqua.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(18),
                       border:
-                          Border.all(color: AppColors.aqua.withOpacity(0.4)),
+                          Border.all(color: AppColors.aqua.withValues(alpha: 0.4)),
                     ),
                     child: submitting
                         ? const SizedBox(

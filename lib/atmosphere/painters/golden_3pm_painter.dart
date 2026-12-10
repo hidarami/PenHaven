@@ -47,7 +47,7 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(0.3, -1.6),
           radius: 2.6,
           colors: [
-            const Color(0xFFFFF9EF).withOpacity(0.05),
+            const Color(0xFFFFF9EF).withValues(alpha: 0.05),
             Colors.transparent,
           ],
         ).createShader(rect),
@@ -65,9 +65,9 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(1.15, -1.15),
           radius: 2.5,
           colors: [
-            const Color(0xFFFFE6A3).withOpacity(0.08),
-            const Color(0xFFFFE6A3).withOpacity(0.04),
-            const Color(0xFFFFE6A3).withOpacity(0.015),
+            const Color(0xFFFFE6A3).withValues(alpha: 0.08),
+            const Color(0xFFFFE6A3).withValues(alpha: 0.04),
+            const Color(0xFFFFE6A3).withValues(alpha: 0.015),
             Colors.transparent,
           ],
           stops: const [0.0, 0.30, 0.60, 1.0],
@@ -97,8 +97,8 @@ class Golden3pmPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color(0xFFFFD46A).withOpacity(0.05),
-            const Color(0xFFFFC54A).withOpacity(0.025),
+            const Color(0xFFFFD46A).withValues(alpha: 0.05),
+            const Color(0xFFFFC54A).withValues(alpha: 0.025),
             Colors.transparent,
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -120,7 +120,7 @@ class Golden3pmPainter extends CustomPainter {
           center: Alignment.center,
           radius: 3.0,
           colors: [
-            const Color(0xFFFFF8EE).withOpacity(0.015),
+            const Color(0xFFFFF8EE).withValues(alpha: 0.015),
             Colors.transparent,
           ],
         ).createShader(rect),
@@ -143,7 +143,7 @@ class Golden3pmPainter extends CustomPainter {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            const Color(0xFFF4D59A).withOpacity(0.04),
+            const Color(0xFFF4D59A).withValues(alpha: 0.04),
             Colors.transparent,
           ],
         ).createShader(bottomRect),
@@ -162,7 +162,7 @@ class Golden3pmPainter extends CustomPainter {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: [
-            const Color(0xFF8A8D96).withOpacity(0.03),
+            const Color(0xFF8A8D96).withValues(alpha: 0.03),
             Colors.transparent,
           ],
         ).createShader(leftRect),
@@ -180,7 +180,7 @@ class Golden3pmPainter extends CustomPainter {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            Colors.white.withOpacity(0.03),
+            Colors.white.withValues(alpha: 0.03),
             Colors.transparent,
           ],
         ).createShader(rect),
@@ -198,7 +198,7 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(1.2, -1.2),
           radius: 2.0,
           colors: [
-            const Color(0xFFFFEECC).withOpacity(0.018),
+            const Color(0xFFFFEECC).withValues(alpha: 0.018),
             Colors.transparent,
           ],
         ).createShader(rect)
@@ -221,9 +221,9 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(1.05, -1.05),
           radius: 1.1,
           colors: [
-            const Color(0xFFFFB347).withOpacity(0.18),
-            const Color(0xFFFF8C00).withOpacity(0.08),
-            const Color(0xFFFF6600).withOpacity(0.03),
+            const Color(0xFFFFB347).withValues(alpha: 0.18),
+            const Color(0xFFFF8C00).withValues(alpha: 0.08),
+            const Color(0xFFFF6600).withValues(alpha: 0.03),
             Colors.transparent,
           ],
           stops: const [0.0, 0.30, 0.55, 1.0],
@@ -237,8 +237,8 @@ class Golden3pmPainter extends CustomPainter {
           begin: Alignment.centerRight,
           end: Alignment.centerLeft,
           colors: [
-            const Color(0xFFFFAA44).withOpacity(0.10),
-            const Color(0xFFFF8800).withOpacity(0.03),
+            const Color(0xFFFFAA44).withValues(alpha: 0.10),
+            const Color(0xFFFF8800).withValues(alpha: 0.03),
             Colors.transparent,
           ],
           stops: const [0.0, 0.12, 0.35],
@@ -257,8 +257,8 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(-0.85, -1.05),
           radius: 0.80,
           colors: [
-            const Color(0xFFFFAA33).withOpacity(0.09),
-            const Color(0xFFFF8800).withOpacity(0.03),
+            const Color(0xFFFFAA33).withValues(alpha: 0.09),
+            const Color(0xFFFF8800).withValues(alpha: 0.03),
             Colors.transparent,
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -277,7 +277,7 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(0.1, -0.5),
           radius: 1.8,
           colors: [
-            const Color(0xFFFFBB55).withOpacity(0.022),
+            const Color(0xFFFFBB55).withValues(alpha: 0.022),
             Colors.transparent,
           ],
         ).createShader(rect),
@@ -300,7 +300,7 @@ class Golden3pmPainter extends CustomPainter {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            const Color(0xFFCC8833).withOpacity(0.045),
+            const Color(0xFFCC8833).withValues(alpha: 0.045),
             Colors.transparent,
           ],
         ).createShader(bottomRect),
@@ -318,7 +318,7 @@ class Golden3pmPainter extends CustomPainter {
           center: const Alignment(0.1, -1.4),
           radius: 0.85,
           colors: [
-            const Color(0xFFFFCC66).withOpacity(0.05),
+            const Color(0xFFFFCC66).withValues(alpha: 0.05),
             Colors.transparent,
           ],
         ).createShader(rect),

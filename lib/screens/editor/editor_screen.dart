@@ -212,6 +212,7 @@ class _EditorScreenState extends State<EditorScreen> {
     }
 
     if (isEmpty) {
+      if (!mounted) return;
       // Delete empty entry instead of saving
       try {
         await context.read<AppState>().deleteEntry(_entry.id);
@@ -420,6 +421,7 @@ class _EditorScreenState extends State<EditorScreen> {
     if (ok) {
       final published = _entry.copyWith(moodColor: 'reflection');
       await appState.saveEntry(published);
+      if (!mounted) return;
       setState(() => _entry = published);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Reflection published to Sanctuary ✓')),
@@ -620,9 +622,9 @@ class _EditorBar extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.aqua.withOpacity(0.12),
+                  color: AppColors.aqua.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.aqua.withOpacity(0.4)),
+                  border: Border.all(color: AppColors.aqua.withValues(alpha: 0.4)),
                 ),
                 child: updatingSanctuary
                     ? const SizedBox(

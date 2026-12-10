@@ -159,7 +159,7 @@ class _StarfieldPainter extends CustomPainter {
       canvas.drawCircle(
         pos,
         star.size,
-        Paint()..color = const Color(0xFFEAF0FF).withOpacity(opacity),
+        Paint()..color = const Color(0xFFEAF0FF).withValues(alpha: opacity),
       );
     }
 
@@ -186,7 +186,7 @@ class _StarfieldPainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           Colors.transparent,
-          const Color(0xFFEAF0FF).withOpacity(0.75 * fade),
+          const Color(0xFFEAF0FF).withValues(alpha: 0.75 * fade),
         ],
       ).createShader(Rect.fromPoints(tail, head))
       ..strokeWidth = 1.4
@@ -197,7 +197,7 @@ class _StarfieldPainter extends CustomPainter {
     canvas.drawCircle(
       head,
       1.4,
-      Paint()..color = const Color(0xFFF5F8FF).withOpacity(0.85 * fade),
+      Paint()..color = const Color(0xFFF5F8FF).withValues(alpha: 0.85 * fade),
     );
   }
 

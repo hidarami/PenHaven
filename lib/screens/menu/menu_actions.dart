@@ -141,8 +141,8 @@ class MenuActions extends StatelessWidget {
                       height: 4,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? Colors.white.withOpacity(0.15)
-                            : Colors.black.withOpacity(0.12),
+                            ? Colors.white.withValues(alpha: 0.15)
+                            : Colors.black.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -214,7 +214,7 @@ class MenuActions extends StatelessWidget {
                                 IconButton(
                                   icon: Icon(
                                     Icons.delete_forever_rounded,
-                                    color: Colors.redAccent.withOpacity(0.75),
+                                    color: Colors.redAccent.withValues(alpha: 0.75),
                                     size: 20,
                                   ),
                                   onPressed: () {
@@ -281,7 +281,7 @@ class _ActionTile extends StatelessWidget {
               style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: textColor.withOpacity(0.85),
+                color: textColor.withValues(alpha: 0.85),
               ),
             ),
           ],

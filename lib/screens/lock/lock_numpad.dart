@@ -106,11 +106,11 @@ class _NumpadKeyState extends State<NumpadKey> {
           shape: BoxShape.circle,
           color: _pressed
               ? (widget.isDark
-                  ? Colors.white.withOpacity(0.14)
-                  : Colors.black.withOpacity(0.12))
+                  ? Colors.white.withValues(alpha: 0.14)
+                  : Colors.black.withValues(alpha: 0.12))
               : (widget.isDark
-                  ? Colors.white.withOpacity(0.07)
-                  : Colors.black.withOpacity(0.05)),
+                  ? Colors.white.withValues(alpha: 0.07)
+                  : Colors.black.withValues(alpha: 0.05)),
         ),
         alignment: Alignment.center,
         child: widget.child ??

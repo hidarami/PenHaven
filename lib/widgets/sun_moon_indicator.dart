@@ -153,7 +153,7 @@ class _SunPainter extends CustomPainter {
       center,
       13,
       Paint()
-        ..color = color.withOpacity(0.20 + pulse * 0.18)
+        ..color = color.withValues(alpha: 0.20 + pulse * 0.18)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
     );
 
@@ -204,7 +204,7 @@ class _MoonPainter extends CustomPainter {
       center,
       14,
       Paint()
-        ..color = color.withOpacity(0.18 + pulse * 0.16)
+        ..color = color.withValues(alpha: 0.18 + pulse * 0.16)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13),
     );
 
@@ -224,7 +224,7 @@ class _MoonPainter extends CustomPainter {
     // Star near moon
     final starPos = Offset(center.dx + 9, center.dy - 8);
     final starPaint = Paint()
-      ..color = color.withOpacity(0.65 + pulse * 0.35)
+      ..color = color.withValues(alpha: 0.65 + pulse * 0.35)
       ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
@@ -263,7 +263,7 @@ class _RainPainter extends CustomPainter {
       12,
       Paint()
         ..color =
-            color.withOpacity(0.08 + math.sin(progress * math.pi * 2) * 0.04)
+            color.withValues(alpha: 0.08 + math.sin(progress * math.pi * 2) * 0.04)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
 
@@ -293,7 +293,7 @@ class _RainPainter extends CustomPainter {
         Offset(center.dx + s.xOff, y),
         Offset(center.dx + s.xOff + 1.5, y + s.len),
         Paint()
-          ..color = color.withOpacity(opacity * 0.95)
+          ..color = color.withValues(alpha: opacity * 0.95)
           ..strokeWidth = s.width
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke,
@@ -395,7 +395,7 @@ class _FogPainter extends CustomPainter {
       final waveAmt = 1.5 * math.sin(pulse * math.pi + i * 1.5);
       final y = center.dy - 6 + i * 4.5 + yOff + waveAmt;
       paint
-        ..color = color.withOpacity(opacityMult * (0.7 + pulse * 0.3))
+        ..color = color.withValues(alpha: opacityMult * (0.7 + pulse * 0.3))
         ..strokeWidth = 1.5;
 
       // Draw slightly curved line
@@ -447,7 +447,7 @@ class _GoldenHourPainter extends CustomPainter {
 
     // Radiating lines above horizon (sunrise/sunset rays)
     final glowPaint = Paint()
-      ..color = color.withOpacity(0.15 + pulse * 0.12)
+      ..color = color.withValues(alpha: 0.15 + pulse * 0.12)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
     canvas.drawCircle(Offset(cx, cy), 9, glowPaint);
 
@@ -512,7 +512,7 @@ class _CloudyPainter extends CustomPainter {
       Offset(cx, cy - 2),
       13,
       Paint()
-        ..color = color.withOpacity(0.10 + pulse * 0.08)
+        ..color = color.withValues(alpha: 0.10 + pulse * 0.08)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
 
@@ -551,7 +551,7 @@ class _CloudyNightPainter extends CustomPainter {
       Offset(cx + 6, cy - 5),
       11,
       Paint()
-        ..color = color.withOpacity(0.11 + pulse * 0.07)
+        ..color = color.withValues(alpha: 0.11 + pulse * 0.07)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
     );
 
@@ -609,7 +609,7 @@ class _ThunderstormPainter extends CustomPainter {
       Offset(center.dx, center.dy - 4),
       14,
       Paint()
-        ..color = color.withOpacity(0.11)
+        ..color = color.withValues(alpha: 0.11)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
 
@@ -641,7 +641,7 @@ class _ThunderstormPainter extends CustomPainter {
         Offset(center.dx + s.xOff, y),
         Offset(center.dx + s.xOff + 2.0, y + s.len),
         Paint()
-          ..color = color.withOpacity(op * 0.95)
+          ..color = color.withValues(alpha: op * 0.95)
           ..strokeWidth = s.width
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke,
@@ -661,7 +661,7 @@ class _ThunderstormPainter extends CustomPainter {
       canvas.drawPath(
         boltPath,
         Paint()
-          ..color = const Color(0xFFFFEE55).withOpacity(flash * 0.30)
+          ..color = const Color(0xFFFFEE55).withValues(alpha: flash * 0.30)
           ..strokeWidth = 6
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke
@@ -671,7 +671,7 @@ class _ThunderstormPainter extends CustomPainter {
       canvas.drawPath(
         boltPath,
         Paint()
-          ..color = const Color(0xFFFFEE55).withOpacity(flash * 0.92)
+          ..color = const Color(0xFFFFEE55).withValues(alpha: flash * 0.92)
           ..strokeWidth = 1.6
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke,

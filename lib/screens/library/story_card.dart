@@ -48,11 +48,11 @@ class StoryCard extends StatelessWidget {
           color: cardBg,
           borderRadius: BorderRadius.circular(16),
           border: isActive
-              ? Border.all(color: accent.withOpacity(0.4), width: 1.5)
+              ? Border.all(color: accent.withValues(alpha: 0.4), width: 1.5)
               : null,
           boxShadow: [
             BoxShadow(
-              color: AppColors.neuDark(dark).withOpacity(0.55),
+              color: AppColors.neuDark(dark).withValues(alpha: 0.55),
               offset: const Offset(3, 3),
               blurRadius: 8,
             ),
@@ -108,7 +108,7 @@ class StoryCard extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.only(left: 4, top: 2),
                             child: Icon(Icons.more_horiz,
-                                size: 18, color: mutedColor.withOpacity(0.5)),
+                                size: 18, color: mutedColor.withValues(alpha: 0.5)),
                           ),
                         ),
                       ],
@@ -138,7 +138,7 @@ class StoryCard extends StatelessWidget {
                           '$count ${count == 1 ? "entry" : "entries"}  ·  Last edited ${_relativeTime(story.updatedAt)}',
                           style: GoogleFonts.inter(
                             fontSize: 11,
-                            color: mutedColor.withOpacity(0.7),
+                            color: mutedColor.withValues(alpha: 0.7),
                           ),
                         );
                       },
@@ -148,12 +148,12 @@ class StoryCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(children: [
                         Icon(Icons.lock_outline,
-                            size: 11, color: mutedColor.withOpacity(0.5)),
+                            size: 11, color: mutedColor.withValues(alpha: 0.5)),
                         const SizedBox(width: 4),
                         Text('Locked',
                             style: GoogleFonts.inter(
                                 fontSize: 10,
-                                color: mutedColor.withOpacity(0.5))),
+                                color: mutedColor.withValues(alpha: 0.5))),
                       ]),
                     ],
                   ],
@@ -187,7 +187,7 @@ class StoryCard extends StatelessWidget {
               child: Container(
                 width: 36, height: 4,
                 decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),
@@ -292,7 +292,7 @@ class StoryCard extends StatelessWidget {
         backgroundColor: bg,
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-        builder: (_) => SafeArea(
+        builder: (sheetCtx) => SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -301,7 +301,7 @@ class StoryCard extends StatelessWidget {
                 leading: Icon(Icons.edit_outlined, color: mutedColor),
                 title: Text('Change Cover',
                     style: GoogleFonts.inter(color: textColor)),
-                onTap: () => Navigator.pop(_, 'change'),
+                onTap: () => Navigator.pop(sheetCtx, 'change'),
               ),
               ListTile(
                 leading: const Icon(Icons.delete_outline,
@@ -309,7 +309,7 @@ class StoryCard extends StatelessWidget {
                 title: Text('Remove Cover',
                     style:
                         GoogleFonts.inter(color: AppColors.danger)),
-                onTap: () => Navigator.pop(_, 'remove'),
+                onTap: () => Navigator.pop(sheetCtx, 'remove'),
               ),
               const SizedBox(height: 8),
             ],

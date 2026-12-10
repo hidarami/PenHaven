@@ -116,9 +116,9 @@ class _ModeCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: accent.withOpacity(0.08),
+          color: accent.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: accent.withOpacity(0.35), width: 1.5),
+          border: Border.all(color: accent.withValues(alpha: 0.35), width: 1.5),
         ),
         child: Row(
           children: [
@@ -126,7 +126,7 @@ class _ModeCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: accent.withOpacity(0.15),
+                color: accent.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: accent, size: 20),

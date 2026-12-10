@@ -99,8 +99,8 @@ class _StoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surfaceColor = isDark
-        ? Colors.white.withOpacity(isActive ? 0.09 : 0.0)
-        : Colors.black.withOpacity(isActive ? 0.05 : 0.0);
+        ? Colors.white.withValues(alpha: isActive ? 0.09 : 0.0)
+        : Colors.black.withValues(alpha: isActive ? 0.05 : 0.0);
 
     // Active indicator colour follows the manual theme accent
     final accentColor = context.watch<AtmosphereState>().accentColor;
@@ -117,7 +117,7 @@ class _StoryTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: isActive
               ? Border.all(
-                  color: accentColor.withOpacity(0.35),
+                  color: accentColor.withValues(alpha: 0.35),
                   width: 1,
                 )
               : null,
@@ -145,7 +145,7 @@ class _StoryTile extends StatelessWidget {
                     style: GoogleFonts.crimsonPro(
                       fontSize: 18,
                       fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
-                      color: isActive ? textColor : textColor.withOpacity(0.75),
+                      color: isActive ? textColor : textColor.withValues(alpha: 0.75),
                       height: 1.2,
                     ),
                     maxLines: 1,
@@ -169,7 +169,7 @@ class _StoryTile extends StatelessWidget {
                     _formatDate(story.updatedAt),
                     style: GoogleFonts.inter(
                       fontSize: 10,
-                      color: mutedColor.withOpacity(0.6),
+                      color: mutedColor.withValues(alpha: 0.6),
                       letterSpacing: 0.3,
                     ),
                   ),

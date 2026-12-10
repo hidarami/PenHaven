@@ -80,7 +80,7 @@ class AtmosphereImageLayer extends StatelessWidget {
                 child: Image.asset(
                   config.assetPath,
                   fit: BoxFit.cover,
-                  color: config.tintColor.withOpacity(config.tintOpacity),
+                  color: config.tintColor.withValues(alpha: config.tintOpacity),
                   colorBlendMode: BlendMode.srcATop,
                   errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 ),

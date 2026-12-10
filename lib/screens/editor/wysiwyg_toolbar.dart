@@ -66,7 +66,7 @@ class _WysiwygToolbarState extends State<WysiwygToolbar> {
                   // ── Undo / Redo ──────────────────────────────────────────
                   _ToolbarIconButton(
                     icon: Icons.undo_rounded,
-                    color: widget.canvas.canUndo ? muted : muted.withOpacity(0.3),
+                    color: widget.canvas.canUndo ? muted : muted.withValues(alpha: 0.3),
                     onTap: widget.canvas.canUndo
                         ? () {
                             widget.canvas.undo();
@@ -76,7 +76,7 @@ class _WysiwygToolbarState extends State<WysiwygToolbar> {
                   ),
                   _ToolbarIconButton(
                     icon: Icons.redo_rounded,
-                    color: widget.canvas.canRedo ? muted : muted.withOpacity(0.3),
+                    color: widget.canvas.canRedo ? muted : muted.withValues(alpha: 0.3),
                     onTap: widget.canvas.canRedo
                         ? () {
                             widget.canvas.redo();
@@ -491,7 +491,7 @@ class _FormatButton extends StatelessWidget {
         height: 44,
         decoration: isActive
             ? BoxDecoration(
-                color: AppColors.aqua.withOpacity(0.15),
+                color: AppColors.aqua.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
               )
             : null,
@@ -540,7 +540,7 @@ class _BlockTypeButton extends StatelessWidget {
         height: 36,
         decoration: isActive
             ? BoxDecoration(
-                color: AppColors.aqua.withOpacity(0.15),
+                color: AppColors.aqua.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
               )
             : null,
@@ -790,6 +790,6 @@ class _ToolbarDivider extends StatelessWidget {
         width: 1,
         height: 20,
         margin: const EdgeInsets.symmetric(horizontal: 4),
-        color: color.withOpacity(0.3),
+        color: color.withValues(alpha: 0.3),
       );
 }

@@ -53,7 +53,7 @@ class _NavTutorialOverlayState extends State<NavTutorialOverlay> {
     final s = _steps[_step];
     return Positioned.fill(
       child: Material(
-        color: Colors.black.withOpacity(0.62),
+        color: Colors.black.withValues(alpha: 0.62),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(28),
@@ -77,9 +77,9 @@ class _NavTutorialOverlayState extends State<NavTutorialOverlay> {
                     key: ValueKey(_step),
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
+                      color: Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withOpacity(0.15)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +96,7 @@ class _NavTutorialOverlayState extends State<NavTutorialOverlay> {
                         Text(s.body,
                             style: GoogleFonts.inter(
                                 fontSize: 13.5,
-                                color: Colors.white.withOpacity(0.8),
+                                color: Colors.white.withValues(alpha: 0.8),
                                 height: 1.55)),
                       ],
                     ),
@@ -115,7 +115,7 @@ class _NavTutorialOverlayState extends State<NavTutorialOverlay> {
                           decoration: BoxDecoration(
                             color: i == _step
                                 ? AppColors.aqua
-                                : Colors.white.withOpacity(0.3),
+                                : Colors.white.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         );
@@ -128,10 +128,10 @@ class _NavTutorialOverlayState extends State<NavTutorialOverlay> {
                         padding:
                             const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
                         decoration: BoxDecoration(
-                          color: AppColors.aqua.withOpacity(0.18),
+                          color: AppColors.aqua.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(24),
                           border:
-                              Border.all(color: AppColors.aqua.withOpacity(0.5)),
+                              Border.all(color: AppColors.aqua.withValues(alpha: 0.5)),
                         ),
                         child: Text(
                           _step == _steps.length - 1 ? 'Got it' : 'Next',

@@ -57,8 +57,8 @@ class ArchivedTasksSheet extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? Colors.white.withOpacity(0.15)
-                        : Colors.black.withOpacity(0.12),
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -99,8 +99,8 @@ class ArchivedTasksSheet extends StatelessWidget {
                 child: Container(
                   height: 0.5,
                   color: isDark
-                      ? Colors.white.withOpacity(0.08)
-                      : Colors.black.withOpacity(0.08),
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.08),
                 ),
               ),
               const SizedBox(height: 8),
@@ -158,8 +158,8 @@ class _ArchivedTaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = isDark
-        ? Colors.white.withOpacity(0.04)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.04)
+        : Colors.black.withValues(alpha: 0.03);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
@@ -187,7 +187,7 @@ class _ArchivedTaskTile extends StatelessWidget {
                   todo.title,
                   style: GoogleFonts.inter(
                     fontSize: 14,
-                    color: textColor.withOpacity(0.65),
+                    color: textColor.withValues(alpha: 0.65),
                     decoration:
                         todo.isCompleted ? TextDecoration.lineThrough : null,
                     decorationColor: mutedColor,
@@ -198,7 +198,7 @@ class _ArchivedTaskTile extends StatelessWidget {
                   _archiveSummary(todo),
                   style: GoogleFonts.inter(
                     fontSize: 10,
-                    color: mutedColor.withOpacity(0.6),
+                    color: mutedColor.withValues(alpha: 0.6),
                     letterSpacing: 0.2,
                   ),
                 ),

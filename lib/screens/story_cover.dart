@@ -121,7 +121,7 @@ class _AutoCoverPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(-0.6, -0.7),
           radius: 1.1,
-          colors: [pal[2].withOpacity(0.52), Colors.transparent],
+          colors: [pal[2].withValues(alpha: 0.52), Colors.transparent],
         ).createShader(rect),
     );
 
@@ -132,7 +132,7 @@ class _AutoCoverPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: const Alignment(0.9, 1.0),
           radius: 0.75,
-          colors: [pal[1].withOpacity(0.55), Colors.transparent],
+          colors: [pal[1].withValues(alpha: 0.55), Colors.transparent],
         ).createShader(rect),
     );
 
@@ -160,7 +160,7 @@ class _AutoCoverPainter extends CustomPainter {
       canvas.drawPath(
         path,
         strokePaint
-          ..color = pal[2].withOpacity(0.09)
+          ..color = pal[2].withValues(alpha: 0.09)
           ..strokeWidth = size.width * (0.025 + rng.nextDouble() * 0.04),
       );
     }
@@ -172,7 +172,7 @@ class _AutoCoverPainter extends CustomPainter {
         ..shader = RadialGradient(
           center: Alignment.center,
           radius: 1.0,
-          colors: [Colors.transparent, Colors.black.withOpacity(0.58)],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.58)],
           stops: const [0.3, 1.0],
         ).createShader(rect),
     );

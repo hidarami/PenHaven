@@ -239,7 +239,7 @@ class _ToolbarDivider extends StatelessWidget {
       width: 1,
       height: 20,
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      color: color.withOpacity(0.3),
+      color: color.withValues(alpha: 0.3),
     );
   }
 }

@@ -158,8 +158,8 @@ class _ThemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark
-        ? Colors.white.withOpacity(isSelected ? 0.09 : 0.04)
-        : Colors.black.withOpacity(isSelected ? 0.06 : 0.025);
+        ? Colors.white.withValues(alpha: isSelected ? 0.09 : 0.04)
+        : Colors.black.withValues(alpha: isSelected ? 0.06 : 0.025);
 
     return GestureDetector(
       onTap: onTap,
@@ -170,7 +170,7 @@ class _ThemeCard extends StatelessWidget {
           color: cardBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? accent.withOpacity(0.55) : Colors.transparent,
+            color: isSelected ? accent.withValues(alpha: 0.55) : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -233,7 +233,7 @@ class _ThemeCard extends StatelessWidget {
               )
             else
               Icon(Icons.chevron_right_rounded,
-                  size: 18, color: mutedColor.withOpacity(0.4)),
+                  size: 18, color: mutedColor.withValues(alpha: 0.4)),
           ],
         ),
       ),
@@ -262,7 +262,7 @@ class _BgSwatchPair extends StatelessWidget {
         width: 54,
         height: 44,
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.black.withOpacity(0.1), width: 0.5),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.1), width: 0.5),
           borderRadius: BorderRadius.circular(9),
         ),
         child: Stack(
@@ -287,7 +287,7 @@ class _BgSwatchPair extends StatelessWidget {
             Center(
               child: Container(
                 width: 0.5,
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withValues(alpha: 0.12),
               ),
             ),
             // Accent dot centred
@@ -299,10 +299,10 @@ class _BgSwatchPair extends StatelessWidget {
                   color: accent,
                   shape: BoxShape.circle,
                   border: Border.all(
-                      color: Colors.white.withOpacity(0.5), width: 1.5),
+                      color: Colors.white.withValues(alpha: 0.5), width: 1.5),
                   boxShadow: [
                     BoxShadow(
-                      color: accent.withOpacity(0.45),
+                      color: accent.withValues(alpha: 0.45),
                       blurRadius: 5,
                       spreadRadius: 1,
                     ),

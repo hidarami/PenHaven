@@ -212,7 +212,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 Container(
                                   width: 28,
                                   height: 1,
-                                  color: textColor.withOpacity(0.25),
+                                  color: textColor.withValues(alpha: 0.25),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
@@ -220,7 +220,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   style: GoogleFonts.crimsonPro(
                                     fontSize: 13,
                                     fontStyle: FontStyle.italic,
-                                    color: textColor.withOpacity(0.42),
+                                    color: textColor.withValues(alpha: 0.42),
                                     letterSpacing: 1.4,
                                   ),
                                 ),
@@ -350,7 +350,7 @@ class _WaveSurfacePainter extends CustomPainter {
     const waveCycles = 2.0;
 
     final paint = Paint()
-      ..color = const Color(0xFF207BD5).withOpacity(0.88)
+      ..color = const Color(0xFF207BD5).withValues(alpha: 0.88)
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke
@@ -400,7 +400,7 @@ class _HavenGlowPainter extends CustomPainter {
       radius,
       Paint()
         ..shader = RadialGradient(
-          colors: [color.withOpacity(opacity), Colors.transparent],
+          colors: [color.withValues(alpha: opacity), Colors.transparent],
         ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
   }
@@ -448,7 +448,7 @@ class _ParticleFieldPainter extends CustomPainter {
       final pos = Offset(p.x * size.width + dx, p.y * size.height + dy);
       final opacity =
           (0.10 + 0.16 * (math.sin(time * math.pi * 2 + p.phase) + 1) / 2);
-      canvas.drawCircle(pos, p.size, Paint()..color = color.withOpacity(opacity));
+      canvas.drawCircle(pos, p.size, Paint()..color = color.withValues(alpha: opacity));
     }
   }
 

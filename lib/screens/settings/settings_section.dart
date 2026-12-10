@@ -27,8 +27,8 @@ class SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final mutedColor = AppColors.readableMuted(bg);
     final cardBg = isDark
-        ? Colors.white.withOpacity(0.04)
-        : Colors.black.withOpacity(0.03);
+        ? Colors.white.withValues(alpha: 0.04)
+        : Colors.black.withValues(alpha: 0.03);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -67,8 +67,8 @@ class SettingsSection extends StatelessWidget {
                         child: Container(
                           height: 0.5,
                           color: isDark
-                              ? Colors.white.withOpacity(0.07)
-                              : Colors.black.withOpacity(0.07),
+                              ? Colors.white.withValues(alpha: 0.07)
+                              : Colors.black.withValues(alpha: 0.07),
                         ),
                       ),
                   ],
@@ -123,8 +123,8 @@ class SettingsToggleTile extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: isDark
-                  ? Colors.white.withOpacity(0.07)
-                  : Colors.black.withOpacity(0.05),
+                  ? Colors.white.withValues(alpha: 0.07)
+                  : Colors.black.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, size: 18, color: mutedColor),
@@ -163,7 +163,7 @@ class SettingsToggleTile extends StatelessWidget {
             value: value,
             onChanged: onChanged,
             activeThumbColor: accent,
-            activeTrackColor: accent.withOpacity(0.55),
+            activeTrackColor: accent.withValues(alpha: 0.55),
           ),
         ],
       ),
@@ -200,9 +200,9 @@ class SettingsNavTile extends StatelessWidget {
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
     final labelColor =
-        isDestructive ? Colors.redAccent.withOpacity(0.85) : textColor;
+        isDestructive ? Colors.redAccent.withValues(alpha: 0.85) : textColor;
     final iconColor =
-        isDestructive ? Colors.redAccent.withOpacity(0.7) : mutedColor;
+        isDestructive ? Colors.redAccent.withValues(alpha: 0.7) : mutedColor;
 
     return GestureDetector(
       onTap: onTap,
@@ -216,8 +216,8 @@ class SettingsNavTile extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.white.withOpacity(0.07)
-                    : Colors.black.withOpacity(0.05),
+                    ? Colors.white.withValues(alpha: 0.07)
+                    : Colors.black.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, size: 18, color: iconColor),
@@ -255,7 +255,7 @@ class SettingsNavTile extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: mutedColor.withOpacity(0.5),
+                color: mutedColor.withValues(alpha: 0.5),
               ),
           ],
         ),

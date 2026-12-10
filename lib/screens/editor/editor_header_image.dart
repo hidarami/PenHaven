@@ -125,7 +125,7 @@ class EditorHeaderImage extends StatelessWidget {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -264,7 +264,7 @@ class _RatioPicker extends StatelessWidget {
               ),
             ),
             Icon(Icons.chevron_right_rounded,
-                size: 18, color: mutedColor.withOpacity(0.4)),
+                size: 18, color: mutedColor.withValues(alpha: 0.4)),
           ],
         ),
       ),
@@ -308,7 +308,7 @@ class _AddImageArea extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: mutedColor.withOpacity(0.3),
+            color: mutedColor.withValues(alpha: 0.3),
             width: 1.5,
           ),
         ),
@@ -319,14 +319,14 @@ class _AddImageArea extends StatelessWidget {
               Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 18,
-                color: mutedColor.withOpacity(0.6),
+                color: mutedColor.withValues(alpha: 0.6),
               ),
               const SizedBox(width: 8),
               Text(
                 'Tap to add header image',
                 style: GoogleFonts.inter(
                   fontSize: 13,
-                  color: mutedColor.withOpacity(0.6),
+                  color: mutedColor.withValues(alpha: 0.6),
                 ),
               ),
             ],
@@ -388,7 +388,7 @@ class _ExistingImage extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.55),
+                  color: Colors.black.withValues(alpha: 0.55),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.close, size: 16, color: Colors.white),

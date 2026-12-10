@@ -67,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _checkPendingLock() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final backgroundedAt = prefs.getInt('appBackgroundedAt');
     if (backgroundedAt != null) {
       final backgroundedTime =
@@ -159,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -185,11 +186,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: dark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.black.withOpacity(0.03),
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(12),
                     border:
-                        Border.all(color: mutedColor.withOpacity(0.12)),
+                        Border.all(color: mutedColor.withValues(alpha: 0.12)),
                   ),
                   child: Row(
                     children: [
@@ -197,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: AppColors.aqua.withOpacity(0.1),
+                          color: AppColors.aqua.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(Icons.book_outlined,
@@ -220,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                       ),
                       Icon(Icons.chevron_right_rounded,
-                          color: mutedColor.withOpacity(0.5), size: 18),
+                          color: mutedColor.withValues(alpha: 0.5), size: 18),
                     ],
                   ),
                 ),
@@ -237,11 +238,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: dark
-                          ? Colors.white.withOpacity(0.05)
-                          : Colors.black.withOpacity(0.03),
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.black.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(12),
                       border:
-                          Border.all(color: mutedColor.withOpacity(0.12)),
+                          Border.all(color: mutedColor.withValues(alpha: 0.12)),
                     ),
                     child: Row(
                       children: [
@@ -249,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: AppColors.aqua.withOpacity(0.1),
+                            color: AppColors.aqua.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(Icons.people_outline_rounded,
@@ -273,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                         ),
                         Icon(Icons.chevron_right_rounded,
-                            color: mutedColor.withOpacity(0.5), size: 18),
+                            color: mutedColor.withValues(alpha: 0.5), size: 18),
                       ],
                     ),
                   ),

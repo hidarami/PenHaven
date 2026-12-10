@@ -25,7 +25,7 @@ class ActionPill extends StatelessWidget {
   });
 
   Widget _divider() =>
-      Container(width: 0.5, height: 22, color: Colors.white.withOpacity(0.3));
+      Container(width: 0.5, height: 22, color: Colors.white.withValues(alpha: 0.3));
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +36,12 @@ class ActionPill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.14),
+            color: Colors.white.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: Colors.white.withOpacity(0.25), width: 0.5),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 0.5),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
+                  color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 28,
                   offset: const Offset(0, 6)),
             ],
@@ -57,7 +57,7 @@ class ActionPill extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
                     color: hasClapped
-                        ? const Color(0xFFE87FA0).withOpacity(0.15)
+                        ? const Color(0xFFE87FA0).withValues(alpha: 0.15)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(28),
                   ),
@@ -68,7 +68,7 @@ class ActionPill extends StatelessWidget {
                         hasClapped ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                         key: ValueKey(hasClapped),
                         size: 18,
-                        color: hasClapped ? const Color(0xFFE87FA0) : Colors.white.withOpacity(0.9),
+                        color: hasClapped ? const Color(0xFFE87FA0) : Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
                     const SizedBox(width: 7),
@@ -77,7 +77,7 @@ class ActionPill extends StatelessWidget {
                       style: GoogleFonts.inter(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: hasClapped ? const Color(0xFFE87FA0) : Colors.white.withOpacity(0.9)),
+                          color: hasClapped ? const Color(0xFFE87FA0) : Colors.white.withValues(alpha: 0.9)),
                     ),
                   ]),
                 ),
@@ -91,7 +91,7 @@ class ActionPill extends StatelessWidget {
                     child: Icon(
                       respondActive ? Icons.chat_bubble_rounded : Icons.chat_bubble_outline_rounded,
                       size: 17,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                     ),
                   ),
                 ),
@@ -102,7 +102,7 @@ class ActionPill extends StatelessWidget {
                   onTap: onWriteBack,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                    child: Icon(Icons.edit_note_rounded, size: 18, color: Colors.white.withOpacity(0.9)),
+                    child: Icon(Icons.edit_note_rounded, size: 18, color: Colors.white.withValues(alpha: 0.9)),
                   ),
                 ),
               ],
@@ -112,7 +112,7 @@ class ActionPill extends StatelessWidget {
                   onTap: onShare,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                    child: Icon(Icons.ios_share_outlined, size: 17, color: Colors.white.withOpacity(0.9)),
+                    child: Icon(Icons.ios_share_outlined, size: 17, color: Colors.white.withValues(alpha: 0.9)),
                   ),
                 ),
               ],

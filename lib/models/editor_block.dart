@@ -88,7 +88,7 @@ class FormatAttrs {
         'italic': italic,
         'underline': underline,
         'strikethrough': strikethrough,
-        'highlight': highlight?.value,
+        'highlight': highlight?.toARGB32(),
         'link': link,
       };
 

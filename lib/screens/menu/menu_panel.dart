@@ -38,7 +38,7 @@ class MenuPanel extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Menu',
-      barrierColor: Colors.black.withOpacity(0.22),
+      barrierColor: Colors.black.withValues(alpha: 0.22),
       transitionDuration: const Duration(milliseconds: 290),
       pageBuilder: (ctx, anim, secAnim) => MenuPanel(
         outerContext: context,
@@ -64,7 +64,6 @@ class MenuPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final communityState = context.watch<CommunityState>();
     final isDark = appState.isDarkMode;
     final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
     final textColor = AppColors.readableText(bg);
@@ -83,7 +82,7 @@ class MenuPanel extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
             child: Container(
-              color: bg.withOpacity(0.82),
+              color: bg.withValues(alpha: 0.82),
               child: SafeArea(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
@@ -115,8 +114,8 @@ class MenuPanel extends StatelessWidget {
                                   height: 34,
                                   decoration: BoxDecoration(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.07)
-                                        : Colors.black.withOpacity(0.06),
+                                        ? Colors.white.withValues(alpha: 0.07)
+                                        : Colors.black.withValues(alpha: 0.06),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(Icons.close_rounded,
@@ -256,8 +255,8 @@ class MenuPanel extends StatelessWidget {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.04)
-                                  : Colors.black.withOpacity(0.03),
+                                  ? Colors.white.withValues(alpha: 0.04)
+                                  : Colors.black.withValues(alpha: 0.03),
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Row(
@@ -265,7 +264,7 @@ class MenuPanel extends StatelessWidget {
                               children: [
                                 Icon(Icons.auto_stories_outlined,
                                     size: 15,
-                                    color: mutedColor.withOpacity(0.7)),
+                                    color: mutedColor.withValues(alpha: 0.7)),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
@@ -318,7 +317,7 @@ class MenuPanel extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -443,8 +442,8 @@ class _MenuItem extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: isDark
-                      ? Colors.white.withOpacity(0.06)
-                      : Colors.black.withOpacity(0.04),
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.black.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, size: 18, color: mutedColor),
@@ -526,7 +525,7 @@ class _BackupTile extends StatelessWidget {
               ),
             ),
             Icon(Icons.chevron_right_rounded,
-                size: 16, color: mutedColor.withOpacity(0.4)),
+                size: 16, color: mutedColor.withValues(alpha: 0.4)),
           ],
         ),
       ),

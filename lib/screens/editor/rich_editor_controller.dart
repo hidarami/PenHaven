@@ -487,7 +487,7 @@ class RichEditorController extends TextEditingController {
     }
 
     if (attrs.highlight != null) {
-      s = s.copyWith(backgroundColor: attrs.highlight!.withOpacity(0.35));
+      s = s.copyWith(backgroundColor: attrs.highlight!.withValues(alpha: 0.35));
     }
 
     if (attrs.link != null) {

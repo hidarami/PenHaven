@@ -106,8 +106,8 @@ class _SearchScreenState extends State<SearchScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: dark
-                              ? Colors.white.withOpacity(0.07)
-                              : Colors.black.withOpacity(0.05),
+                              ? Colors.white.withValues(alpha: 0.07)
+                              : Colors.black.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: TextField(
@@ -221,8 +221,8 @@ class _ResultTile extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isDark
-              ? Colors.white.withOpacity(0.04)
-              : Colors.black.withOpacity(0.03),
+              ? Colors.white.withValues(alpha: 0.04)
+              : Colors.black.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -249,7 +249,7 @@ class _ResultTile extends StatelessWidget {
             Text(
               DateFormat('MMM d, yyyy').format(result.entry.createdAt),
               style: GoogleFonts.inter(
-                  fontSize: 11, color: mutedColor.withOpacity(0.6)),
+                  fontSize: 11, color: mutedColor.withValues(alpha: 0.6)),
             ),
           ],
         ),
@@ -268,13 +268,13 @@ class _SearchHint extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.search_rounded,
-                size: 52, color: mutedColor.withOpacity(0.25)),
+                size: 52, color: mutedColor.withValues(alpha: 0.25)),
             const SizedBox(height: 14),
             Text('Search your entries.',
                 style: GoogleFonts.crimsonPro(
                   fontSize: 18,
                   fontStyle: FontStyle.italic,
-                  color: mutedColor.withOpacity(0.55),
+                  color: mutedColor.withValues(alpha: 0.55),
                 )),
           ],
         ),
@@ -296,7 +296,7 @@ class _NoResults extends StatelessWidget {
             style: GoogleFonts.crimsonPro(
                 fontSize: 18,
                 fontStyle: FontStyle.italic,
-                color: mutedColor.withOpacity(0.55),
+                color: mutedColor.withValues(alpha: 0.55),
                 height: 1.6),
           ),
         ),

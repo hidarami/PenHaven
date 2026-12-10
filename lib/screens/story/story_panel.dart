@@ -74,7 +74,7 @@ class _StoryPanelContentState extends State<_StoryPanelContent> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: mutedColor.withOpacity(0.3),
+                    color: mutedColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),
@@ -242,7 +242,7 @@ class _StoryPanelContentState extends State<_StoryPanelContent> {
                       Text(
                         '${entries.length} ${entries.length == 1 ? "entry" : "entries"}',
                         style: GoogleFonts.inter(
-                            fontSize: 12, color: mutedColor.withOpacity(0.7)),
+                            fontSize: 12, color: mutedColor.withValues(alpha: 0.7)),
                       ),
                     ],
                   ),
@@ -348,7 +348,7 @@ class _HeroCard extends StatelessWidget {
                           height: 1.1,
                           shadows: [
                             Shadow(
-                                color: Colors.black.withOpacity(0.35),
+                                color: Colors.black.withValues(alpha: 0.35),
                                 blurRadius: 10)
                           ],
                         ),
@@ -361,7 +361,7 @@ class _HeroCard extends StatelessWidget {
                           story.description,
                           style: GoogleFonts.inter(
                             fontSize: 13,
-                            color: Colors.white.withOpacity(0.78),
+                            color: Colors.white.withValues(alpha: 0.78),
                             height: 1.4,
                             fontStyle: FontStyle.italic,
                           ),
@@ -394,21 +394,21 @@ class _EmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.edit_note_rounded,
-              size: 48, color: mutedColor.withOpacity(0.28)),
+              size: 48, color: mutedColor.withValues(alpha: 0.28)),
           const SizedBox(height: 16),
           Text(
             'No entries yet.',
             style: GoogleFonts.crimsonPro(
               fontSize: 20,
               fontStyle: FontStyle.italic,
-              color: mutedColor.withOpacity(0.6),
+              color: mutedColor.withValues(alpha: 0.6),
             ),
           ),
           const SizedBox(height: 6),
           Text(
             'Tap the button below to start writing.',
             style: GoogleFonts.inter(
-                fontSize: 13, color: mutedColor.withOpacity(0.4)),
+                fontSize: 13, color: mutedColor.withValues(alpha: 0.4)),
           ),
           const SizedBox(height: 80),
         ],

@@ -153,7 +153,7 @@ class _StoryHeaderState extends State<StoryHeader> {
                         contentPadding: EdgeInsets.zero,
                         hintText: 'Description (optional)',
                         hintStyle: AppTypography.storyDescription(
-                            mutedColor.withOpacity(0.5)),
+                            mutedColor.withValues(alpha: 0.5)),
                       ),
                     ),
                   ],
@@ -182,7 +182,7 @@ class _StoryHeaderState extends State<StoryHeader> {
                 : Text(
                     'Add a description…',
                     style: AppTypography.storyDescription(
-                        mutedColor.withOpacity(0.4)),
+                        mutedColor.withValues(alpha: 0.4)),
                   ),
           ),
         ],

@@ -90,8 +90,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: dark
-                              ? Colors.white.withOpacity(0.07)
-                              : Colors.black.withOpacity(0.05),
+                              ? Colors.white.withValues(alpha: 0.07)
+                              : Colors.black.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: TextField(
@@ -188,8 +188,8 @@ class _ResultTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isDark
-              ? Colors.white.withOpacity(0.04)
-              : Colors.black.withOpacity(0.03),
+              ? Colors.white.withValues(alpha: 0.04)
+              : Colors.black.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -228,7 +228,7 @@ class _ResultTile extends StatelessWidget {
                   Text(
                     'by ${entry.authorLabel}  ·  ${DateFormat("MMM d").format(entry.createdAt)}',
                     style: GoogleFonts.inter(
-                        fontSize: 10, color: mutedColor.withOpacity(0.6)),
+                        fontSize: 10, color: mutedColor.withValues(alpha: 0.6)),
                   ),
                 ],
               ),
@@ -250,13 +250,13 @@ class _Hint extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.people_outline_rounded,
-                size: 52, color: mutedColor.withOpacity(0.25)),
+                size: 52, color: mutedColor.withValues(alpha: 0.25)),
             const SizedBox(height: 14),
             Text('Search community entries.',
                 style: GoogleFonts.crimsonPro(
                   fontSize: 18,
                   fontStyle: FontStyle.italic,
-                  color: mutedColor.withOpacity(0.55),
+                  color: mutedColor.withValues(alpha: 0.55),
                 )),
           ],
         ),
@@ -278,7 +278,7 @@ class _NoResults extends StatelessWidget {
             style: GoogleFonts.crimsonPro(
                 fontSize: 18,
                 fontStyle: FontStyle.italic,
-                color: mutedColor.withOpacity(0.55),
+                color: mutedColor.withValues(alpha: 0.55),
                 height: 1.6),
           ),
         ),

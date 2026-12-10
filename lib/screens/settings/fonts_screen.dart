@@ -214,8 +214,8 @@ class _FontCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark
-        ? Colors.white.withOpacity(isSelected ? 0.08 : 0.04)
-        : Colors.black.withOpacity(isSelected ? 0.05 : 0.025);
+        ? Colors.white.withValues(alpha: isSelected ? 0.08 : 0.04)
+        : Colors.black.withValues(alpha: isSelected ? 0.05 : 0.025);
 
     return GestureDetector(
       onTap: onTap,
@@ -227,7 +227,7 @@ class _FontCard extends StatelessWidget {
           color: cardBg,
           borderRadius: BorderRadius.circular(14),
           border: isSelected
-              ? Border.all(color: AppColors.aqua.withOpacity(0.5), width: 1.5)
+              ? Border.all(color: AppColors.aqua.withValues(alpha: 0.5), width: 1.5)
               : Border.all(color: Colors.transparent, width: 1.5),
         ),
         child: Row(
@@ -263,7 +263,7 @@ class _FontCard extends StatelessWidget {
                     sampleText,
                     style: AppTypography.bodyTextFor(
                       fontKey,
-                      isSelected ? textColor : textColor.withOpacity(0.75),
+                      isSelected ? textColor : textColor.withValues(alpha: 0.75),
                       size: 15,
                       height: 1.55,
                     ),
@@ -283,7 +283,7 @@ class _FontCard extends StatelessWidget {
                 color: isSelected ? AppColors.aqua : Colors.transparent,
                 border: Border.all(
                   color:
-                      isSelected ? AppColors.aqua : mutedColor.withOpacity(0.3),
+                      isSelected ? AppColors.aqua : mutedColor.withValues(alpha: 0.3),
                   width: 1.5,
                 ),
               ),

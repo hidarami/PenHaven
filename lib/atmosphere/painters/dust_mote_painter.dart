@@ -171,7 +171,7 @@ class _DustScenePainter extends CustomPainter {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            const Color(0xFFFFE58A).withOpacity(opacity),
+            const Color(0xFFFFE58A).withValues(alpha: opacity),
             Colors.transparent,
           ],
         ).createShader(path.getBounds())
@@ -190,7 +190,7 @@ class _DustScenePainter extends CustomPainter {
         pos,
         glowR,
         Paint()
-          ..color = const Color(0xFFFFD700).withOpacity(opacity * 0.28)
+          ..color = const Color(0xFFFFD700).withValues(alpha: opacity * 0.28)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowR * 0.8),
       );
 
@@ -198,7 +198,7 @@ class _DustScenePainter extends CustomPainter {
       canvas.drawCircle(
         pos,
         mote.size * 0.7,
-        Paint()..color = const Color(0xFFFFF3AA).withOpacity(opacity * 0.85),
+        Paint()..color = const Color(0xFFFFF3AA).withValues(alpha: opacity * 0.85),
       );
     }
   }

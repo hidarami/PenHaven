@@ -37,7 +37,7 @@ class EntryFooter extends StatelessWidget {
           // Thin divider before footer
           Divider(
             color: (isDark ? AppColors.dividerDark : AppColors.dividerLight)
-                .withOpacity(0.5),
+                .withValues(alpha: 0.5),
             thickness: 0.5,
             height: 24,
           ),
@@ -91,7 +91,7 @@ class _FooterItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 11, color: color.withOpacity(0.5)),
+        Icon(icon, size: 11, color: color.withValues(alpha: 0.5)),
         const SizedBox(width: 4),
         Text(label, style: style),
       ],

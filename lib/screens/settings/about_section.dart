@@ -43,8 +43,8 @@ class AboutSection extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: isDark
-                  ? Colors.white.withOpacity(0.04)
-                  : Colors.black.withOpacity(0.03),
+                  ? Colors.white.withValues(alpha: 0.04)
+                  : Colors.black.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -67,7 +67,7 @@ class AboutSection extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: accentColor.withOpacity(0.15),
+                        color: accentColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -93,7 +93,7 @@ class AboutSection extends StatelessWidget {
                   style: GoogleFonts.crimsonPro(
                     fontSize: 17,
                     fontStyle: FontStyle.italic,
-                    color: textColor.withOpacity(0.75),
+                    color: textColor.withValues(alpha: 0.75),
                     height: 1.65,
                     letterSpacing: 0.1,
                   ),
@@ -105,8 +105,8 @@ class AboutSection extends StatelessWidget {
                 Container(
                   height: 0.5,
                   color: isDark
-                      ? Colors.white.withOpacity(0.08)
-                      : Colors.black.withOpacity(0.08),
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.08),
                 ),
 
                 const SizedBox(height: 20),
@@ -146,8 +146,8 @@ class AboutSection extends StatelessWidget {
                 Container(
                   height: 0.5,
                   color: isDark
-                      ? Colors.white.withOpacity(0.08)
-                      : Colors.black.withOpacity(0.08),
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.08),
                 ),
 
                 const SizedBox(height: 20),
@@ -158,7 +158,7 @@ class AboutSection extends StatelessWidget {
                     Icon(
                       Icons.favorite_rounded,
                       size: 13,
-                      color: accentColor.withOpacity(0.7),
+                      color: accentColor.withValues(alpha: 0.7),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -202,13 +202,13 @@ class _PrincipleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: mutedColor.withOpacity(0.7)),
+        Icon(icon, size: 14, color: mutedColor.withValues(alpha: 0.7)),
         const SizedBox(width: 10),
         Text(
           label,
           style: GoogleFonts.inter(
             fontSize: 13,
-            color: textColor.withOpacity(0.6),
+            color: textColor.withValues(alpha: 0.6),
             fontStyle: FontStyle.italic,
           ),
         ),
