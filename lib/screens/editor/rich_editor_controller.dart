@@ -20,15 +20,15 @@ class RichEditorController extends TextEditingController {
   bool _hasTypingFormat = false;
 
   RichEditorController({
-    String? text,
+    super.text,
     List<FormatRange>? initialFormats,
     required this.baseTextColor,
     this.baseFontSize = 18,
-  }) : super(text: text) {
+  }) {
     if (initialFormats != null) {
       _formats.addAll(initialFormats);
     }
-    _prevText = this.text;
+    _prevText = text;
     addListener(_onTextChanged);
   }
 

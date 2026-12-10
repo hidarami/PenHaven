@@ -58,7 +58,7 @@ class InlineImageWidget extends StatelessWidget {
     return Container(
       height: 120,
       color: AppColors.neuDark(dark).withOpacity(0.1),
-      child: Center(
+      child: const Center(
         child: Icon(
           Icons.broken_image_outlined,
           color: AppColors.mutedLight,

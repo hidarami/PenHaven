@@ -195,15 +195,6 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
   }
 
   void _showShareSheetForReflection(BuildContext context) {
-    final _origin = widget.originEntry ??
-        PublishedEntry(
-          id: _reflection.originEntryId,
-          userId: '',
-          title: _reflection.originTitle ?? '',
-          content: _reflection.originExcerpt ?? '',
-          displayName: _reflection.originAuthor,
-          headerImage: _reflection.originHeaderImage,
-        );
     final dark = context.read<AppState>().isDarkMode;
     final profileImagePath = context.read<CommunityState>().profileImagePath;
     final asPublished = PublishedEntry(
@@ -824,32 +815,4 @@ class _AvatarCircle extends StatelessWidget {
       );
 }
 
-class _NavBtn extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  const _NavBtn({required this.icon, required this.onTap});
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.28),
-              borderRadius: BorderRadius.circular(18),
-              border:
-                  Border.all(color: Colors.white.withOpacity(0.22), width: 0.5),
-            ),
-            child: Icon(icon, size: 15, color: Colors.white),
-          ),
-        ),
-      ),
-    );
-  }
-}

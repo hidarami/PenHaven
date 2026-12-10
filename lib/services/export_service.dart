@@ -115,7 +115,7 @@ class ExportService {
             final bytes = await imgFile.readAsBytes();
             headerImg = pw.MemoryImage(bytes);
           }
-        } catch (_) {}
+        } catch (e) { debugPrint('[export_service] $e'); }
       }
 
       String bodyContent;
@@ -146,7 +146,7 @@ class ExportService {
             pw.SizedBox(height: 6),
             pw.Text(
               dateStr,
-              style: pw.TextStyle(fontSize: 12, color: PdfColors.grey600),
+              style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey600),
             ),
             pw.SizedBox(height: 24),
             pw.Divider(color: PdfColors.grey300),
@@ -154,7 +154,7 @@ class ExportService {
             if (bodyContent.trim().isNotEmpty)
               pw.Text(
                 bodyContent,
-                style: pw.TextStyle(fontSize: 13, lineSpacing: 6),
+                style: const pw.TextStyle(fontSize: 13, lineSpacing: 6),
               ),
             if (entry.formattedTimeSpent.isNotEmpty) ...[
               pw.SizedBox(height: 32),
@@ -162,7 +162,7 @@ class ExportService {
               pw.SizedBox(height: 8),
               pw.Text(
                 'Time spent: ${entry.formattedTimeSpent}  •  PenHaven',
-                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey500),
+                style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey500),
               ),
             ],
           ],
@@ -269,7 +269,7 @@ class ExportService {
           ),
           const SizedBox(height: 28),
           // Divider
-          Divider(color: AppColors.dividerLight, thickness: 0.5),
+          const Divider(color: AppColors.dividerLight, thickness: 0.5),
           const SizedBox(height: 28),
           // Body preview
           Expanded(

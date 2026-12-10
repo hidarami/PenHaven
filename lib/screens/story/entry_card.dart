@@ -25,7 +25,7 @@ class EntryCard extends StatelessWidget {
     if (entry.blocksJson != null && entry.blocksJson!.isNotEmpty) {
       try {
         text = plainTextFromBlocks(deserializeBlocks(entry.blocksJson!));
-      } catch (_) {}
+      } catch (e) { debugPrint('[entry_card] $e'); }
     }
     final words = text
         .trim()

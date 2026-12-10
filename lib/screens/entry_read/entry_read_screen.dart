@@ -401,10 +401,12 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
   Future<void> _load() async {
     final replies =
         await SupabaseService.instance.getReflectionReplies(widget.reflectionId);
-    if (mounted) setState(() {
+    if (mounted) {
+      setState(() {
       _replies = replies;
       _loading = false;
     });
+    }
   }
 
   Future<void> _submit() async {
@@ -668,11 +670,12 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
     try {
       final c =
           await SupabaseService.instance.getCommunityComments(widget.entryId);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _comments = c;
           _loading = false;
         });
+      }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }

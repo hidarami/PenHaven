@@ -33,18 +33,19 @@ class Todo {
   }
 
   factory Todo.fromMap(Map<String, dynamic> map) {
+    DateTime parseDate(dynamic v) => v is String
+        ? (DateTime.tryParse(v) ?? DateTime.now())
+        : DateTime.now();
+    DateTime? parseNullableDate(dynamic v) =>
+        v is String ? DateTime.tryParse(v) : null;
     return Todo(
-      id: map['id'] as String,
-      title: map['title'] as String,
-      isCompleted: (map['isCompleted'] as int) == 1,
-      createdAt: DateTime.parse(map['createdAt'] as String),
-      deadline: map['deadline'] != null
-          ? DateTime.parse(map['deadline'] as String)
-          : null,
-      isArchived: (map['isArchived'] as int) == 1,
-      completedAt: map['completedAt'] != null
-          ? DateTime.parse(map['completedAt'] as String)
-          : null,
+      id: map['id'] as String?,
+      title: map['title'] as String? ?? '',
+      isCompleted: map['isCompleted'] == 1 || map['isCompleted'] == true,
+      createdAt: parseDate(map['createdAt']),
+      deadline: parseNullableDate(map['deadline']),
+      isArchived: map['isArchived'] == 1 || map['isArchived'] == true,
+      completedAt: parseNullableDate(map['completedAt']),
     );
   }
 

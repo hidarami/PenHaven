@@ -142,7 +142,7 @@ class _EditorScreenState extends State<EditorScreen> {
           context.read<CommunityState>().loadFeed(refresh: true);
         }
       }
-    } catch (_) {}
+    } catch (e) { debugPrint('[editor_screen] $e'); }
     if (mounted) setState(() => _updatingSanctuary = false);
   }
 
@@ -196,7 +196,7 @@ class _EditorScreenState extends State<EditorScreen> {
         } else if (choice == 'discard') {
           try {
             await context.read<AppState>().deleteEntry(_entry.id);
-          } catch (_) {}
+          } catch (e) { debugPrint('[editor_screen] $e'); }
           editorState.reset();
           if (mounted) Navigator.of(context).pop(null);
           return;
@@ -321,7 +321,7 @@ class _EditorScreenState extends State<EditorScreen> {
     // Flush pending autosave so blocksJson is current before export
     try {
       await _performSave();
-    } catch (_) {}
+    } catch (e) { debugPrint('[editor_screen] $e'); }
     if (!mounted) return;
     final dark = context.read<AppState>().isDarkMode;
     await ExportSheet.show(context, _entry, dark);
@@ -387,7 +387,7 @@ class _EditorScreenState extends State<EditorScreen> {
       final orig = await SupabaseService.instance
           .getPublishedEntry(headerBlock.originEntryId);
       originCategory = orig?.category;
-    } catch (_) {}
+    } catch (e) { debugPrint('[editor_screen] $e'); }
 
     final map = <String, dynamic>{
       'id': _entry.id,

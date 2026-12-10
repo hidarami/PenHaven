@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -12,7 +11,6 @@ import '../../providers/app_state.dart';
 import '../../services/image_service.dart';
 import '../../services/permission_service.dart';
 import '../../theme/app_colors.dart';
-import '../editor/editor_screen.dart';
 import '../entry_read/entry_read_screen.dart';
 import '../story_cover.dart';
 import 'entry_card.dart';

@@ -10,7 +10,6 @@ import '../../providers/atmosphere_state.dart';
 import '../../theme/app_colors.dart';
 import 'about_section.dart';
 import 'settings_section.dart';
-import 'settings_tile.dart';
 
 /// Settings screen — full-screen push, no back button (swipe left-to-right).
 /// Covers: Appearance, Privacy, Tracking, About.

@@ -69,6 +69,20 @@ void main() {
       expect(story.copyWith(title: 'New').themeLock, 'dark');
       expect(story.copyWith(title: 'New').coverImage, 'c.png');
     });
+
+    test('fromMap tolerates boolean flags and bad dates', () {
+      final restored = Story.fromMap({
+        'id': 's9',
+        'title': 'T',
+        'isLocked': true,
+        'isDeleted': 1,
+        'createdAt': 'garbage',
+      });
+
+      expect(restored.isLocked, isTrue);
+      expect(restored.isDeleted, isTrue);
+      expect(restored.description, '');
+    });
   });
 
   group('Entry', () {
@@ -115,12 +129,42 @@ void main() {
       expect(entry.formattedTimeSpent, '1h 1m');
     });
 
-    test('isSameDayAs matches day + month and ignores the year', () {
+    test('isSameDayAs requires the same year, month and day', () {
       final entry = Entry(storyId: 's1', createdAt: DateTime(2024, 3, 9, 8));
 
-      expect(entry.isSameDayAs(DateTime(2026, 3, 9, 22)), isTrue);
-      expect(entry.isSameDayAs(DateTime(2026, 3, 10)), isFalse);
-      expect(entry.isSameDayAs(DateTime(2026, 4, 9)), isFalse);
+      expect(entry.isSameDayAs(DateTime(2024, 3, 9, 22)), isTrue);
+      expect(entry.isSameDayAs(DateTime(2026, 3, 9, 22)), isFalse);
+      expect(entry.isSameDayAs(DateTime(2024, 3, 10)), isFalse);
+      expect(entry.isSameDayAs(DateTime(2024, 4, 9)), isFalse);
+    });
+
+    test('isSameMonthDayAs matches anniversaries in any year', () {
+      final entry = Entry(storyId: 's1', createdAt: DateTime(2024, 3, 9, 8));
+
+      expect(entry.isSameMonthDayAs(DateTime(2026, 3, 9, 22)), isTrue);
+      expect(entry.isSameMonthDayAs(DateTime(2024, 3, 10)), isFalse);
+      expect(entry.isSameMonthDayAs(DateTime(2024, 4, 9)), isFalse);
+    });
+
+    test('fromMap tolerates sparse and corrupt stored data', () {
+      final sparse = Entry.fromMap(<String, dynamic>{});
+      expect(sparse.title, '');
+      expect(sparse.storyId, '');
+      expect(sparse.images, isEmpty);
+
+      final corrupt = Entry.fromMap({
+        'id': 'e1',
+        'storyId': 's1',
+        'title': 'T',
+        'content': 'C',
+        'createdAt': 'not-a-date',
+        'updatedAt': 42,
+        'images': 'not json',
+        'isDeleted': true,
+      });
+      expect(corrupt.images, isEmpty);
+      expect(corrupt.isDeleted, isTrue);
+      expect(corrupt.timeSpentSeconds, 0);
     });
 
     test('hasImages / hasHeaderImage reflect their fields', () {
@@ -195,6 +239,25 @@ void main() {
 
       expect(todo.copyWith(clearDeadline: true).deadline, isNull);
       expect(todo.copyWith(title: 'New').deadline, DateTime(2026, 5, 1));
+    });
+
+    test('fromMap tolerates sparse maps and boolean flags', () {
+      final sparse = Todo.fromMap(<String, dynamic>{});
+      expect(sparse.title, '');
+      expect(sparse.isCompleted, isFalse);
+      expect(sparse.deadline, isNull);
+
+      final restored = Todo.fromMap({
+        'id': 't1',
+        'title': 'T',
+        'isCompleted': true,
+        'createdAt': 'garbage',
+        'deadline': 'also-garbage',
+        'isArchived': 1,
+      });
+      expect(restored.isCompleted, isTrue);
+      expect(restored.isArchived, isTrue);
+      expect(restored.deadline, isNull);
     });
   });
 

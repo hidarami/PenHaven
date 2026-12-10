@@ -196,11 +196,11 @@ class TextBlock extends EditorBlock {
   final List<FormatRange> formats;
 
   const TextBlock({
-    required String id,
-    BlockType type = BlockType.text,
+    required super.id,
+    super.type = BlockType.text,
     required this.text,
     this.formats = const [],
-  }) : super(id: id, type: type);
+  });
 
   TextBlock copyWith({
     String? text,
@@ -250,12 +250,12 @@ class ImageBlock extends EditorBlock {
   final String? unsplashCredit;
 
   const ImageBlock({
-    required String id,
+    required super.id,
     required this.path,
     this.caption,
     this.isUnsplash = false,
     this.unsplashCredit,
-  }) : super(id: id, type: BlockType.image);
+  }) : super(type: BlockType.image);
 
   ImageBlock copyWith({String? caption}) => ImageBlock(
         id: id,
@@ -291,10 +291,10 @@ class ImageGridBlock extends EditorBlock {
   final int columns;
 
   const ImageGridBlock({
-    required String id,
+    required super.id,
     required this.paths,
     this.columns = 2,
-  }) : super(id: id, type: BlockType.imageGrid);
+  }) : super(type: BlockType.imageGrid);
 
   @override
   Map<String, dynamic> toMap() => {
@@ -319,11 +319,11 @@ class YoutubeBlock extends EditorBlock {
   final String? title;
 
   const YoutubeBlock({
-    required String id,
+    required super.id,
     required this.url,
     required this.videoId,
     this.title,
-  }) : super(id: id, type: BlockType.youtubeEmbed);
+  }) : super(type: BlockType.youtubeEmbed);
 
   @override
   Map<String, dynamic> toMap() => {
@@ -360,11 +360,11 @@ class TweetBlock extends EditorBlock {
   final String? displayText;
 
   const TweetBlock({
-    required String id,
+    required super.id,
     required this.url,
     this.tweetId,
     this.displayText,
-  }) : super(id: id, type: BlockType.tweetEmbed);
+  }) : super(type: BlockType.tweetEmbed);
 
   @override
   Map<String, dynamic> toMap() => {
@@ -395,10 +395,10 @@ class CodeBlock extends EditorBlock {
   final String language;
 
   const CodeBlock({
-    required String id,
+    required super.id,
     required this.code,
     this.language = 'plaintext',
-  }) : super(id: id, type: BlockType.codeBlock);
+  }) : super(type: BlockType.codeBlock);
 
   CodeBlock copyWith({String? code, String? language}) => CodeBlock(
         id: id,
@@ -424,8 +424,8 @@ class CodeBlock extends EditorBlock {
 // ── Divider block ─────────────────────────────────────────────────────────────
 
 class DividerBlock extends EditorBlock {
-  const DividerBlock({required String id})
-      : super(id: id, type: BlockType.divider);
+  const DividerBlock({required super.id})
+      : super(type: BlockType.divider);
 
   @override
   Map<String, dynamic> toMap() => {'id': id, 'type': type.name};
@@ -448,7 +448,7 @@ class ReflectionHeaderBlock extends EditorBlock {
   final String? inspirationTitle;
 
   const ReflectionHeaderBlock({
-    required String id,
+    required super.id,
     required this.originEntryId,
     required this.originTitle,
     required this.originAuthor,
@@ -458,7 +458,7 @@ class ReflectionHeaderBlock extends EditorBlock {
     this.inspirationId,
     this.inspirationAuthor,
     this.inspirationTitle,
-  }) : super(id: id, type: BlockType.reflectionHeader);
+  }) : super(type: BlockType.reflectionHeader);
 
   @override
   Map<String, dynamic> toMap() => {
@@ -498,12 +498,12 @@ class ChecklistBlock extends EditorBlock {
   final DateTime createdAt;
 
   ChecklistBlock({
-    required String id,
+    required super.id,
     required this.text,
     this.isChecked = false,
     DateTime? createdAt,
   })  : createdAt = createdAt ?? DateTime.now(),
-        super(id: id, type: BlockType.checklistItem);
+        super(type: BlockType.checklistItem);
 
   ChecklistBlock copyWith({String? text, bool? isChecked}) => ChecklistBlock(
         id: id,

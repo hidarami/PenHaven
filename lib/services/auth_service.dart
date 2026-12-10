@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -96,8 +97,7 @@ class AuthService {
     // In production this is silently ignored.
     // In debug mode it prints to help during development.
     assert(() {
-      // ignore: avoid_print
-      print('[AuthService] PlatformException: ${e.code} — ${e.message}');
+      debugPrint('[AuthService] PlatformException: ${e.code} — ${e.message}');
       return true;
     }());
   }

@@ -55,7 +55,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   bool _commentsLoading = false;
   bool _commentsOpen = false;
   final _commentCtrl = TextEditingController();
-  bool _commentAnon = false;
+  final bool _commentAnon = false;
   bool _submittingComment = false;
   bool _pillVisible = true;
   Timer? _hideTimer;
@@ -63,7 +63,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   double _readProgress = 0;
   bool _hasClapped = false;
   String? _viewerFontName;
-  double _imageBrightness = 1.0;
+  final double _imageBrightness = 1.0;
   bool _isBookmarked = false;
   List<Map<String, dynamic>> _reflections = [];
   bool _reflectionsLoading = false;
@@ -417,10 +417,6 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
-    // Check if this entry has a local header image
-    final _localImageExists = _entry.headerImage != null &&
-        _entry.headerImage!.isNotEmpty &&
-        File(_entry.headerImage!).existsSync();
 
     showModalBottomSheet<void>(
       context: ctx,
@@ -1795,7 +1791,7 @@ class _EditorialShareCard extends StatelessWidget {
     final hasImage = entry.headerImage != null &&
         entry.headerImage!.isNotEmpty &&
         File(entry.headerImage!).existsSync();
-    final catColor = const Color(0xFF4A7A6A);
+    const catColor = Color(0xFF4A7A6A);
     final authorInitial =
         entry.authorLabel.isNotEmpty ? entry.authorLabel[0].toUpperCase() : 'A';
     final hasProfileImage = profileImagePath != null &&
@@ -2106,9 +2102,6 @@ class _ReflectionsFeedSection extends StatelessWidget {
             final content = r['content'] as String? ?? '';
             final clapCount = (r['clap_count'] as int?) ?? 0;
             final replyCount = (r['reply_count'] as int?) ?? 0;
-            final _createdAt = r['created_at'] != null
-                ? DateTime.parse(r['created_at'] as String)
-                : DateTime.now();
 
             final excerpt = content.isEmpty
                 ? ''

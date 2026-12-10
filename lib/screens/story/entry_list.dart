@@ -140,9 +140,9 @@ class _AddEntryButton extends StatelessWidget {
         child: NeumorphicButton(
           onTap: onTap,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          child: Row(
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               Icon(Icons.add, size: 15, color: AppColors.aqua),
               SizedBox(width: 6),
               Text(

@@ -41,7 +41,7 @@ class NotificationService {
       tz.initializeTimeZones();
       try {
         tz.setLocalLocation(tz.local);
-      } catch (_) {}
+      } catch (e) { debugPrint('[notification_service] $e'); }
 
       const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
       const iosInit = DarwinInitializationSettings(
@@ -82,13 +82,13 @@ class NotificationService {
             AndroidFlutterLocalNotificationsPlugin>();
         return await android?.requestNotificationsPermission() ?? false;
       }
-    } catch (_) {}
+    } catch (e) { debugPrint('[notification_service] $e'); }
     return false;
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  NotificationDetails get _details => NotificationDetails(
+  NotificationDetails get _details => const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,
@@ -97,7 +97,7 @@ class NotificationService {
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
         ),
-        iOS: const DarwinNotificationDetails(
+        iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
           presentSound: true,

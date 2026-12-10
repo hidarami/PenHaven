@@ -35,36 +35,36 @@ class AtmosphereImageLayer extends StatelessWidget {
         if (atmosphere == Atmosphere.golden3pm) {
           if (dark) {
             // Dark room, afternoon sun streams in as amber light panels
-            config = _OverlayConfig(
+            config = const _OverlayConfig(
               assetPath: 'assets/atmosphere/window_light_projection.png',
               opacity: 0.22,
-              tintColor: const Color(0xFFFFAA44),
+              tintColor: Color(0xFFFFAA44),
               tintOpacity: 0.38,
             );
           } else {
             // Bright room, plant shadow + window frame falls on warm wall
-            config = _OverlayConfig(
+            config = const _OverlayConfig(
               assetPath: 'assets/atmosphere/window_plant_shadow.png',
               opacity: 0.14,
-              tintColor: const Color(0xFFFFDD88),
+              tintColor: Color(0xFFFFDD88),
               tintOpacity: 0.22,
             );
           }
         } else if (atmosphere == Atmosphere.midnightInk) {
           if (dark) {
             // Moonlight streaming through window into dark room
-            config = _OverlayConfig(
+            config = const _OverlayConfig(
               assetPath: 'assets/atmosphere/window_light_projection.png',
               opacity: 0.17,
-              tintColor: const Color(0xFF99AACC),
+              tintColor: Color(0xFF99AACC),
               tintOpacity: 0.32,
             );
           } else {
             // Light mode midnight: barely-there cool window shadow texture
-            config = _OverlayConfig(
+            config = const _OverlayConfig(
               assetPath: 'assets/atmosphere/window_light_projection.png',
               opacity: 0.055,
-              tintColor: const Color(0xFF8899BB),
+              tintColor: Color(0xFF8899BB),
               tintOpacity: 0.45,
             );
           }

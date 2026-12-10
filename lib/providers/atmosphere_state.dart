@@ -249,7 +249,7 @@ class AtmosphereState extends ChangeNotifier {
                     '')
                 .toString();
           }
-        } catch (_) {}
+        } catch (e) { debugPrint('[atmosphere_state] $e'); }
 
         _weather = WeatherData(
           condition: _parseWeatherCode(weatherCode),

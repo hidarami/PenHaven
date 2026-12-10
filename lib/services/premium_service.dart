@@ -32,7 +32,7 @@ class PremiumService extends ChangeNotifier {
   // easy testing. Remove this getter entirely once RevenueCat is wired up.
   static bool get _devUnlockAll => !kReleaseMode;
 
-  bool _isPremium = false;
+  final bool _isPremium = false;
   bool get isPremium => _devUnlockAll || _isPremium;
 
   // Features that are always free regardless of subscription

@@ -14,8 +14,8 @@ class EntryImage {
 
   factory EntryImage.fromMap(Map<String, dynamic> map) {
     return EntryImage(
-      path: map['path'] as String,
-      position: map['position'] as int,
+      path: map['path'] as String? ?? '',
+      position: (map['position'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -79,26 +79,39 @@ class Entry {
   factory Entry.fromMap(Map<String, dynamic> map) {
     List<EntryImage> parsedImages = [];
     final rawImages = map['images'];
-    if (rawImages != null && rawImages is String && rawImages.isNotEmpty) {
-      final decoded = jsonDecode(rawImages) as List<dynamic>;
-      parsedImages = decoded
-          .map((e) => EntryImage.fromMap(e as Map<String, dynamic>))
-          .toList();
+    if (rawImages is String && rawImages.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawImages);
+        if (decoded is List) {
+          parsedImages = decoded
+              .whereType<Map<String, dynamic>>()
+              .map(EntryImage.fromMap)
+              .toList();
+        }
+      } catch (_) {
+        // Corrupt legacy image payload — fall back to no images rather
+        // than failing to load the whole entry.
+        parsedImages = [];
+      }
     }
 
+    DateTime parseDate(dynamic v) => v is String
+        ? (DateTime.tryParse(v) ?? DateTime.now())
+        : DateTime.now();
+
     return Entry(
-      id: map['id'] as String,
-      storyId: map['storyId'] as String,
-      title: map['title'] as String,
-      content: map['content'] as String,
-      createdAt: DateTime.parse(map['createdAt'] as String),
-      updatedAt: DateTime.parse(map['updatedAt'] as String),
-      timeSpentSeconds: (map['timeSpentSeconds'] as int?) ?? 0,
+      id: map['id'] as String?,
+      storyId: map['storyId'] as String? ?? '',
+      title: map['title'] as String? ?? '',
+      content: map['content'] as String? ?? '',
+      createdAt: parseDate(map['createdAt']),
+      updatedAt: parseDate(map['updatedAt']),
+      timeSpentSeconds: (map['timeSpentSeconds'] as num?)?.toInt() ?? 0,
       moodColor: map['moodColor'] as String? ?? 'default',
       headerImage: map['headerImage'] as String?,
       headerImageRatio: map['headerImageRatio'] as String?,
       images: parsedImages,
-      isDeleted: (map['isDeleted'] as int) == 1,
+      isDeleted: map['isDeleted'] == 1 || map['isDeleted'] == true,
       blocksJson: map['blocksJson'] as String?,
       textAlignment: map['textAlignment'] as String? ?? 'justify',
     );
@@ -166,8 +179,16 @@ class Entry {
   bool get hasImages => images.isNotEmpty;
   bool get hasHeaderImage => headerImage != null && headerImage!.isNotEmpty;
 
-  /// Same day + month, in a different year.
+  /// True when [other] falls on the same calendar day (year, month, day).
   bool isSameDayAs(DateTime other) {
+    return createdAt.year == other.year &&
+        createdAt.month == other.month &&
+        createdAt.day == other.day;
+  }
+
+  /// True when [other] shares the same day + month, in any year
+  /// (e.g. an anniversary of this entry).
+  bool isSameMonthDayAs(DateTime other) {
     return createdAt.day == other.day && createdAt.month == other.month;
   }
 }

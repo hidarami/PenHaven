@@ -1,5 +1,4 @@
 // ignore_for_file: non_constant_identifier_names, constant_identifier_names
-import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -70,14 +69,6 @@ class MenuPanel extends StatelessWidget {
     final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
-    final _divColor = isDark ? AppColors.dividerDark : AppColors.dividerLight;
-
-    final _displayName = communityState.profileDisplayName ??
-        (SupabaseService.instance.userEmail?.split('@').first ?? 'You');
-    final imagePath = communityState.profileImagePath;
-    final _hasImage = imagePath != null &&
-        imagePath.isNotEmpty &&
-        File(imagePath).existsSync();
 
     return Align(
       alignment: Alignment.centerRight,

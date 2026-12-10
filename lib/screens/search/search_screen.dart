@@ -48,11 +48,12 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Future<void> _loadEntries() async {
     final entries = await EntryDao.instance.getAll();
-    if (mounted)
+    if (mounted) {
       setState(() {
         _allEntries = entries;
         _loading = false;
       });
+    }
   }
 
   void _onQueryChanged(String q) {

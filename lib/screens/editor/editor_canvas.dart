@@ -257,14 +257,14 @@ class EditorCanvasState extends State<EditorCanvas> {
     }
 
     // Order matters: ** before * to avoid partial match
-    collect(RegExp(r'\*\*(.+?)\*\*'), FormatAttrs(bold: true));
+    collect(RegExp(r'\*\*(.+?)\*\*'), const FormatAttrs(bold: true));
     collect(RegExp(r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)'),
-        FormatAttrs(italic: true));
-    collect(RegExp(r'//(.+?)//'), FormatAttrs(italic: true));
-    collect(RegExp(r'__(.+?)__'), FormatAttrs(underline: true));
-    collect(RegExp(r'~~(.+?)~~'), FormatAttrs(strikethrough: true));
+        const FormatAttrs(italic: true));
+    collect(RegExp(r'//(.+?)//'), const FormatAttrs(italic: true));
+    collect(RegExp(r'__(.+?)__'), const FormatAttrs(underline: true));
+    collect(RegExp(r'~~(.+?)~~'), const FormatAttrs(strikethrough: true));
     collect(
-        RegExp(r'==(.+?)=='), FormatAttrs(highlight: const Color(0xFFFFFF00)));
+        RegExp(r'==(.+?)=='), const FormatAttrs(highlight: Color(0xFFFFFF00)));
 
     rawMatches.sort((a, b) => a.$1.compareTo(b.$1));
 
@@ -822,7 +822,7 @@ class _TextBlockWidget extends StatelessWidget {
     if (isQuote) {
       field = Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: AppColors.blockquoteBg,
           border: Border(
             left: BorderSide(
@@ -1104,8 +1104,6 @@ class _YoutubeBlockWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _mutedColor = isDark ? AppColors.mutedDark : AppColors.mutedLight;
-
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Stack(
@@ -1214,7 +1212,7 @@ class _TweetBlockWidget extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.link, color: const Color(0xFF1DA1F2), size: 20),
+                  const Icon(Icons.link, color: Color(0xFF1DA1F2), size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -1798,7 +1796,7 @@ class _TextBlockReadViewState extends State<_TextBlockReadView> {
     if (widget.block.type == BlockType.quote) {
       text = Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: AppColors.blockquoteBg,
           border: Border(
             left: BorderSide(color: AppColors.blockquoteBorder, width: 4),

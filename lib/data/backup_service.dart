@@ -97,7 +97,7 @@ class BackupService {
         for (final table in _tables.reversed) {
           try {
             await txn.delete(table);
-          } catch (_) {}
+          } catch (e) { debugPrint('[backup_service] $e'); }
         }
 
         // Insert all rows
@@ -110,7 +110,7 @@ class BackupService {
                 Map<String, dynamic>.from(row as Map),
                 conflictAlgorithm: ConflictAlgorithm.replace,
               );
-            } catch (_) {}
+            } catch (e) { debugPrint('[backup_service] $e'); }
           }
         }
       });

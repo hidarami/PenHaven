@@ -1842,7 +1842,7 @@ class _PublishSheetState extends State<_PublishSheet> {
 
 class AuthSheet extends StatefulWidget {
   final VoidCallback onSuccess;
-  const AuthSheet({required this.onSuccess});
+  const AuthSheet({super.key, required this.onSuccess});
 
   @override
   State<AuthSheet> createState() => AuthSheetState();

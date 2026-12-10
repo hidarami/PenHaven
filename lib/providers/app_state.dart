@@ -202,8 +202,8 @@ class AppState extends ChangeNotifier {
   Future<void> _loadStories() async {
     _stories = await StoryDao.instance.getAll();
     // Apply saved custom drag order
-    final _orderPrefs = await SharedPreferences.getInstance();
-    final savedOrder = _orderPrefs.getStringList('storyOrder') ?? [];
+    final orderPrefs = await SharedPreferences.getInstance();
+    final savedOrder = orderPrefs.getStringList('storyOrder') ?? [];
     if (savedOrder.isNotEmpty) {
       _stories.sort((a, b) {
         final ai = savedOrder.indexOf(a.id);

@@ -63,6 +63,7 @@ class SupabaseService implements BackendService {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
 
+  @override
   bool get isAuthenticated {
     try {
       return _client?.auth.currentUser != null;
@@ -71,9 +72,12 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   String? get userId => _client?.auth.currentUser?.id;
+  @override
   String? get userEmail => _client?.auth.currentUser?.email;
 
+  @override
   Future<String?> signInWithEmail(String email, String password) async {
     try {
       await _client?.auth.signInWithPassword(
@@ -88,6 +92,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<String?> signUpWithEmail(String email, String password) async {
     try {
       await _client?.auth.signUp(
@@ -102,13 +107,14 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> signOut() async {
     try {
       await _client?.auth.signOut();
-    } catch (_) {}
+    } catch (e) { debugPrint('[supabase_service] $e'); }
     try {
       await GoogleSignIn().signOut();
-    } catch (_) {}
+    } catch (e) { debugPrint('[supabase_service] $e'); }
   }
 
   // ── OAuth / Social Login ────────────────────────────────────────────────────
@@ -116,6 +122,7 @@ class SupabaseService implements BackendService {
   /// Sign in with Google — uses the native account chooser (google_sign_in)
   /// instead of a browser OAuth redirect, so the user sees their actual
   /// Google accounts to pick from.
+  @override
   Future<String?> signInWithGoogle() async {
     try {
       final googleSignIn = GoogleSignIn(
@@ -159,6 +166,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Sign in with Apple
+  @override
   Future<String?> signInWithApple() async {
     try {
       await _client?.auth.signInWithOAuth(
@@ -174,6 +182,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Sign in with Facebook
+  @override
   Future<String?> signInWithFacebook() async {
     try {
       await _client?.auth.signInWithOAuth(
@@ -189,6 +198,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Sign in with GitHub
+  @override
   Future<String?> signInWithGitHub() async {
     try {
       await _client?.auth.signInWithOAuth(
@@ -204,6 +214,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Sign in with Discord
+  @override
   Future<String?> signInWithDiscord() async {
     try {
       await _client?.auth.signInWithOAuth(
@@ -219,6 +230,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Sign in with Twitter/X
+  @override
   Future<String?> signInWithTwitter() async {
     try {
       await _client?.auth.signInWithOAuth(
@@ -237,6 +249,7 @@ class SupabaseService implements BackendService {
 
   // ── Stories ───────────────────────────────────────────────────────────────
 
+  @override
   Future<void> upsertStory(Story story) async {
     if (!isAuthenticated) return;
     try {
@@ -249,6 +262,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> deleteStory(String id) async {
     if (!isAuthenticated) return;
     try {
@@ -264,6 +278,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<List<Map<String, dynamic>>> fetchStories() async {
     if (!isAuthenticated) return [];
     try {
@@ -282,6 +297,7 @@ class SupabaseService implements BackendService {
 
   // ── Entries ───────────────────────────────────────────────────────────────
 
+  @override
   Future<void> upsertEntry(Entry entry) async {
     if (!isAuthenticated) return;
     try {
@@ -298,6 +314,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<List<Map<String, dynamic>>> fetchEntries(String storyId) async {
     if (!isAuthenticated) return [];
     try {
@@ -317,6 +334,7 @@ class SupabaseService implements BackendService {
 
   // ── Todos ─────────────────────────────────────────────────────────────────
 
+  @override
   Future<void> upsertTodo(Todo todo) async {
     if (!isAuthenticated) return;
     try {
@@ -329,6 +347,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> archiveTodo(String id) async {
     if (!isAuthenticated) return;
     try {
@@ -358,6 +377,7 @@ class SupabaseService implements BackendService {
       _supabaseAnonKey.isNotEmpty &&
       _supabaseAnonKey != 'YOUR_SUPABASE_ANON_KEY';
 
+  @override
   Future<void> publishEntry({
     required Entry entry,
     bool isAnonymous = false,
@@ -382,6 +402,7 @@ class SupabaseService implements BackendService {
     await _client?.from('published_entries').upsert(map);
   }
 
+  @override
   Future<List<PublishedEntry>> getPublishedEntries({
     int page = 0,
     int limit = 20,
@@ -405,6 +426,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<List<PublishedEntry>> getMyPublishedEntries() async {
     if (!isAuthenticated) return [];
     try {
@@ -423,6 +445,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> clapEntry(String entryId) async {
     if (!isAuthenticated) return;
     try {
@@ -443,6 +466,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> removeClap(String entryId) async {
     if (!isAuthenticated) return;
     try {
@@ -462,6 +486,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<Set<String>> getClappedEntryIds(List<String> entryIds) async {
     if (!isAuthenticated || entryIds.isEmpty) return {};
     try {
@@ -481,6 +506,7 @@ class SupabaseService implements BackendService {
 
   /// Same as [getClappedEntryIds] but for reflections (write_backs), which
   /// use a separate reflection_claps table.
+  @override
   Future<Set<String>> getClappedReflectionIds(List<String> ids) async {
     if (!isAuthenticated || ids.isEmpty) return {};
     try {
@@ -498,6 +524,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<List<CommunityComment>> getCommunityComments(String entryId) async {
     try {
       final response = await _client
@@ -515,6 +542,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<bool> addCommunityComment({
     required String entryId,
     required String body,
@@ -543,6 +571,7 @@ class SupabaseService implements BackendService {
 
   /// Fetches a single published entry by its local entry ID.
   /// Returns null if the entry has not been published or on error.
+  @override
   Future<PublishedEntry?> getPublishedEntry(String entryId) async {
     try {
       final response = await _client
@@ -563,6 +592,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<bool> deleteComment(String commentId) async {
     if (!isAuthenticated) return false;
     try {
@@ -576,6 +606,7 @@ class SupabaseService implements BackendService {
 
   // ── Featured Entry (global, server-side) ──────────────────────────────────
 
+  @override
   Future<Map<String, dynamic>?> getActiveFeatured() async {
     try {
       final response = await _client
@@ -592,6 +623,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> setFeaturedEntry(String entryId, Duration duration) async {
     if (!isAuthenticated) return;
     try {
@@ -608,6 +640,7 @@ class SupabaseService implements BackendService {
   /// Uploads the user's profile photo to Supabase Storage and returns its
   /// public URL. This is what makes avatars visible to OTHER users —
   /// local file paths only work on the owner's own device.
+  @override
   Future<String?> uploadProfileImage(String localPath) async {
     if (!isAuthenticated) return null;
     try {
@@ -634,6 +667,7 @@ class SupabaseService implements BackendService {
 
   /// Updates this user's avatar URL on every past row they own, so changing
   /// your profile photo updates it everywhere retroactively (not just new posts).
+  @override
   Future<void> backfillProfileImageUrl(String url) async {
     if (!isAuthenticated) return;
     try {
@@ -664,6 +698,7 @@ class SupabaseService implements BackendService {
 
   /// Uploads a share card PNG to Supabase Storage and returns its public URL.
   /// Requires a public 'share-cards' bucket in your Supabase project.
+  @override
   Future<String?> uploadShareCard(String localPath, String entryId) async {
     try {
       final file = File(localPath);
@@ -683,6 +718,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<void> deletePublishedEntry(String entryId) async {
     if (!isAuthenticated) return;
     try {
@@ -699,6 +735,7 @@ class SupabaseService implements BackendService {
   /// Hides (or restores) every published entry and write back belonging to
   /// this user, without deleting anything. Used by the Sanctuary on/off
   /// toggle in Settings — turning it back on undoes this completely.
+  @override
   Future<void> setSanctuaryVisibility(bool visible) async {
     if (!isAuthenticated) return;
     try {
@@ -720,6 +757,7 @@ class SupabaseService implements BackendService {
   ///   viewed_at TIMESTAMPTZ DEFAULT NOW(),
   ///   PRIMARY KEY (entry_id, user_id)
   /// );
+  @override
   Future<void> recordView(String entryId) async {
     if (!isAuthenticated) return;
     try {
@@ -727,12 +765,13 @@ class SupabaseService implements BackendService {
         {'entry_id': entryId, 'user_id': userId},
         onConflict: 'entry_id,user_id',
       );
-    } catch (_) {}
+    } catch (e) { debugPrint('[supabase_service] $e'); }
   }
 
   /// Total unique (entry, viewer) pairs across all entries by [publisherUserId].
   /// One user viewing two of your entries = 2 reads. Same user viewing one entry
   /// five times = 1 read.
+  @override
   Future<int> getTotalUniqueViewsByUser(String publisherUserId) async {
     try {
       final entries = await _client
@@ -754,6 +793,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Fetches public (non-anonymous) published entries by a specific user.
+  @override
   Future<List<PublishedEntry>> getPublicEntriesByUser(String targetUserId,
       {int limit = 12}) async {
     try {
@@ -778,6 +818,7 @@ class SupabaseService implements BackendService {
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Submit a write back (private or public reflection).
+  @override
   Future<bool> submitWriteBack(Map<String, dynamic> map) async {
     if (!isAuthenticated) return false;
     try {
@@ -807,6 +848,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Submit write back from a raw map (used when creating from an Entry).
+  @override
   Future<bool> submitWriteBackMap(Map<String, dynamic> map) async {
     if (!isAuthenticated) return false;
     try {
@@ -835,6 +877,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<bool> updateWriteBack(String id, Map<String, dynamic> updates) async {
     if (!isAuthenticated) return false;
     try {
@@ -850,6 +893,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<bool> deleteWriteBack(String id) async {
     if (!isAuthenticated) return false;
     try {
@@ -865,6 +909,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<bool> publishWriteBack(String id) async {
     if (!isAuthenticated) return false;
     try {
@@ -881,6 +926,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Fetch public reflections for an origin entry.
+  @override
   Future<List<Map<String, dynamic>>> getReflectionsForEntry(
       String originEntryId) async {
     try {
@@ -900,6 +946,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Fetch all write backs (private + public) for the current user.
+  @override
   Future<List<Map<String, dynamic>>> getMyWriteBacks() async {
     if (!isAuthenticated) return [];
     try {
@@ -921,6 +968,7 @@ class SupabaseService implements BackendService {
   /// as "received" so the Library Reflections tab surfaces everything sent
   /// to or about the user, whether public or private (RLS governs actual
   /// visibility of private rows).
+  @override
   Future<List<Map<String, dynamic>>> getReceivedWriteBacks() async {
     if (!isAuthenticated) return [];
     try {
@@ -993,6 +1041,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Clap a reflection.
+  @override
   Future<void> clapReflection(String reflectionId) async {
     if (!isAuthenticated) return;
     try {
@@ -1012,6 +1061,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Remove clap from a reflection.
+  @override
   Future<void> removereflectionClap(String reflectionId) async {
     if (!isAuthenticated) return;
     try {
@@ -1032,6 +1082,7 @@ class SupabaseService implements BackendService {
   }
 
   /// Get replies for a reflection.
+  @override
   Future<List<CommunityComment>> getReflectionReplies(
       String reflectionId) async {
     try {
@@ -1057,6 +1108,7 @@ class SupabaseService implements BackendService {
   /// Add a reply to a reflection.
   /// Returns the write_back row for [id] if this published entry is a reflection,
   /// null if it is a regular published entry.
+  @override
   Future<Map<String, dynamic>?> getWriteBackById(String id) async {
     try {
       final response = await _client
@@ -1071,6 +1123,7 @@ class SupabaseService implements BackendService {
     }
   }
 
+  @override
   Future<bool> addReflectionReply({
     required String reflectionId,
     required String body,

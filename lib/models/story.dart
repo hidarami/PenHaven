@@ -40,14 +40,17 @@ class Story {
   }
 
   factory Story.fromMap(Map<String, dynamic> map) {
+    DateTime parseDate(dynamic v) => v is String
+        ? (DateTime.tryParse(v) ?? DateTime.now())
+        : DateTime.now();
     return Story(
-      id: map['id'] as String,
-      title: map['title'] as String,
+      id: map['id'] as String?,
+      title: map['title'] as String? ?? '',
       description: map['description'] as String? ?? '',
-      createdAt: DateTime.parse(map['createdAt'] as String),
-      updatedAt: DateTime.parse(map['updatedAt'] as String),
-      isLocked: (map['isLocked'] as int) == 1,
-      isDeleted: (map['isDeleted'] as int) == 1,
+      createdAt: parseDate(map['createdAt']),
+      updatedAt: parseDate(map['updatedAt']),
+      isLocked: map['isLocked'] == 1 || map['isLocked'] == true,
+      isDeleted: map['isDeleted'] == 1 || map['isDeleted'] == true,
       themeLock: map['themeLock'] as String?,
       coverImage: map['coverImage'] as String?,
     );

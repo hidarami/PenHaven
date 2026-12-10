@@ -8,7 +8,6 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import 'fonts_screen.dart';
 import 'settings_section.dart';
-import 'settings_tile.dart';
 import 'themes_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
