@@ -71,15 +71,7 @@ class Todo {
   // ── Mercy Rule ─────────────────────────────────────────────────────────
   // Nothing turns red. Things quietly disappear.
 
-  /// True when this todo should be silently archived.
-  bool get shouldAutoArchive {
-    if (isArchived || isCompleted) return false;
-    final now = DateTime.now();
-    if (deadline != null) {
-      // 24h grace after deadline
-      return now.difference(deadline!).inHours >= 24;
-    }
-    // 48h after creation if no deadline
-    return now.difference(createdAt).inHours >= 48;
-  }
+  // Mercy auto-archiving is enforced by TodoDao.archiveExpired()
+  // (24h after deadline / 48h after creation) on every todo load —
+  // see lib/data/todo_dao.dart.
 }

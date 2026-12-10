@@ -24,7 +24,7 @@ import '../../models/reflection.dart';
 import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../editor/editor_canvas.dart';
@@ -93,8 +93,8 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     _loadBookmark();
     _loadReflections();
     _loadWriteBackMeta();
-    // Record unique view (silently — table must exist in Supabase)
-    SupabaseService.instance.recordView(_entry.id);
+    // Record unique view (silently — table must exist server-side)
+    CloudflareService.instance.recordView(_entry.id);
   }
 
   @override
@@ -173,7 +173,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     final body = _commentCtrl.text.trim();
     if (body.isEmpty || _submittingComment) return;
 
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sign in to comment.')),
       );
@@ -182,7 +182,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
 
     setState(() => _submittingComment = true);
     final communityState = context.read<CommunityState>();
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName =
         communityState.profileDisplayName ?? email?.split('@').first;
 
@@ -215,7 +215,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   }
 
   void _handleClap() {
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sign in to clap.')),
       );
@@ -323,7 +323,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   }
 
   void _openWriteBack() {
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sign in to write back.')),
       );
@@ -354,7 +354,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     if (_reflectionsLoading) return;
     setState(() => _reflectionsLoading = true);
     final results =
-        await SupabaseService.instance.getReflectionsForEntry(_entry.id);
+        await CloudflareService.instance.getReflectionsForEntry(_entry.id);
     if (mounted) {
       setState(() {
         _reflections = results;
@@ -364,7 +364,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   }
 
   Future<void> _loadWriteBackMeta() async {
-    final wb = await SupabaseService.instance.getWriteBackById(_entry.id);
+    final wb = await CloudflareService.instance.getWriteBackById(_entry.id);
     if (mounted) {
       setState(() {
         _writeBackData = wb;
@@ -380,7 +380,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   Future<void> _loadReplies() async {
     setState(() => _repliesLoading = true);
     final replies =
-        await SupabaseService.instance.getReflectionReplies(_entry.id);
+        await CloudflareService.instance.getReflectionReplies(_entry.id);
     if (mounted) {
       setState(() {
         _replies = replies;
@@ -394,11 +394,11 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
     if (body.isEmpty || _submittingReply) return;
     setState(() => _submittingReply = true);
     final communityState = context.read<CommunityState>();
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName = _replyAnon
         ? null
         : (communityState.profileDisplayName ?? email?.split('@').first);
-    final ok = await SupabaseService.instance.addReflectionReply(
+    final ok = await CloudflareService.instance.addReflectionReply(
       reflectionId: _entry.id,
       body: body,
       isAnonymous: _replyAnon,
@@ -691,7 +691,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                           final originId =
                               _writeBackData!['origin_entry_id'] as String?;
                           if (originId == null || originId.isEmpty) return;
-                          final orig = await SupabaseService.instance
+                          final orig = await CloudflareService.instance
                               .getPublishedEntry(originId);
                           if (!mounted || !context.mounted) return;
                           if (orig != null) {
@@ -868,7 +868,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
       );
     }
     if (_entry.content.isNotEmpty) {
-      return PenHavenMarkdownBody(data: _entry.content, selectable: true);
+      return CadmusMarkdownBody(data: _entry.content, selectable: true);
     }
     return const SizedBox.shrink();
   }
@@ -1161,7 +1161,7 @@ class _CommentsSection extends StatelessWidget {
             )
           else
             ...comments.map((c) {
-              final currentUserId = SupabaseService.instance.userId;
+              final currentUserId = CloudflareService.instance.userId;
               final canDelete = c.userId == currentUserId || isEntryOwner;
               final isCurrentUser = c.userId == currentUserId;
               return _CommentCard(
@@ -1426,21 +1426,12 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
         sharePositionOrigin = box.localToGlobal(Offset.zero) & box.size;
       }
 
-      // Try to build a proper OG share link via Supabase Storage + Edge Function
+      // Upload the rendered card to R2 (via the Worker) so the shared text
+      // carries a hosted image link; on failure we still share the local file.
       String? shareUrl;
       try {
-        final imageUrl = await SupabaseService.instance
+        shareUrl = await CloudflareService.instance
             .uploadShareCard(file.path, widget.entry.id);
-        if (imageUrl != null) {
-          const projectUrl = 'https://vjmzileqdrhxiklxqftv.supabase.co';
-          final isPublished = widget.entry.userId.isNotEmpty;
-          shareUrl = Uri.parse(
-            '$projectUrl/functions/v1/share'
-            '?entry_id=${Uri.encodeComponent(widget.entry.id)}'
-            '&img=${Uri.encodeComponent(imageUrl)}'
-            '&pub=$isPublished',
-          ).toString();
-        }
       } catch (_) {
         // Upload failed — we still have the local image file to share.
       }
@@ -2582,7 +2573,7 @@ class _CommunityRespondSection extends StatelessWidget {
                   fontSize: 15, fontStyle: FontStyle.italic, color: mutedColor))
         else
           ...replies.map((r) {
-            final isSelf = r.userId == SupabaseService.instance.userId;
+            final isSelf = r.userId == CloudflareService.instance.userId;
             return _CommentCard(
               comment: r,
               isDark: isDark,

@@ -40,7 +40,7 @@ class AppTheme {
       textTheme: AppTypography.textTheme(dark),
 
       // ── App Bar ──────────────────────────────────────────────────────────
-      // PenHaven has no standard AppBar — this is a fallback only.
+      // Cadmus has no standard AppBar — this is a fallback only.
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,

@@ -6,7 +6,7 @@ import '../models/todo.dart';
 
 /// Contract every cloud backend adapter must satisfy.
 ///
-/// PenHaven is offline-first: SQLite (see `lib/data/`) is the single source of
+/// Cadmus is offline-first: SQLite (see `lib/data/`) is the single source of
 /// truth and everything in this interface is an *optional* enhancement. The
 /// rules for implementations are therefore strict:
 ///

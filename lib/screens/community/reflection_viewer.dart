@@ -14,7 +14,7 @@ import '../../models/editor_block.dart';
 import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 
 import '../../widgets/shared_widgets.dart';
@@ -50,7 +50,7 @@ class ReflectionViewer extends StatefulWidget {
   /// point lands on the exact same viewer/record instead of a re-built copy.
   static Future<void> openById(
       BuildContext context, String reflectionId) async {
-    final wb = await SupabaseService.instance.getWriteBackById(reflectionId);
+    final wb = await CloudflareService.instance.getWriteBackById(reflectionId);
     if (wb == null) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -106,7 +106,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
   // false. This re-hydrates the real clapped state from reflection_claps
   // so the appreciate button doesn't visually "reset" every time you revisit.
   Future<void> _loadClapState() async {
-    final clapped = await SupabaseService.instance
+    final clapped = await CloudflareService.instance
         .getClappedReflectionIds([_reflection.id]);
     if (mounted) {
       setState(() => _hasClapped = clapped.contains(_reflection.id));
@@ -161,7 +161,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
   Future<void> _loadReplies() async {
     setState(() => _repliesLoading = true);
     final replies =
-        await SupabaseService.instance.getReflectionReplies(_reflection.id);
+        await CloudflareService.instance.getReflectionReplies(_reflection.id);
     if (mounted) {
       setState(() {
         _replies = replies;
@@ -175,11 +175,11 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
     if (body.isEmpty || _submittingReply) return;
     setState(() => _submittingReply = true);
     final communityState = context.read<CommunityState>();
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName = _replyAnon
         ? null
         : (communityState.profileDisplayName ?? email?.split('@').first);
-    final ok = await SupabaseService.instance.addReflectionReply(
+    final ok = await CloudflareService.instance.addReflectionReply(
       reflectionId: _reflection.id,
       body: body,
       isAnonymous: _replyAnon,
@@ -335,13 +335,13 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                             name: _reflection.authorLabel,
                             size: 36,
                             imagePath: (_reflection.userId ==
-                                    SupabaseService.instance.userId)
+                                    CloudflareService.instance.userId)
                                 ? context
                                     .watch<CommunityState>()
                                     .profileImagePath
                                 : null,
                             imageUrl: (_reflection.userId ==
-                                    SupabaseService.instance.userId)
+                                    CloudflareService.instance.userId)
                                 ? null
                                 : _reflection.authorImageUrl,
                           ),
@@ -398,7 +398,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                                 entry: widget.originEntry!),
                           ));
                         } else {
-                          final orig = await SupabaseService.instance
+                          final orig = await CloudflareService.instance
                               .getPublishedEntry(_reflection.originEntryId);
                           if (!mounted || !context.mounted) return;
                           if (orig != null) {
@@ -536,7 +536,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
       );
     }
     if (_reflection.content.isNotEmpty) {
-      return PenHavenMarkdownBody(data: _reflection.content, selectable: true);
+      return CadmusMarkdownBody(data: _reflection.content, selectable: true);
     }
     return const SizedBox.shrink();
   }
@@ -703,7 +703,7 @@ class _ReplyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSelf = reply.userId == SupabaseService.instance.userId;
+    final isSelf = reply.userId == CloudflareService.instance.userId;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

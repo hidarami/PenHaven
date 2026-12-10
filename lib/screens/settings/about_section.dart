@@ -55,7 +55,7 @@ class AboutSection extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'PenHaven',
+                      'Cadmus',
                       style: GoogleFonts.crimsonPro(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
@@ -71,7 +71,7 @@ class AboutSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        'v1.0',
+                        'v1.1.0',
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -87,9 +87,9 @@ class AboutSection extends StatelessWidget {
 
                 // Philosophy quote
                 Text(
-                  '"A quiet space for your words.\n'
-                  'No streaks. No guilt. No judgment.\n'
-                  'Just you, and the time of day."',
+                  '"A journal for your words.\n'
+                  'Offline-first, with an optional\n'
+                  'community sanctuary."',
                   style: GoogleFonts.crimsonPro(
                     fontSize: 17,
                     fontStyle: FontStyle.italic,
@@ -114,28 +114,28 @@ class AboutSection extends StatelessWidget {
                 // Design principles (brief)
                 _PrincipleRow(
                   icon: Icons.wb_sunny_outlined,
-                  label: 'Atmosphere over decoration',
+                  label: 'Time-and-weather themes, plus 21 manual themes',
                   mutedColor: mutedColor,
                   textColor: textColor,
                 ),
                 const SizedBox(height: 10),
                 _PrincipleRow(
                   icon: Icons.swipe_outlined,
-                  label: 'Gesture over buttons',
+                  label: 'Swipe right to go back, long-press to edit',
                   mutedColor: mutedColor,
                   textColor: textColor,
                 ),
                 const SizedBox(height: 10),
                 _PrincipleRow(
                   icon: Icons.favorite_border_rounded,
-                  label: 'Mercy over judgment',
+                  label: 'Unfinished tasks auto-archive quietly',
                   mutedColor: mutedColor,
                   textColor: textColor,
                 ),
                 const SizedBox(height: 10),
                 _PrincipleRow(
                   icon: Icons.auto_stories_outlined,
-                  label: 'Editorial over utility',
+                  label: 'Block editor: images, embeds, checklists, code',
                   mutedColor: mutedColor,
                   textColor: textColor,
                 ),
@@ -163,8 +163,8 @@ class AboutSection extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Crafted for neurodivergent minds.\n'
-                        'Built for the 3PM light you almost missed.',
+                        'Offline-first. Optional community sync runs on\n'
+                        'a Cloudflare Worker. No ads, no trackers.',
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           color: mutedColor,

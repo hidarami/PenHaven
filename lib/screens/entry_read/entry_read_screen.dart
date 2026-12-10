@@ -20,7 +20,7 @@ import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../theme/app_colors.dart';
 import '../editor/editor_screen.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../models/published_entry.dart';
 import '../community/community_entry_viewer.dart';
 import '../community/public_profile_modal.dart';
@@ -226,12 +226,12 @@ class _PublishedStatsPillState extends State<_PublishedStatsPill> {
   }
 
   Future<void> _fetch() async {
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       if (mounted) setState(() => _loaded = true);
       return;
     }
     final pub =
-        await SupabaseService.instance.getPublishedEntry(widget.entryId);
+        await CloudflareService.instance.getPublishedEntry(widget.entryId);
     if (mounted) {
       setState(() {
         _pub = pub;
@@ -244,7 +244,7 @@ class _PublishedStatsPillState extends State<_PublishedStatsPill> {
       });
     }
     if (pub != null) {
-      final wb = await SupabaseService.instance.getWriteBackById(pub.id);
+      final wb = await CloudflareService.instance.getWriteBackById(pub.id);
       if (mounted) setState(() => _writeBackData = wb);
     }
   }
@@ -260,7 +260,7 @@ class _PublishedStatsPillState extends State<_PublishedStatsPill> {
   }
 
   void _handleClap(BuildContext ctx) {
-    if (!SupabaseService.instance.isAuthenticated || _pub == null) return;
+    if (!CloudflareService.instance.isAuthenticated || _pub == null) return;
     HapticFeedback.lightImpact();
     final was = _hasClapped;
     setState(() {
@@ -274,7 +274,7 @@ class _PublishedStatsPillState extends State<_PublishedStatsPill> {
     HapticFeedback.lightImpact();
     final pubEntry = _pub ??
         PublishedEntry(
-          userId: SupabaseService.instance.userId ?? '',
+          userId: CloudflareService.instance.userId ?? '',
           title: widget.entry.title,
           content: widget.entry.content,
           blocksJson: widget.entry.blocksJson,
@@ -400,7 +400,7 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
 
   Future<void> _load() async {
     final replies =
-        await SupabaseService.instance.getReflectionReplies(widget.reflectionId);
+        await CloudflareService.instance.getReflectionReplies(widget.reflectionId);
     if (mounted) {
       setState(() {
       _replies = replies;
@@ -412,18 +412,18 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
   Future<void> _submit() async {
     final body = _ctrl.text.trim();
     if (body.isEmpty || _submitting) return;
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Sign in to respond.')));
       return;
     }
     setState(() => _submitting = true);
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName = _isAnon
         ? null
         : (context.read<CommunityState>().profileDisplayName ??
             email?.split('@').first);
-    final ok = await SupabaseService.instance.addReflectionReply(
+    final ok = await CloudflareService.instance.addReflectionReply(
       reflectionId: widget.reflectionId,
       body: body,
       isAnonymous: _isAnon,
@@ -669,7 +669,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
   Future<void> _loadComments() async {
     try {
       final c =
-          await SupabaseService.instance.getCommunityComments(widget.entryId);
+          await CloudflareService.instance.getCommunityComments(widget.entryId);
       if (mounted) {
         setState(() {
           _comments = c;
@@ -694,13 +694,13 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
   Future<void> _submit() async {
     final body = _ctrl.text.trim();
     if (body.isEmpty || _submitting) return;
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Sign in to comment.')));
       return;
     }
     setState(() => _submitting = true);
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName = _isAnon
         ? null
         : (context.read<CommunityState>().profileDisplayName ??
@@ -889,7 +889,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                                         : DateFormat('MMM d')
                                             .format(c.createdAt);
                             final canDelete = c.userId ==
-                                SupabaseService.instance.userId;
+                                CloudflareService.instance.userId;
                             return GestureDetector(
                               onLongPress: canDelete
                                   ? () => showDialog<void>(

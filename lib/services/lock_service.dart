@@ -95,7 +95,7 @@ class LockService {
   Future<bool> authenticateWithBiometric() async {
     try {
       final result = await _localAuth.authenticate(
-        localizedReason: 'Unlock PenHaven',
+        localizedReason: 'Unlock Cadmus',
         options: const AuthenticationOptions(
           biometricOnly: false, // Allow side-mounted fingerprint sensors
           stickyAuth: true,

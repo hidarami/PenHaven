@@ -85,19 +85,18 @@ jobs:
       - name: Build release APK
         run: |
           flutter build apk --release \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=CLOUDFLARE_API_URL=${{ secrets.CLOUDFLARE_API_URL }} \
             --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
 
       - name: Rename APK
         run: |
-          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/penhaven-release.apk
+          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/cadmus-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: penhaven-apk
-          path: build/app/outputs/flutter-apk/penhaven-release.apk
+          name: cadmus-apk
+          path: build/app/outputs/flutter-apk/cadmus-release.apk
           if-no-files-found: error
 
       - name: Create GitHub Release
@@ -115,8 +114,8 @@ jobs:
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: build/app/outputs/flutter-apk/penhaven-release.apk
-          asset_name: PenHaven-${{ github.ref_name }}-android.apk
+          asset_path: build/app/outputs/flutter-apk/cadmus-release.apk
+          asset_name: Cadmus-${{ github.ref_name }}-android.apk
           asset_content_type: application/vnd.android.package-archive
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

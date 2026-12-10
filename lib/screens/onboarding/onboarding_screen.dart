@@ -29,41 +29,41 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   static const _pages = [
     _OPage(
       icon: Icons.water_outlined,
-      title: 'Follow the current.',
+      title: 'Cadmus.',
       body:
-          'PenHaven is your private sanctuary for writing — unhurried, unjudged, entirely yours.',
+          'A private journal that lives on your device first. Stories hold entries — no account needed to start writing.',
       accent: AppColors.aqua,
       bg: Color(0xFF060E1A),
     ),
     _OPage(
       icon: Icons.auto_stories_outlined,
-      title: 'Stories & Entries.',
+      title: 'Stories, entries & tasks.',
       body:
-          'Organise your writing into Stories. Each story holds entries — your journal, your memoir, your ideas.',
+          'Organise writing into Stories. Add tasks with deadlines and reminders; unfinished tasks auto-archive quietly instead of nagging.',
       accent: Color(0xFF5B8DB8),
       bg: Color(0xFF060D18),
     ),
     _OPage(
       icon: Icons.wb_twilight_rounded,
-      title: 'The world breathes with you.',
+      title: 'Time & weather, as light.',
       body:
-          'The atmosphere shifts with the time of day and weather — golden afternoon, midnight ink, rainy mornings.',
+          'The atmosphere shifts with the time of day and live weather — or pick one of 21 manual themes. A warmer comfort tint can take over while you write.',
       accent: Color(0xFFD4820A),
       bg: Color(0xFF120A02),
     ),
     _OPage(
       icon: Icons.people_outline_rounded,
-      title: 'The Sanctuary.',
+      title: 'The Sanctuary (optional).',
       body:
-          'Share reflections with a community of thoughtful writers. Anonymous or named — always your choice.',
+          'Publish entries and reflections — named or anonymous — and respond to other writers. Sign-in is email/password or Google; nothing syncs until you choose it.',
       accent: Color(0xFF9472D4),
       bg: Color(0xFF0A0812),
     ),
     _OPage(
       icon: Icons.favorite_border_rounded,
-      title: 'No streaks. No guilt.',
+      title: 'Private by default.',
       body:
-          'Write when you want. PenHaven remembers, but never judges.\n\nYour sanctuary awaits.',
+          'PIN + biometric lock with a recovery code, on-device search, and PDF/TXT export with full backups.\n\nNo ads, no trackers.',
       accent: Color(0xFFE87FA0),
       bg: Color(0xFF12060A),
     ),

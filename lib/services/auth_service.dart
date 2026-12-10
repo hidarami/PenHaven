@@ -56,7 +56,7 @@ class AuthService {
   /// [reason] is shown to the user in the system dialog.
   /// Returns true if authentication succeeded.
   Future<bool> authenticate({
-    String reason = 'Authenticate to access PenHaven',
+    String reason = 'Authenticate to access Cadmus',
   }) async {
     try {
       return await _auth.authenticate(
@@ -78,7 +78,7 @@ class AuthService {
   /// Authenticate to unlock the app on resume.
   Future<bool> authenticateAppUnlock() async {
     return authenticate(
-      reason: 'Unlock PenHaven to continue writing',
+      reason: 'Unlock Cadmus to continue writing',
     );
   }
 

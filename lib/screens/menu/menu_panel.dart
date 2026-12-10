@@ -8,7 +8,7 @@ import '../../data/backup_service.dart';
 import '../../providers/app_state.dart';
 
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 import '../settings/appearance_screen.dart';
 import '../settings/settings_screen.dart';
@@ -219,7 +219,7 @@ class MenuPanel extends StatelessWidget {
                           ),
                         ),
 
-                        if (SupabaseService.instance.isAuthenticated)
+                        if (CloudflareService.instance.isAuthenticated)
                           _MenuItem(
                             icon: Icons.logout_rounded,
                             label: 'Sign Out',
@@ -383,7 +383,7 @@ class MenuPanel extends StatelessWidget {
       ),
     );
     if (ok == true) {
-      await SupabaseService.instance.signOut();
+      await CloudflareService.instance.signOut();
     }
   }
 

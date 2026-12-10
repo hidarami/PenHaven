@@ -10,7 +10,7 @@ import '../../models/reflection.dart';
 import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 import '../community/reflection_viewer.dart' show ReflectionViewer;
 import '../community/public_profile_modal.dart';
@@ -547,7 +547,7 @@ class _ReceivedReflectionCard extends StatelessWidget {
                 Builder(builder: (ctx) {
                   final rawUserId = item['user_id'];
                   final isSelf = rawUserId != null &&
-                      rawUserId.toString() == SupabaseService.instance.userId;
+                      rawUserId.toString() == CloudflareService.instance.userId;
                   final selfImg = ctx.watch<CommunityState>().profileImagePath;
                   final hasSelfImg = isSelf &&
                       selfImg != null &&

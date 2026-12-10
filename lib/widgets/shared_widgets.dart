@@ -193,15 +193,15 @@ class _StoryCreateDialogState extends State<StoryCreateDialog> {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MARKDOWN BODY CUSTOM
-// MarkdownBody pre-configured with PenHaven's Crimson Pro stylesheet.
+// MarkdownBody pre-configured with Cadmus's Crimson Pro stylesheet.
 // Used in Entry Read-Only mode for full markdown rendering.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class PenHavenMarkdownBody extends StatelessWidget {
+class CadmusMarkdownBody extends StatelessWidget {
   final String data;
   final bool selectable;
 
-  const PenHavenMarkdownBody({
+  const CadmusMarkdownBody({
     super.key,
     required this.data,
     this.selectable = true,

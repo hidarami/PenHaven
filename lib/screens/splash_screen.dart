@@ -13,7 +13,7 @@ import 'onboarding/onboarding_screen.dart';
 // SPLASH SCREEN — "A Haven" liquid-light animation
 // Sequence:
 //   1. Warm ambient glow breathes in behind everything
-//   2. Ghost outline of "PenHaven" appears
+//   2. Ghost outline of "Cadmus" appears
 //   3. Teal water rises with a wave, filling the letters
 //   4. Softly drifting light particles (like dust motes settling in a room)
 //   5. "a haven for your words" fades in with a gentle upward drift
@@ -242,7 +242,7 @@ class _SplashScreenState extends State<SplashScreen>
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LIQUID "PenHaven" TEXT
+// LIQUID "Cadmus" TEXT
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _LiquidHavenText extends StatelessWidget {
@@ -270,12 +270,12 @@ class _LiquidHavenText extends StatelessWidget {
       children: [
         Opacity(
           opacity: 0.10,
-          child: Text('PenHaven', style: _style(textColor)),
+          child: Text('Cadmus', style: _style(textColor)),
         ),
         ClipPath(
           clipper: _WaveRiseClipper(
               fillProgress: fillProgress, wavePhase: wavePhase),
-          child: Text('PenHaven', style: _style(const Color(0xFF207BD5))),
+          child: Text('Cadmus', style: _style(const Color(0xFF207BD5))),
         ),
         if (fillProgress > 0.02 && fillProgress < 0.99)
           _WaveSurface(fillProgress: fillProgress, wavePhase: wavePhase),

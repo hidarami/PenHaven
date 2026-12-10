@@ -13,7 +13,7 @@ import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
 
 
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 import 'community_entry_viewer.dart';
 import 'public_profile_modal.dart';
@@ -287,7 +287,7 @@ class _CommunityPanelState extends State<CommunityPanel>
   }
 
   void _openPublishSheet() {
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       _showAuthSheet();
       return;
     }
@@ -346,13 +346,13 @@ class _CommunityPanelState extends State<CommunityPanel>
     final communityState = context.watch<CommunityState>();
     final displayName = communityState.profileDisplayName;
 
-    if (!SupabaseService.instance.isSupabaseConfigured) {
+    if (!CloudflareService.instance.isConfigured) {
       return _SetupRequired(
           isDark: dark, mutedColor: mutedColor, textColor: textColor);
     }
 
     final username = displayName ??
-        (SupabaseService.instance.userEmail?.split('@').first ?? 'there');
+        (CloudflareService.instance.userEmail?.split('@').first ?? 'there');
 
     return SafeArea(
       child: Column(
@@ -1529,7 +1529,7 @@ class _PublishSheetState extends State<_PublishSheet> {
     if (stored != null && mounted) {
       _nameCtrl.text = stored;
     } else {
-      final email = SupabaseService.instance.userEmail;
+      final email = CloudflareService.instance.userEmail;
       if (email != null && mounted) _nameCtrl.text = email.split('@').first;
     }
   }
@@ -1880,7 +1880,7 @@ class AuthSheetState extends State<AuthSheet>
     });
     String? err;
     if (_tab.index == 0) {
-      err = await SupabaseService.instance.signInWithEmail(email, pass);
+      err = await CloudflareService.instance.signInWithEmail(email, pass);
       if (!mounted) return;
       if (err != null) {
         setState(() {
@@ -1892,14 +1892,14 @@ class AuthSheetState extends State<AuthSheet>
         widget.onSuccess();
       }
     } else {
-      err = await SupabaseService.instance.signUpWithEmail(email, pass);
+      err = await CloudflareService.instance.signUpWithEmail(email, pass);
       if (!mounted) return;
       if (err != null) {
         setState(() {
           _error = err;
           _loading = false;
         });
-      } else if (SupabaseService.instance.isAuthenticated) {
+      } else if (CloudflareService.instance.isAuthenticated) {
         setState(() => _loading = false);
         widget.onSuccess();
       } else {
@@ -1916,7 +1916,7 @@ class AuthSheetState extends State<AuthSheet>
       _loading = true;
       _error = null;
     });
-    final err = await SupabaseService.instance.signInWithGoogle();
+    final err = await CloudflareService.instance.signInWithGoogle();
     if (!mounted) return;
     if (err != null) {
       setState(() {
@@ -2222,14 +2222,14 @@ class _SetupRequired extends StatelessWidget {
             Icon(Icons.cloud_off_rounded,
                 size: 48, color: mutedColor.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
-            Text('Supabase not configured.',
+            Text('Cloud backend not configured.',
                 style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: textColor)),
             const SizedBox(height: 8),
             Text(
-                'Set your Supabase URL and anon key in\nlib/services/supabase_service.dart\nto enable community features.',
+                'Community features need a Cadmus Worker API.\nSet CLOUDFLARE_API_URL at build time\n(see CLOUDFLARE_SETUP.md).',
                 style: GoogleFonts.inter(
                     fontSize: 13, color: mutedColor, height: 1.6)),
           ],

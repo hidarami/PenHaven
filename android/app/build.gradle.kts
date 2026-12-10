@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.penhaven.app"
+    namespace = "com.cadmus.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
 
 
     defaultConfig {
-        applicationId = "com.penhaven.app"
+        applicationId = "com.cadmus.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

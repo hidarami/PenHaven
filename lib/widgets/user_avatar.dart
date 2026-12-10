@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/community_state.dart';
-import '../services/supabase_service.dart';
+import '../services/cloudflare_service.dart';
 
 /// Canonical avatar circle. Automatically resolves to the CURRENT user's
 /// live profile photo when [userId] is null or matches the signed-in user
@@ -37,7 +37,7 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelf =
-        userId == null || userId == SupabaseService.instance.userId;
+        userId == null || userId == CloudflareService.instance.userId;
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
 
     if (isSelf) {

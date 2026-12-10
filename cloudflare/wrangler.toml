@@ -1,0 +1,20 @@
+# Cadmus API — Cloudflare Worker (D1 + R2). See CLOUDFLARE_SETUP.md.
+name = "cadmus-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cadmus-db"
+# Created 2026-12-10 via `wrangler d1 create cadmus-db` (see CLOUDFLARE_SETUP.md).
+database_id = "21bba441-e459-44bb-95ff-3965eb32cbe6"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "cadmus-media"
+
+# Optional (non-secret): Google OAuth web client id used to verify Google
+# ID tokens. Set as a Worker secret instead if you prefer it out of config:
+#   wrangler secret put GOOGLE_WEB_CLIENT_ID
+# [vars]
+# GOOGLE_WEB_CLIENT_ID = ""

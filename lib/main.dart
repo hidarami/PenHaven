@@ -8,7 +8,7 @@ import 'providers/atmosphere_state.dart';
 import 'providers/editor_state.dart';
 import 'providers/community_state.dart';
 import 'screens/splash_screen.dart';
-import 'services/supabase_service.dart';
+import 'services/cloudflare_service.dart';
 import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
 
@@ -21,14 +21,14 @@ void main() async {
   } catch (_) {
     debugPrint('[boot] no .env asset - using dart-define configuration only');
   }
-  await SupabaseService.initialize();
+  await CloudflareService.initialize();
   await NotificationService.instance.init();
   unawaited(NotificationService.instance.requestPermission());
-  runApp(const PenHavenApp());
+  runApp(const CadmusApp());
 }
 
-class PenHavenApp extends StatelessWidget {
-  const PenHavenApp({super.key});
+class CadmusApp extends StatelessWidget {
+  const CadmusApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class PenHavenApp extends StatelessWidget {
       child: Consumer<AppState>(
         builder: (context, appState, _) {
           return MaterialApp(
-            title: 'PenHaven',
+            title: 'Cadmus',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,

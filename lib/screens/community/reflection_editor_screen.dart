@@ -9,7 +9,7 @@ import '../../models/reflection.dart';
 import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -75,14 +75,14 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
 
   Future<void> _publish() async {
     if (!_canPublish || _saving) return;
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Sign in to publish.')));
       return;
     }
     setState(() => _saving = true);
     final communityState = context.read<CommunityState>();
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName = _isAnon
         ? null
         : (communityState.profileDisplayName ?? email?.split('@').first);
@@ -91,7 +91,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
       originEntryId: widget.inspirationReflection?.originEntryId ??
           widget.originEntry.id,
       inspirationId: widget.inspirationReflection?.id,
-      userId: SupabaseService.instance.userId ?? '',
+      userId: CloudflareService.instance.userId ?? '',
       title: _titleCtrl.text.trim(),
       content: _bodyCtrl.text.trim(),
       isPrivate: false,
@@ -125,7 +125,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     final communityState = context.read<CommunityState>();
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName = _isAnon
         ? null
         : (communityState.profileDisplayName ?? email?.split('@').first);
@@ -134,7 +134,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
       originEntryId: widget.inspirationReflection?.originEntryId ??
           widget.originEntry.id,
       inspirationId: widget.inspirationReflection?.id,
-      userId: SupabaseService.instance.userId ?? '',
+      userId: CloudflareService.instance.userId ?? '',
       title: _titleCtrl.text.trim(),
       content: _bodyCtrl.text.trim(),
       isPrivate: true,

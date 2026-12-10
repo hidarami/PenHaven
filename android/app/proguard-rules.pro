@@ -7,7 +7,7 @@
 -keep class io.flutter.plugins.**  { *; }
 
 # Keep the native MainActivity
--keep class com.penhaven.app.MainActivity { *; }
+-keep class com.cadmus.app.MainActivity { *; }
 
 # Keep Supabase/PostgREST models
 -keep class com.supabase.** { *; }

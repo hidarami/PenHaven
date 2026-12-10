@@ -8,7 +8,7 @@ import '../../models/published_entry.dart';
 import '../../providers/app_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 import 'community_entry_viewer.dart';
 import 'profile_screen.dart';
@@ -41,7 +41,7 @@ class PublicProfileModal extends StatefulWidget {
     // Self-tap → your real profile (correct stats, edit controls), not the
     // read-only public modal (which only counts non-anonymous entries and
     // was showing 0 appreciations for owners).
-    if (userId == SupabaseService.instance.userId) {
+    if (userId == CloudflareService.instance.userId) {
       return Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const ProfileScreen()),
       );
@@ -75,7 +75,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
   }
 
   Future<void> _load() async {
-    final entries = await SupabaseService.instance
+    final entries = await CloudflareService.instance
         .getPublicEntriesByUser(widget.userId, limit: 12);
     if (mounted) {
       setState(() {
@@ -138,7 +138,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
 
             // ── Avatar + name ────────────────────────────────────────────
             Builder(builder: (_) {
-              final isSelf = widget.userId == SupabaseService.instance.userId;
+              final isSelf = widget.userId == CloudflareService.instance.userId;
               final selfPath =
                   isSelf ? context.watch<CommunityState>().profileImagePath : null;
               final hasSelfImg = selfPath != null &&

@@ -440,7 +440,7 @@ class ReflectionHeaderBlock extends EditorBlock {
   final String originEntryId;
   final String originTitle;
   final String originAuthor;
-  final String? originAuthorId; // Supabase UUID of origin author
+  final String? originAuthorId; // user id of origin author
   final String? originExcerpt;
   final String? originHeaderImage;
   final String? inspirationId;

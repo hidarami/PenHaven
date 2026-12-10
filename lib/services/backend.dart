@@ -1,23 +1,18 @@
-import '../config/env.dart';
 import 'backend_service.dart';
-import 'supabase_service.dart';
+import 'cloudflare_service.dart';
 
 /// Single access point for every cloud-backed feature.
 ///
-/// Screens and providers depend on this seam — never on a concrete adapter —
-/// so swapping providers becomes a configuration change (`BACKEND=...`) rather
-/// than a refactor. See [BackendService] for the contract, and
-/// `MIGRATION_SUPABASE_TO_POCKETBASE.md` for the adapter checklist.
+/// Screens and providers talk to [BackendService] implementations directly
+/// (today: [CloudflareService], a Cloudflare Worker + D1 + R2 backend — see
+/// `cloudflare/` and CLOUDFLARE_SETUP.md). This seam is retained so a future
+/// adapter can be swapped in one place without touching a screen.
 ///
 /// The app is offline-first: [BackendService] is always safe to call even when
 /// no backend is configured or the device is offline.
 class Backend {
   Backend._();
 
-  /// The adapter selected by [Env.backend].
-  ///
-  /// Today only Supabase is implemented, so this always resolves to
-  /// [SupabaseService]. When the PocketBase adapter lands it is added here as a
-  /// `case 'pocketbase'` branch and no other file needs to change.
-  static BackendService get instance => SupabaseService.instance;
+  /// The active adapter: Cadmus runs on Cloudflare.
+  static BackendService get instance => CloudflareService.instance;
 }

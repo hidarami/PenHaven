@@ -2,7 +2,7 @@
 
 How to answer "how many people are using this, and is it broken?".
 
-PenHaven ships with **zero telemetry today**. This document is the checklist for
+Cadmus ships with **zero telemetry today**. This document is the checklist for
 adding the minimum needed before a public launch, plus how to get user counts
 from the backend.
 
@@ -87,7 +87,7 @@ undeclared analytics SDK is a common rejection.
 Add `package_info_plus` to read the real build version, then compare against:
 
 ```
-GET https://api.github.com/repos/hidarami/PenHaven/releases/latest
+GET https://api.github.com/repos/hidarami/CADMUS/releases/latest
 ```
 
 Show a non-blocking banner (the existing "What's New" pattern) when

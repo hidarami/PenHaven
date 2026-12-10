@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flow/models/community_comment.dart';
-import 'package:flow/models/entry.dart';
-import 'package:flow/models/published_entry.dart';
-import 'package:flow/models/story.dart';
-import 'package:flow/models/todo.dart';
+import 'package:cadmus/models/community_comment.dart';
+import 'package:cadmus/models/entry.dart';
+import 'package:cadmus/models/published_entry.dart';
+import 'package:cadmus/models/story.dart';
+import 'package:cadmus/models/todo.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Model + pure-logic tests.
@@ -189,49 +189,20 @@ void main() {
     });
   });
 
-  group('Todo mercy rule', () {
-    test('no deadline: fades after 48h', () {
-      final stale = Todo(
-        title: 'T',
-        createdAt: DateTime.now().subtract(const Duration(hours: 49)),
+  // Mercy auto-archiving (24h post-deadline / 48h post-creation) is enforced
+  // by TodoDao.archiveExpired() at load time; it needs a real database, so it
+  // is covered by the DAO queries rather than unit tests here.
+  group('Todo', () {
+    test('completed and archived flags round-trip through toMap/fromMap', () {
+      final completed = Todo.fromMap(
+        Todo(title: 'T', isCompleted: true).toMap(),
       );
-      final fresh = Todo(
-        title: 'T',
-        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-      );
-
-      expect(stale.shouldAutoArchive, isTrue);
-      expect(fresh.shouldAutoArchive, isFalse);
-    });
-
-    test('with deadline: 24h grace period', () {
-      final overdue = Todo(
-        title: 'T',
-        deadline: DateTime.now().subtract(const Duration(hours: 25)),
-      );
-      final nearlyDue = Todo(
-        title: 'T',
-        deadline: DateTime.now().subtract(const Duration(hours: 23)),
+      final archived = Todo.fromMap(
+        Todo(title: 'T', isArchived: true).toMap(),
       );
 
-      expect(overdue.shouldAutoArchive, isTrue);
-      expect(nearlyDue.shouldAutoArchive, isFalse);
-    });
-
-    test('completed or already-archived todos are never re-archived', () {
-      final completed = Todo(
-        title: 'T',
-        isCompleted: true,
-        createdAt: DateTime.now().subtract(const Duration(days: 30)),
-      );
-      final archived = Todo(
-        title: 'T',
-        isArchived: true,
-        createdAt: DateTime.now().subtract(const Duration(days: 30)),
-      );
-
-      expect(completed.shouldAutoArchive, isFalse);
-      expect(archived.shouldAutoArchive, isFalse);
+      expect(completed.isCompleted, isTrue);
+      expect(archived.isArchived, isTrue);
     });
 
     test('copyWith clearDeadline removes the deadline', () {

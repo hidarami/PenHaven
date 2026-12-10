@@ -1,6 +1,6 @@
 # Release Checklist
 
-Run through this before publishing a new version of PenHaven.
+Run through this before publishing a new version of Cadmus.
 
 CI (`.github/workflows/build-apk.yml`) enforces the first two items on every
 push and pull request via a `verify` job. Run them locally too — they are the

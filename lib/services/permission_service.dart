@@ -115,7 +115,7 @@ class PermissionService {
         context,
         permissionName: 'Photo Library',
         reason:
-            'PenHaven needs access to your photos to add images to your entries. '
+            'Cadmus needs access to your photos to add images to your entries. '
             'Please enable it in Settings.',
       );
     }
@@ -135,7 +135,7 @@ class PermissionService {
         context,
         permissionName: 'Location',
         reason:
-            'PenHaven uses your location to detect the local weather and set the '
+            'Cadmus uses your location to detect the local weather and set the '
             'right atmosphere for your writing. '
             'You can disable this in Settings.',
       );

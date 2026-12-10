@@ -67,7 +67,7 @@ class AppearanceScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Customize how PenHaven looks and feels.',
+                              'Customize how Cadmus looks and feels.',
                               style: GoogleFonts.inter(
                                   fontSize: 13, color: mutedColor),
                             ),

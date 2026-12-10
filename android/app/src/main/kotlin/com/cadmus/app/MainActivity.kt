@@ -1,4 +1,4 @@
-package com.penhaven.app
+package com.cadmus.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

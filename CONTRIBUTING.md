@@ -1,6 +1,6 @@
-# Contributing to PenHaven
+# Contributing to Cadmus
 
-Thanks for wanting to help make PenHaven better — here's how to get started.
+Thanks for wanting to help make Cadmus better — here's how to get started.
 
 ## Ground rules
 
@@ -12,8 +12,8 @@ Thanks for wanting to help make PenHaven better — here's how to get started.
 ## Setting up
 
 ```bash
-git clone https://github.com/hidarami/PenHaven.git
-cd PenHaven
+git clone https://github.com/hidarami/CADMUS.git
+cd Cadmus
 flutter pub get
 flutter run
 ```
@@ -59,7 +59,7 @@ Please include:
 ## Feature requests
 
 Open an issue describing the problem you're trying to solve (not just the
-feature) — we want to make sure any addition fits PenHaven's philosophy of
+feature) — we want to make sure any addition fits Cadmus's philosophy of
 calm, pressure-free writing before it's built.
 
 Thank you for contributing! 🌙

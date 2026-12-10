@@ -1,4 +1,4 @@
-# PenHaven — Information Architecture
+# Cadmus — Information Architecture
 
 ## Top-level structure
 Root: `SplashScreen` → `OnboardingScreen` (first run only) → `HomeScreen`

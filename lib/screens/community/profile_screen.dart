@@ -13,7 +13,7 @@ import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/image_service.dart';
 import '../../services/permission_service.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
 import '../story_cover.dart';
 import 'community_entry_viewer.dart';
@@ -65,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final state = context.read<CommunityState>();
     await state.loadProfile();
     await state.loadBookmarks();
-    if (SupabaseService.instance.isAuthenticated) {
+    if (CloudflareService.instance.isAuthenticated) {
       await state.loadMyPosts();
       if (state.feed.isEmpty) await state.loadFeed();
     }
@@ -139,8 +139,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final divColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
 
     final displayName = communityState.profileDisplayName ??
-        (SupabaseService.instance.userEmail?.split('@').first ?? 'You');
-    final email = SupabaseService.instance.userEmail ?? '';
+        (CloudflareService.instance.userEmail?.split('@').first ?? 'You');
+    final email = CloudflareService.instance.userEmail ?? '';
     final rawHandle = email.isNotEmpty ? email.split('@').first : displayName;
     final handle =
         '@${rawHandle.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '')}';
@@ -247,14 +247,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: GestureDetector(
                               // Tap: view your own public profile
                               onTap: () {
-                                final uid = SupabaseService.instance.userId;
+                                final uid = CloudflareService.instance.userId;
                                 if (uid != null) {
                                   PublicProfileModal.show(
                                     context,
                                     userId: uid,
                                     displayName:
                                         communityState.profileDisplayName ??
-                                            SupabaseService.instance.userEmail
+                                            CloudflareService.instance.userEmail
                                                 ?.split('@')
                                                 .first ??
                                             'You',
@@ -464,7 +464,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
 
-            if (!SupabaseService.instance.isAuthenticated)
+            if (!CloudflareService.instance.isAuthenticated)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),

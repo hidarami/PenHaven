@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/published_entry.dart';
 import '../models/community_comment.dart';
 import '../models/entry.dart';
-import '../services/supabase_service.dart';
+import '../services/cloudflare_service.dart';
 
 class CommunityState extends ChangeNotifier {
   // Auto-load profile from SharedPreferences immediately on creation.
@@ -70,13 +70,13 @@ class CommunityState extends ChangeNotifier {
       notifyListeners();
       // Upload so OTHER users can see this avatar too. This is the piece
       // that was missing before — local paths never left the device.
-      final url = await SupabaseService.instance.uploadProfileImage(imagePath);
+      final url = await CloudflareService.instance.uploadProfileImage(imagePath);
       if (url != null) {
         _profileImageUrl = url;
         await prefs.setString('communityProfileImageUrl', url);
         // Refresh this user's avatar on every record they've already created
         // so old posts/comments/replies show the new photo too.
-        await SupabaseService.instance.backfillProfileImageUrl(url);
+        await CloudflareService.instance.backfillProfileImageUrl(url);
       }
     }
     if (bannerPath != null) {
@@ -132,14 +132,14 @@ class CommunityState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final entries = await SupabaseService.instance.getPublishedEntries(
+      final entries = await CloudflareService.instance.getPublishedEntries(
         page: _page,
         limit: _pageSize,
       );
 
-      final userId = SupabaseService.instance.userId;
+      final userId = CloudflareService.instance.userId;
       if (userId != null && entries.isNotEmpty) {
-        final clappedIds = await SupabaseService.instance.getClappedEntryIds(
+        final clappedIds = await CloudflareService.instance.getClappedEntryIds(
           entries.map((e) => e.id).toList(),
         );
         for (final e in entries) {
@@ -165,10 +165,10 @@ class CommunityState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _myPosts = await SupabaseService.instance.getMyPublishedEntries();
-      final userId = SupabaseService.instance.userId;
+      _myPosts = await CloudflareService.instance.getMyPublishedEntries();
+      final userId = CloudflareService.instance.userId;
       if (userId != null && _myPosts.isNotEmpty) {
-        final clappedIds = await SupabaseService.instance.getClappedEntryIds(
+        final clappedIds = await CloudflareService.instance.getClappedEntryIds(
           _myPosts.map((e) => e.id).toList(),
         );
         for (final e in _myPosts) {
@@ -176,7 +176,7 @@ class CommunityState extends ChangeNotifier {
           e.isOwner = true;
         }
         _totalUniqueViews =
-            await SupabaseService.instance.getTotalUniqueViewsByUser(userId);
+            await CloudflareService.instance.getTotalUniqueViewsByUser(userId);
       }
     } catch (e) {
       debugPrint('[CommunityState] loadMyPosts: $e');
@@ -193,7 +193,7 @@ class CommunityState extends ChangeNotifier {
     String? category,
   }) async {
     try {
-      await SupabaseService.instance.publishEntry(
+      await CloudflareService.instance.publishEntry(
         entry: entry,
         isAnonymous: isAnonymous,
         displayName: displayName,
@@ -215,7 +215,7 @@ class CommunityState extends ChangeNotifier {
 
     // Determine current clapped state from whichever cache holds it; if this
     // entry isn't cached anywhere (e.g. opened directly from the homescreen
-    // reader, which never loads the feed), fall back to querying Supabase
+    // reader, which never loads the feed), fall back to querying the backend
     // directly so the toggle still actually persists instead of silently
     // no-op'ing (this was the bug: it used to return early here).
     bool wasClapped;
@@ -225,7 +225,7 @@ class CommunityState extends ChangeNotifier {
       wasClapped = _myPosts[myIdx].hasClapped;
     } else {
       final clapped =
-          await SupabaseService.instance.getClappedEntryIds([entryId]);
+          await CloudflareService.instance.getClappedEntryIds([entryId]);
       wasClapped = clapped.contains(entryId);
     }
 
@@ -245,9 +245,9 @@ class CommunityState extends ChangeNotifier {
 
     try {
       if (wasClapped) {
-        await SupabaseService.instance.removeClap(entryId);
+        await CloudflareService.instance.removeClap(entryId);
       } else {
-        await SupabaseService.instance.clapEntry(entryId);
+        await CloudflareService.instance.clapEntry(entryId);
       }
     } catch (e) {
       // Revert on failure
@@ -266,7 +266,7 @@ class CommunityState extends ChangeNotifier {
   }
 
   Future<List<CommunityComment>> getComments(String entryId) async {
-    return SupabaseService.instance.getCommunityComments(entryId);
+    return CloudflareService.instance.getCommunityComments(entryId);
   }
 
   Future<bool> addComment({
@@ -275,7 +275,7 @@ class CommunityState extends ChangeNotifier {
     bool isAnonymous = false,
     String? displayName,
   }) async {
-    final ok = await SupabaseService.instance.addCommunityComment(
+    final ok = await CloudflareService.instance.addCommunityComment(
       entryId: entryId,
       body: body,
       isAnonymous: isAnonymous,
@@ -293,7 +293,7 @@ class CommunityState extends ChangeNotifier {
   }
 
   Future<bool> deleteComment({required String commentId, required String entryId}) async {
-    final ok = await SupabaseService.instance.deleteComment(commentId);
+    final ok = await CloudflareService.instance.deleteComment(commentId);
     if (ok) {
       final idx = _feed.indexWhere((e) => e.id == entryId);
       if (idx != -1) {
@@ -306,7 +306,7 @@ class CommunityState extends ChangeNotifier {
 
   Future<void> deletePost(String entryId) async {
     try {
-      await SupabaseService.instance.deletePublishedEntry(entryId);
+      await CloudflareService.instance.deletePublishedEntry(entryId);
       _myPosts.removeWhere((e) => e.id == entryId);
       _feed.removeWhere((e) => e.id == entryId);
       notifyListeners();
@@ -330,7 +330,7 @@ class CommunityState extends ChangeNotifier {
   Future<void> loadMyWriteBacks() async {
     _writeBacksLoading = true;
     notifyListeners();
-    _myWriteBacks = await SupabaseService.instance.getMyWriteBacks();
+    _myWriteBacks = await CloudflareService.instance.getMyWriteBacks();
     _writeBacksLoading = false;
     notifyListeners();
   }
@@ -338,7 +338,7 @@ class CommunityState extends ChangeNotifier {
   Future<void> loadReceivedWriteBacks() async {
     _writeBacksLoading = true;
     notifyListeners();
-    _receivedWriteBacks = await SupabaseService.instance.getReceivedWriteBacks();
+    _receivedWriteBacks = await CloudflareService.instance.getReceivedWriteBacks();
     _writeBacksLoading = false;
     notifyListeners();
   }
@@ -347,10 +347,10 @@ class CommunityState extends ChangeNotifier {
     // reflection is a Reflection model — convert to map
     try {
       final map = reflection.toMap() as Map<String, dynamic>;
-      final ok = await SupabaseService.instance.submitWriteBack(map);
+      final ok = await CloudflareService.instance.submitWriteBack(map);
       if (ok) {
         // Refresh my write backs list
-        _myWriteBacks = await SupabaseService.instance.getMyWriteBacks();
+        _myWriteBacks = await CloudflareService.instance.getMyWriteBacks();
         notifyListeners();
       }
       return ok;
@@ -363,7 +363,7 @@ class CommunityState extends ChangeNotifier {
   /// Submit from a raw map (created via EditorScreen with ReflectionHeaderBlock).
   Future<bool> submitWriteBackMap(Map<String, dynamic> map) async {
     try {
-      final ok = await SupabaseService.instance.submitWriteBackMap(map);
+      final ok = await CloudflareService.instance.submitWriteBackMap(map);
       if (ok) {
         loadFeed(refresh: true);
         loadReceivedWriteBacks();
@@ -376,7 +376,7 @@ class CommunityState extends ChangeNotifier {
   }
 
   Future<bool> deleteWriteBack(String id) async {
-    final ok = await SupabaseService.instance.deleteWriteBack(id);
+    final ok = await CloudflareService.instance.deleteWriteBack(id);
     if (ok) {
       _myWriteBacks.removeWhere((r) => r['id'] == id);
       _receivedWriteBacks.removeWhere((r) => r['id'] == id);
@@ -387,7 +387,7 @@ class CommunityState extends ChangeNotifier {
   }
 
   Future<bool> publishPrivateWriteBack(String id) async {
-    final ok = await SupabaseService.instance.publishWriteBack(id);
+    final ok = await CloudflareService.instance.publishWriteBack(id);
     if (ok) {
       final idx = _myWriteBacks.indexWhere((r) => r['id'] == id);
       if (idx != -1) {
@@ -402,9 +402,9 @@ class CommunityState extends ChangeNotifier {
   Future<void> toggleReflectionClap(String reflectionId, bool wasClapped) async {
     try {
       if (wasClapped) {
-        await SupabaseService.instance.removereflectionClap(reflectionId);
+        await CloudflareService.instance.removereflectionClap(reflectionId);
       } else {
-        await SupabaseService.instance.clapReflection(reflectionId);
+        await CloudflareService.instance.clapReflection(reflectionId);
       }
       _patchReflectionClapCount(reflectionId, wasClapped);
     } catch (e) {

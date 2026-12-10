@@ -196,7 +196,7 @@ class _BiometricView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'PenHaven',
+                  'Cadmus',
                   style: GoogleFonts.crimsonPro(
                     fontSize: 52,
                     fontWeight: FontWeight.w300,
@@ -328,7 +328,7 @@ class _PinEntryView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Unlock PenHaven to continue',
+              'Unlock Cadmus to continue',
               style: GoogleFonts.inter(
                 fontSize: 13,
                 color: mutedColor,

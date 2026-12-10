@@ -9,7 +9,7 @@ import '../../providers/app_state.dart';
 import '../../providers/editor_state.dart';
 import '../../providers/atmosphere_state.dart';
 import '../../providers/community_state.dart';
-import '../../services/supabase_service.dart';
+import '../../services/cloudflare_service.dart';
 import '../../data/version_dao.dart';
 import '../../theme/app_colors.dart';
 import '../../atmosphere/comfort_engine.dart';
@@ -116,8 +116,8 @@ class _EditorScreenState extends State<EditorScreen> {
   // ── Sanctuary sync ─────────────────────────────────────────────────────────
 
   Future<void> _checkIfPublished() async {
-    if (!SupabaseService.instance.isAuthenticated) return;
-    final pub = await SupabaseService.instance.getPublishedEntry(_entry.id);
+    if (!CloudflareService.instance.isAuthenticated) return;
+    final pub = await CloudflareService.instance.getPublishedEntry(_entry.id);
     if (mounted && pub != null) setState(() => _isPublished = true);
   }
 
@@ -127,9 +127,9 @@ class _EditorScreenState extends State<EditorScreen> {
     await _performSave();
     try {
       final existing =
-          await SupabaseService.instance.getPublishedEntry(_entry.id);
+          await CloudflareService.instance.getPublishedEntry(_entry.id);
       if (existing != null) {
-        await SupabaseService.instance.publishEntry(
+        await CloudflareService.instance.publishEntry(
           entry: _entry,
           isAnonymous: existing.isAnonymous,
           displayName: existing.displayName,
@@ -201,7 +201,7 @@ class _EditorScreenState extends State<EditorScreen> {
           if (mounted) Navigator.of(context).pop(null);
           return;
         } else {
-          // 'private' or dismissed: actually sync it to Supabase as private.
+          // 'private' or dismissed: actually sync it to the cloud backend as private.
           _entry = _entry.copyWith(moodColor: 'reflection_private');
           await _runWithBlockingLoader(_submitReflectionPrivately);
         }
@@ -330,7 +330,7 @@ class _EditorScreenState extends State<EditorScreen> {
 
   // ── Reflection: Submit privately (writer + origin author only) ────────────
   Future<void> _submitReflectionPrivately() async {
-    if (!SupabaseService.instance.isAuthenticated) return;
+    if (!CloudflareService.instance.isAuthenticated) return;
     await _performSave();
     if (!mounted) return;
     if (_blocks.isEmpty || _blocks.first is! ReflectionHeaderBlock) return;
@@ -340,7 +340,7 @@ class _EditorScreenState extends State<EditorScreen> {
       'id': _entry.id,
       'origin_entry_id': headerBlock.originEntryId,
       'inspiration_id': headerBlock.inspirationId,
-      'user_id': SupabaseService.instance.userId,
+      'user_id': CloudflareService.instance.userId,
       'origin_author_id': headerBlock.originAuthorId,
       'title': _titleController.text.trim(),
       'content': _entry.content,
@@ -366,7 +366,7 @@ class _EditorScreenState extends State<EditorScreen> {
 
   // ── Reflection: Submit to Sanctuary ───────────────────────────────────────
   Future<void> _submitReflectionToSanctuary() async {
-    if (!SupabaseService.instance.isAuthenticated) {
+    if (!CloudflareService.instance.isAuthenticated) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sign in to publish to Sanctuary.')),
@@ -378,14 +378,14 @@ class _EditorScreenState extends State<EditorScreen> {
     final headerBlock = _blocks.first as ReflectionHeaderBlock;
     final communityState = context.read<CommunityState>();
     final appState = context.read<AppState>();
-    final email = SupabaseService.instance.userEmail;
+    final email = CloudflareService.instance.userEmail;
     final displayName =
         communityState.profileDisplayName ?? email?.split('@').first;
 
     // Inherit category from the original published entry
     String? originCategory;
     try {
-      final orig = await SupabaseService.instance
+      final orig = await CloudflareService.instance
           .getPublishedEntry(headerBlock.originEntryId);
       originCategory = orig?.category;
     } catch (e) { debugPrint('[editor_screen] $e'); }
@@ -394,7 +394,7 @@ class _EditorScreenState extends State<EditorScreen> {
       'id': _entry.id,
       'origin_entry_id': headerBlock.originEntryId,
       'inspiration_id': headerBlock.inspirationId,
-      'user_id': SupabaseService.instance.userId,
+      'user_id': CloudflareService.instance.userId,
       'origin_author_id': headerBlock.originAuthorId,
       'title': _titleController.text.trim(),
       'content': _entry.content,
@@ -685,7 +685,7 @@ class _EditorBar extends StatelessWidget {
                 title: const Text('Remove from Sanctuary'),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await SupabaseService.instance.deleteWriteBack(entry.id);
+                  await CloudflareService.instance.deleteWriteBack(entry.id);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
@@ -748,7 +748,7 @@ class _EditorBar extends StatelessWidget {
               Navigator.pop(ctx);
               // If published reflection, also remove from Sanctuary
               if (entry.moodColor == 'reflection') {
-                await SupabaseService.instance.deleteWriteBack(entry.id);
+                await CloudflareService.instance.deleteWriteBack(entry.id);
               }
               await appState.deleteEntry(entry.id);
               if (context.mounted) {

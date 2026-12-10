@@ -16,27 +16,27 @@ class _NavTutorialOverlayState extends State<NavTutorialOverlay> {
   static const List<({IconData icon, String title, String body})> _steps = [
     (
       icon: Icons.grid_view_rounded,
-      title: 'Tap to explore',
-      body: 'Use the bar at the bottom to move between Home, Library, '
-          'Sanctuary, and your Profile. The center button starts a new entry.',
+      title: 'Move around',
+      body: 'The bar at the bottom switches between Home, Library, Sanctuary '
+          'and Profile. The centre button starts a new entry — create a '
+          'story first if you don\'t have one yet.',
     ),
     (
       icon: Icons.touch_app_outlined,
       title: 'Read, then write',
-      body: 'Tap any entry to read it. Long-press or double-tap anywhere '
-          'while reading to jump straight into editing.',
+      body: 'Tap any entry to read it. Long-press anywhere while reading to '
+          'jump straight into editing.',
     ),
     (
       icon: Icons.chevron_left_rounded,
-      title: 'No back buttons',
-      body: 'Most screens close with a right-swipe instead of a back button '
-          '— it keeps the page feeling calm and uncluttered.',
+      title: 'Swipe to go back',
+      body: 'Most screens close with a right-swipe instead of a back button.',
     ),
     (
-      icon: Icons.auto_stories_outlined,
-      title: 'Your haven awaits',
-      body: 'The light around you shifts with the time of day. Nothing is '
-          'timed, nothing is graded. Write whenever you want.',
+      icon: Icons.lock_outline_rounded,
+      title: 'Private by default',
+      body: 'Your writing lives on this device. Add a PIN lock in Settings, '
+          'and sign in only if you want the Sanctuary community.',
     ),
   ];
 
