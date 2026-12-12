@@ -34,7 +34,7 @@ class EditorCanvas extends StatefulWidget {
     required this.isDark,
     required this.onBlocksChanged,
     this.scrollController,
-    this.textAlignment = 'justify',
+    this.textAlignment = 'left',
     this.fontName = 'crimsonPro',
   });
 
@@ -47,7 +47,7 @@ class EditorCanvasState extends State<EditorCanvas> {
 
   // Exposed for toolbar use
   List<EditorBlock> get blocks => _blocks;
-  String textAlignment = 'justify';
+  String textAlignment = 'left';
   final Map<String, RichEditorController> _controllers = {};
   final Map<String, FocusNode> _focusNodes = {};
   String? _focusedBlockId;
@@ -240,9 +240,16 @@ class EditorCanvasState extends State<EditorCanvas> {
   }
 
   /// Strips inline markdown markers from [input] and returns
-  /// (cleanText, formatRanges). Handles **bold**, *italic*, //italic//,
+  /// (cleanText, formatRanges). Handles ***bold italic***, **bold**, *italic*,
+  /// //italic//,
   /// __underline__, ~~strikethrough~~, ==highlight==.
-  (String, List<FormatRange>) _parseInlineMarkdown(String input) {
+  (String, List<FormatRange>) _parseInlineMarkdown(String rawInput) {
+    // A triple-star opener with a double-star closer (***text**) is a common
+    // typo; treat it as plain bold so no stray asterisk is left in the text.
+    final input = rawInput.replaceAllMapped(
+      RegExp(r'(?<![\w*])\*\*\*(?![\s*])([^*\n]+?)(?<![\s*])\*\*(?!\*)'),
+      (m) => '**${m[1]}**',
+    );
     final rawMatches = <(int, int, int, int, FormatAttrs)>[];
 
     void collect(RegExp re, FormatAttrs attrs) {
@@ -256,8 +263,11 @@ class EditorCanvasState extends State<EditorCanvas> {
       }
     }
 
-    // Order matters: ** before * to avoid partial match
-    collect(RegExp(r'\*\*(.+?)\*\*'), const FormatAttrs(bold: true));
+    // Order matters: *** before ** before * to avoid partial matches.
+    collect(RegExp(r'(?<!\*)\*\*\*(?!\*)(.+?)(?<!\*)\*\*\*(?!\*)'),
+        const FormatAttrs(bold: true, italic: true));
+    collect(RegExp(r'(?<!\*)\*\*(?!\*)(.+?)(?<!\*)\*\*(?!\*)'),
+        const FormatAttrs(bold: true));
     collect(RegExp(r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)'),
         const FormatAttrs(italic: true));
     collect(RegExp(r'//(.+?)//'), const FormatAttrs(italic: true));
@@ -822,7 +832,7 @@ class _TextBlockWidget extends StatelessWidget {
     if (isQuote) {
       field = Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.blockquoteBg,
           border: Border(
             left: BorderSide(
@@ -1135,7 +1145,7 @@ class _YoutubeBlockWidget extends StatelessWidget {
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.9),
+                      color: AppColors.ink.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(Icons.play_arrow_rounded,
@@ -1425,12 +1435,8 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
     final mutedColor =
         widget.isDark ? AppColors.mutedDark : AppColors.mutedLight;
     final checked = widget.block.isChecked;
-    final fade = widget.block.shouldFade;
 
-    return AnimatedOpacity(
-      opacity: fade ? 0.3 : 1.0,
-      duration: const Duration(milliseconds: 600),
-      child: Padding(
+    return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -1445,10 +1451,10 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
                 margin: const EdgeInsets.only(right: 12, top: 1),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
-                  color: checked ? AppColors.aqua : Colors.transparent,
+                  color: checked ? AppColors.accent : Colors.transparent,
                   border: Border.all(
                     color:
-                        checked ? AppColors.aqua : mutedColor.withValues(alpha: 0.5),
+                        checked ? AppColors.accent : mutedColor.withValues(alpha: 0.5),
                     width: 1.5,
                   ),
                 ),
@@ -1517,8 +1523,7 @@ class _ChecklistBlockWidgetState extends State<_ChecklistBlockWidget> {
               ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -1562,10 +1567,10 @@ class _ChecklistReadViewState extends State<_ChecklistReadView> {
               margin: const EdgeInsets.only(right: 12, top: 1),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(5),
-                color: _checked ? AppColors.aqua : Colors.transparent,
+                color: _checked ? AppColors.accent : Colors.transparent,
                 border: Border.all(
                   color:
-                      _checked ? AppColors.aqua : mutedColor.withValues(alpha: 0.5),
+                      _checked ? AppColors.accent : mutedColor.withValues(alpha: 0.5),
                   width: 1.5,
                 ),
               ),
@@ -1627,7 +1632,7 @@ class _DividerBlockWidget extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.warmDark : AppColors.warmWhite,
+                    color: isDark ? AppColors.black : AppColors.white,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isDark
@@ -1665,7 +1670,7 @@ class BlocksReadView extends StatelessWidget {
     super.key,
     required this.blocks,
     required this.isDark,
-    this.textAlignment = 'justify',
+    this.textAlignment = 'left',
     this.fontName = 'crimsonPro',
     this.onTapInspirationReflection,
   });
@@ -1796,7 +1801,7 @@ class _TextBlockReadViewState extends State<_TextBlockReadView> {
     if (widget.block.type == BlockType.quote) {
       text = Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.blockquoteBg,
           border: Border(
             left: BorderSide(color: AppColors.blockquoteBorder, width: 4),
@@ -1871,9 +1876,9 @@ class _TextBlockReadViewState extends State<_TextBlockReadView> {
       GestureRecognizer? recognizer;
       if (link != null) {
         style = style.copyWith(
-            color: AppColors.aqua,
+            color: AppColors.accent,
             decoration: TextDecoration.underline,
-            decorationColor: AppColors.aqua);
+            decorationColor: AppColors.accent);
         final url = link;
         final tap = TapGestureRecognizer()..onTap = () => _openLink(url);
         _recognizers.add(tap);
@@ -1970,7 +1975,7 @@ class _ReflectionHeaderWidget extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
-          'Reflection on',
+          'Reply to',
           style: GoogleFonts.inter(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -2048,15 +2053,15 @@ class _ReflectionHeaderWidget extends StatelessWidget {
           GestureDetector(
             onTap: onTapInspiration,
             child: Text(
-              'Inspired by ${block.inspirationAuthor ?? "someone"}\'s reflection',
+              'Inspired by ${block.inspirationAuthor ?? "someone"}\'s reply',
               style: GoogleFonts.inter(
                   fontSize: 12,
-                  color: AppColors.aqua,
+                  color: AppColors.accent,
                   fontStyle: FontStyle.italic,
                   decoration: onTapInspiration != null
                       ? TextDecoration.underline
                       : null,
-                  decorationColor: AppColors.aqua),
+                  decorationColor: AppColors.accent),
             ),
           ),
         ],

@@ -1,6 +1,6 @@
-# 🌙 Cadmus
+# Cadmus
 
-**A private journal for your words — offline first, atmosphere included.**
+**Write anything. Private first.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.41.9-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%C2%B7%20iOS%20%C2%B7%20Web%20%C2%B7%20Desktop-lightgrey)](#download)
@@ -13,95 +13,74 @@
 
 ## About
 
-Cadmus (formerly PenHaven) is a writing and journaling app. Everything lives
-on your device by default: stories, entries, tasks, themes and locks work
-completely offline with no account and no network. An optional community
-space — the **Sanctuary** — lets you publish entries and reflections for
-other writers to read and respond to. It runs on a Cloudflare Worker that
-you deploy yourself (see [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md)); without
-one, the app simply runs local-only.
+Cadmus is a place to write any kind of writing: a poem, a diary day, an
+essay, a chapter, something you can't name yet. Open it, tap **+**, and
+write. A title is optional, and so is everything else.
 
-> **Note on older documents:** `vision.md`, `product.md`,
-> `information_architecture.md`, `design_system.md`, `THEME.md` and
-> `OBSERVABILITY.md` are kept for project history. They describe earlier
-> plans (including a retired Supabase/PocketBase backend) and may not match
-> the current app. This README, the in-app texts and `PRIVACY.md` describe
-> what the code actually does as of 1.1.0.
+Everything lives on your device by default and works fully offline with no
+account. An optional community (the **Read** tab) lets you publish pieces
+for other writers to read, appreciate and write back to. It runs on a
+Cloudflare Worker that you deploy yourself (see
+[CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md)); without one, the app is
+local-only.
+
+The design rules are in [design_system.md](design_system.md), the product
+in [product.md](product.md), and the direction in [vision.md](vision.md).
+If you are continuing the redesign, start with [HANDOFF.md](HANDOFF.md).
 
 ## Features
 
-### ✍️ Writing
+### Writing
 
-- **Stories & entries** — organise writing into stories; entries support
-  header images (16:9, 4:3, 3:1, full-bleed), soft-delete with restore from
-  trash, and full-text search across your journal.
-- **Block editor** — text, headings, quotes, checklists, bullet lists, code
-  blocks, dividers, single images, image grids, YouTube and tweet embeds,
-  with inline bold / italic / underline / strikethrough / highlight / links.
-- **Version history** — every save in the editor stores a version; restore
-  any earlier version from the history screen.
-- **Reading fonts** — pick your reading font from a library of Google Fonts
-  (serif, sans and display faces) in Settings → Appearance.
-- **Time tracking** — the editor quietly logs how long you spent per entry.
-- **Export** — PDF, plain text, designed share-card images, full JSON
-  backup export and restore (Menu → Backup & Export).
+- **Pieces and collections.** Tap **+** and write. A piece doesn't need a
+  collection; group pieces into collections from the Shelf when you want to.
+  Soft-delete with restore from the Bin, and full-text search.
+- **Editor.** Bold, italic and images up front; a "more" button opens
+  headings, quotes, lists, checklists, alignment, links, code, dividers,
+  image grids and embeds. Optional cover image per piece.
+- **First line as title.** No title? The first line stands in for it.
+- **Version history.** Every save stores a version; restore any of them.
+- **Reading fonts.** Pick a reading font in Menu → Appearance.
+- **Export.** PDF, plain text, designed share cards, and full JSON backup
+  and restore (Menu → Backup & Export).
 
-### 🌗 Atmosphere & themes
+### Look
 
-- **Dynamic atmosphere** — the background, lighting and painters shift with
-  the real time of day and live weather (Open-Meteo, no API key; location
-  resolved via OpenStreetMap reverse geocoding): golden afternoons,
-  midnight ink, rain, snow, fog, starfields and dust motes.
-- **21 manual themes** — or pin one yourself in Settings → Themes; the
-  weather/time painters still layer on top.
-- **Comfort tint** — while you write, a warmer palette can take over
-  (driven by the editor state), with gentle milestone celebrations.
-- **Minimalist mode** — a calmer editor: simpler toolbar, no cover art,
-  Sanctuary tab hidden. Switchable any time in Settings; content is never
-  deleted by switching.
+- Light and dark, one accent, type-led layouts.
+- A small sun or moon on Home that follows the clock. No location, no
+  weather lookups.
 
-### ✅ Tasks
+### Privacy and security
 
-- Tasks with optional deadlines and local notification reminders (renaming
-  a task updates its reminder; completing or archiving cancels it).
-- **Mercy auto-archive** — on every load, unfinished tasks quietly archive
-  themselves: **48 hours** after creation, or **24 hours** after their
-  deadline. Completed tasks are never auto-archived. Archived tasks can be
-  restored or permanently deleted from the archive sheet.
-- Completing a task fades it out over ~3 seconds, then archives it.
+- **Offline first.** SQLite on-device is the source of truth. Cloud features
+  are off until you sign in.
+- **App lock.** PIN (salted SHA-256, never plaintext), biometrics where
+  available, a recovery code, and auto-lock after 5 minutes in the
+  background.
+- **No ads, no trackers, no analytics SDKs, no location.** See
+  [PRIVACY.md](PRIVACY.md).
 
-### 🔒 Privacy & security
+### Community (optional)
 
-- **Offline-first** — SQLite on-device is the source of truth. Cloud
-  features are entirely optional and off until you sign in.
-- **App lock** — PIN (stored as a salted SHA-256 hash, never plaintext),
-  biometric unlock where available, a recovery code, and automatic locking
-  after 5 minutes in the background.
-- **No ads, no trackers, no analytics SDKs** in the app. See
-  [PRIVACY.md](PRIVACY.md) for exactly what leaves the device and when.
+Needs internet, a configured Worker backend, and sign-in (email/password or
+Google). It stays out of sight until you choose Menu → Read and share.
 
-### 🕊️ The Sanctuary (optional community)
+- Publish pieces **named or anonymous**, browsable by category.
+- Appreciate and comment on pieces and replies.
+- **Write back** to someone's piece, privately or publicly.
+- Profiles with display name, avatar and bio.
+- Turning the Read tab off (Settings) hides your published pieces and
+  replies without deleting them.
+- Notifications for appreciations and replies are requested after your first
+  publish. (On-device display exists; server push is not built yet.)
 
-Requires internet, a configured Cadmus Worker backend, and sign-in
-(email/password or Google). Signed-out users see an explanation screen
-instead of a feed.
-
-- Publish entries **named or anonymous**, browsable by category.
-- Clap entries and reflections, comment, and track unique views per entry.
-- **Write-backs / reflections** — respond to someone else's entry (or to a
-  reflection) privately or publicly, with reply threads. Received
-  write-backs land in your Library.
-- Profiles with display name, avatar, banner and bio; public (non-anonymous)
-  entries by user; a rotating featured entry.
-- Turning Sanctuary off in Settings hides all of your published entries and
-  reflections without deleting them; turning it back on restores them.
+Not built yet: report and block (required before a public release).
 
 ### Navigation
 
-Bottom bar: **Home · Library · Sanctuary · Profile** with a centre button
-for a new entry (create a story first if you don't have one yet). Reading
-an entry opens the reader; **long-press** to edit, **swipe right** to go
-back — most screens close the same way.
+Bottom bar: **Write · Shelf · You** (plus **Read** once the community is on),
+with a centre **+** for a new piece. Tap a piece to read it, long-press to
+edit, and swipe right to go back.
 
 ## Tech stack
 
@@ -112,11 +91,9 @@ back — most screens close the same way.
 | State | `provider` |
 | Cloud backend | Cloudflare Worker + D1 (SQLite) + R2 — see `cloudflare/` |
 | Auth | Worker-issued JWT; email/password (PBKDF2) or Google ID token |
-| Weather | Open-Meteo (no key) + OpenStreetMap reverse geocoding |
-| Notifications | `flutter_local_notifications` (task deadlines) |
+| Notifications | `flutter_local_notifications` (community activity) |
 
-Project layout: `lib/atmosphere/` (painters & overlays), `lib/config/`
-(env), `lib/data/` (SQLite DAOs + backup), `lib/models/`, `lib/providers/`,
+Project layout: `lib/config/` (env, labels), `lib/data/` (SQLite DAOs + backup), `lib/models/`, `lib/providers/`,
 `lib/screens/` (by feature area), `lib/services/` (backend adapters, lock,
 notifications, export), `lib/theme/`, `lib/widgets/`.
 
@@ -134,7 +111,7 @@ flutter run          # fully offline/local mode — no setup needed
 
 ### Configuration
 
-Everything cloud-related is optional. To enable the Sanctuary, deploy the
+Everything cloud-related is optional. To enable the community, deploy the
 Worker (5 minutes, see [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md)) and pass
 its URL at build time:
 
@@ -198,7 +175,7 @@ flutter build ipa --release
 
 ## Cloud backend
 
-The Sanctuary and optional sync run on a single Cloudflare Worker backed by
+The community and optional sync run on a single Cloudflare Worker backed by
 D1 (data) and R2 (avatars/share cards). Full setup, schema and endpoint
 reference: [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md) and
 [`cloudflare/`](cloudflare/). The Dart side is one file,
@@ -220,8 +197,8 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Privacy
 
-Cadmus is local-first: by default nothing leaves your device except weather
-lookups. Cloud features only send data when you sign in and use them.
+Cadmus is local-first: by default nothing leaves your device. Cloud
+features only send data when you sign in and use them.
 See [PRIVACY.md](PRIVACY.md).
 
 ## License

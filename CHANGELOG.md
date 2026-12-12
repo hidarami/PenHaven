@@ -5,6 +5,65 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Redesign: write anything, private first
+
+**Added**
+- A piece no longer needs a collection. **+** opens the editor straight away;
+  collections are optional groups opened from the Shelf (`CollectionScreen`).
+- First line as title: with no title, the first line stands in for it in
+  lists, search, exports and publishing.
+- Quiet word count and "Saved" label in the editor bar; "Add to collection"
+  and "Add cover image" in the editor's overflow menu.
+- New animated splash: a letter is drawn, becomes a C, then the wordmark
+  settles in. Tap to skip; reduced motion shortens it.
+- New app icon (a calligraphic C with a ball terminal) for every platform,
+  with an Android monochrome layer. `tool/generate_icons.py` regenerates all
+  sizes.
+- New landing page (`docs/index.html`) and web manifest.
+- `lib/config/labels.dart`: one place for the app's own words.
+- `design_system.md`: the rules every screen is checked against.
+- The community appears on request ("Read and share" in the menu, or Settings
+  → Read tab) instead of being on by default.
+
+**Changed (design direction, round 2)**
+- Pure black and white only. Light mode is mostly white, dark mode mostly
+  black; the accent is the ink colour. `AppColors.aqua`/`teal` were replaced
+  by `AppColors.accent`/`ink`/`paper`. Destructive actions no longer use red.
+- New bottom bar (`LiquidNavBar`): a scoop in the top edge with a circle that
+  glides between tabs. The **New** slot opens the editor with a liquid reveal.
+- The menu is a full-screen page in the opposite colour that grows out of the
+  menu button (`LiquidRoute`). The round buttons on Home are solid ink circles.
+- `lib/theme/motion.dart`: critically damped springs, `Pressable`, squircle
+  `Surface`, soft shadows, liquid blob route.
+- App icon, web manifest and landing page are black and white.
+
+**Changed**
+- Local DB schema 9 → 10: `entries.storyId` is nullable (version history is
+  preserved by the migration). Deleting a collection keeps its pieces.
+- Vocabulary: entry → piece, story → collection, Library → Shelf,
+  Sanctuary → Read, Reflections → Replies.
+- Editor toolbar shows bold, italic and image, with a "more" button for the
+  rest. Cover images have a single 16:9 crop. New pieces default to
+  left-aligned text.
+- The menu panel is opaque. Switch off-state no longer has an outline. Muted
+  text colours raised to meet AA contrast.
+- Home shows the date and every piece, most recently edited first.
+- Notifications are now for community activity, and permission is asked
+  after the first publish rather than at launch.
+- Markdown: `***bold italic***` is supported and the `***text**` typo no
+  longer leaves stray asterisks.
+- Privacy policy, README, vision, product and IA documents rewritten to match.
+
+**Removed**
+- Tasks (model, DAO, UI, archive sheet, cloud endpoints, `todos` table).
+- The atmosphere system: 21 manual themes, weather and time painters, comfort
+  tint with its text-sentiment detection, word-milestone messages.
+- Location permission and the `geolocator` package; no weather lookups.
+- Minimalist Mode, the tutorial overlay, onboarding slides and the mode-choice
+  screen, per-collection theme lock, "Proof of Work" time tracking and its
+  display, banner-ratio picker, confetti, neumorphic widgets, and several
+  unused screens and widgets.
+
 ### Added
 - `lib/config/env.dart` — central configuration layer. `--dart-define` values
   take precedence over the optional `.env` asset, so release builds carry no

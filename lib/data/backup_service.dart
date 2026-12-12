@@ -24,7 +24,6 @@ class BackupService {
   static const List<String> _tables = [
     'stories',
     'entries',
-    'todos',
     'app_log',
     'entry_versions',
   ];
@@ -115,9 +114,11 @@ class BackupService {
         }
       });
 
+      // Count only the tables Cadmus still knows about. Older backups may
+      // carry a 'todos' table from when tasks existed; it is ignored.
       int totalRows = 0;
-      for (final rows in tables.values) {
-        totalRows += (rows as List).length;
+      for (final table in _tables) {
+        totalRows += (tables[table] as List<dynamic>? ?? const []).length;
       }
 
       return RestoreResult.success(totalRows);

@@ -14,7 +14,7 @@ class LockNumpad extends StatelessWidget {
     required this.onDigit,
     required this.onDelete,
     this.onBiometric,
-    this.accentColor = AppColors.aqua,
+    this.accentColor = AppColors.white,
     this.isDark = true,
   });
 

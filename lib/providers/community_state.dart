@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/published_entry.dart';
 import '../models/community_comment.dart';
 import '../models/entry.dart';
 import '../services/cloudflare_service.dart';
+import '../services/notification_service.dart';
 
 class CommunityState extends ChangeNotifier {
   // Auto-load profile from SharedPreferences immediately on creation.
@@ -202,6 +204,9 @@ class CommunityState extends ChangeNotifier {
       );
       await loadFeed(refresh: true);
       await loadMyPosts();
+      // First publish is the moment notifications start to make sense, so
+      // this is where the permission is asked for (a no-op if already set).
+      unawaited(NotificationService.instance.requestPermission());
       return true;
     } catch (e) {
       debugPrint('[CommunityState] publishEntry: $e');

@@ -12,7 +12,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static Database? _db;
-  static const int _version = 8;
+  static const int _version = 10;
   static const String _dbName = 'flow.db';
 
   Future<Database> get database async {
@@ -40,7 +40,6 @@ class DatabaseHelper {
   Future<void> _onCreate(Database db, int version) async {
     await _createStories(db);
     await _createEntries(db);
-    await _createTodos(db);
     await _createAppLog(db);
     await _createEntryVersions(db);
   }
@@ -67,7 +66,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE entries (
         id TEXT PRIMARY KEY,
-        storyId TEXT NOT NULL,
+        storyId TEXT,
         title TEXT NOT NULL,
         content TEXT NOT NULL,
         createdAt TEXT NOT NULL,
@@ -79,28 +78,14 @@ class DatabaseHelper {
         images TEXT NOT NULL DEFAULT '[]',
         isDeleted INTEGER NOT NULL DEFAULT 0,
         blocks_json TEXT,
-        textAlignment TEXT NOT NULL DEFAULT 'justify',
-        FOREIGN KEY (storyId) REFERENCES stories (id) ON DELETE CASCADE
+        textAlignment TEXT NOT NULL DEFAULT 'left',
+        FOREIGN KEY (storyId) REFERENCES stories (id) ON DELETE SET NULL
       )
     ''');
-    // Index for fast story-filtered entry queries
+    // Index for fast collection-filtered piece queries
     await db.execute(
       'CREATE INDEX idx_entries_storyId ON entries (storyId)',
     );
-  }
-
-  Future<void> _createTodos(Database db) async {
-    await db.execute('''
-      CREATE TABLE todos (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        isCompleted INTEGER NOT NULL DEFAULT 0,
-        createdAt TEXT NOT NULL,
-        deadline TEXT,
-        isArchived INTEGER NOT NULL DEFAULT 0,
-        completedAt TEXT
-      )
-    ''');
   }
 
   Future<void> _createAppLog(Database db) async {
@@ -145,6 +130,13 @@ class DatabaseHelper {
       // Time Capsules were removed from the app - drop the orphaned table.
       await db.execute('DROP TABLE IF EXISTS time_capsules');
     }
+    if (oldVersion < 9) {
+      // Tasks were removed from the app - drop the unused table.
+      await db.execute('DROP TABLE IF EXISTS todos');
+    }
+    if (oldVersion < 10) {
+      await _makeStoryIdOptional(db);
+    }
   }
 
   // ── Utility ───────────────────────────────────────────────────────────────
@@ -165,8 +157,62 @@ class DatabaseHelper {
     await db.delete('entry_versions');
     await db.delete('entries');
     await db.delete('stories');
-    await db.delete('todos');
     await db.delete('app_log');
+  }
+
+  /// v10: a piece no longer needs a collection, so entries.storyId becomes
+  /// nullable. SQLite can't change a column's constraints in place, so the
+  /// table is rebuilt.
+  ///
+  /// Foreign keys are on, and entry_versions cascades from entries, so
+  /// dropping entries would silently wipe version history. The versions are
+  /// copied aside first and put back afterwards.
+  Future<void> _makeStoryIdOptional(Database db) async {
+    await db.execute('DROP TABLE IF EXISTS entry_versions_backup');
+    await db.execute(
+        'CREATE TABLE entry_versions_backup AS SELECT * FROM entry_versions');
+
+    await db.execute('''
+      CREATE TABLE entries_v10 (
+        id TEXT PRIMARY KEY,
+        storyId TEXT,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL,
+        timeSpentSeconds INTEGER NOT NULL DEFAULT 0,
+        moodColor TEXT NOT NULL DEFAULT 'default',
+        headerImage TEXT,
+        headerImageRatio TEXT,
+        images TEXT NOT NULL DEFAULT '[]',
+        isDeleted INTEGER NOT NULL DEFAULT 0,
+        blocks_json TEXT,
+        textAlignment TEXT NOT NULL DEFAULT 'left',
+        FOREIGN KEY (storyId) REFERENCES stories (id) ON DELETE SET NULL
+      )
+    ''');
+    await db.execute('''
+      INSERT INTO entries_v10 (
+        id, storyId, title, content, createdAt, updatedAt, timeSpentSeconds,
+        moodColor, headerImage, headerImageRatio, images, isDeleted,
+        blocks_json, textAlignment
+      )
+      SELECT
+        id, storyId, title, content, createdAt, updatedAt, timeSpentSeconds,
+        moodColor, headerImage, headerImageRatio, images, isDeleted,
+        blocks_json, textAlignment
+      FROM entries
+    ''');
+
+    await db.execute('DROP TABLE entries');
+    await db.execute('ALTER TABLE entries_v10 RENAME TO entries');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_entries_storyId ON entries (storyId)');
+
+    // Put the version history back (dropping entries emptied it).
+    await db.execute(
+        'INSERT OR IGNORE INTO entry_versions SELECT * FROM entry_versions_backup');
+    await db.execute('DROP TABLE entry_versions_backup');
   }
 
   Future<void> _createEntryVersions(Database db) async {

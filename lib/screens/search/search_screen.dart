@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../data/entry_dao.dart';
 import '../../models/entry.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../theme/app_colors.dart';
 import '../entry_read/entry_read_screen.dart';
 
@@ -77,7 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
 
@@ -120,7 +120,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 12),
-                            hintText: 'Search your entries...',
+                            hintText: 'Search your writing...',
                             hintStyle: GoogleFonts.inter(
                                 fontSize: 15, color: mutedColor),
                             prefixIcon: Icon(Icons.search_rounded,
@@ -229,7 +229,7 @@ class _ResultTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              result.entry.title.isEmpty ? 'Untitled' : result.entry.title,
+              result.entry.displayTitle,
               style: GoogleFonts.crimsonPro(
                   fontSize: 18, fontWeight: FontWeight.w700, color: textColor),
               maxLines: 1,
@@ -270,7 +270,7 @@ class _SearchHint extends StatelessWidget {
             Icon(Icons.search_rounded,
                 size: 52, color: mutedColor.withValues(alpha: 0.25)),
             const SizedBox(height: 14),
-            Text('Search your entries.',
+            Text('Search your writing.',
                 style: GoogleFonts.crimsonPro(
                   fontSize: 18,
                   fontStyle: FontStyle.italic,

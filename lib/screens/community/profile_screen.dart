@@ -8,8 +8,9 @@ import 'package:provider/provider.dart';
 import '../../data/entry_dao.dart';
 import '../../models/story.dart';
 import '../../models/published_entry.dart';
+import '../../config/labels.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/image_service.dart';
 import '../../services/permission_service.dart';
@@ -129,10 +130,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
-    final accentColor = context.watch<AtmosphereState>().accentColor;
+    final accentColor = context.watch<PaletteState>().accentColor;
     final communityState = context.watch<CommunityState>();
     final appState = context.watch<AppState>();
     final topPad = MediaQuery.of(context).padding.top;
@@ -142,8 +143,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         (CloudflareService.instance.userEmail?.split('@').first ?? 'You');
     final email = CloudflareService.instance.userEmail ?? '';
     final rawHandle = email.isNotEmpty ? email.split('@').first : displayName;
-    final handle =
-        '@${rawHandle.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '')}';
+    // No handle until there is an account to take it from.
+    final handle = email.isEmpty
+        ? ''
+        : '@${rawHandle.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '')}';
     final imagePath = communityState.profileImagePath;
     final hasImage = imagePath != null &&
         imagePath.isNotEmpty &&
@@ -270,7 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: dark
-                                        ? AppColors.warmDark
+                                        ? AppColors.black
                                         : Colors.white,
                                     width: 4,
                                   ),
@@ -334,15 +337,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    handle,
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: accentColor,
+                  if (handle.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      handle,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: accentColor,
+                      ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 8),
 
                   // Bio — tap to edit
@@ -412,15 +417,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
 
-            // ── Stories (cover-art strip — hidden in Minimalist Mode; the
-            // Library tab still lists every story as plain text there) ────
-            if (stories.isNotEmpty && !appState.isMinimalistMode) ...[
+            // ── Stories (cover-art strip — only shown when a collection has cover art; the
+            // Library tab lists every collection regardless) ────
+            if (stories.any((st) => (st.coverImage ?? '').isNotEmpty)) ...[
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
                   child: Row(
                     children: [
-                      Text('Stories',
+                      Text(Labels.collections,
                           style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -529,7 +534,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     child: Text(
-                      'Nothing bookmarked yet. Tap the bookmark icon on any entry.',
+                      'Nothing bookmarked yet. Tap the bookmark icon on any piece.',
                       style: GoogleFonts.crimsonPro(
                           fontSize: 15,
                           fontStyle: FontStyle.italic,
@@ -802,7 +807,7 @@ class _ProfileStoryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '$count ${count == 1 ? "entry" : "entries"}',
+                          Labels.pieceCount(count),
                           style: GoogleFonts.inter(
                             fontSize: 9,
                             color: Colors.white.withValues(alpha: 0.7),
@@ -870,7 +875,7 @@ class _PublicationTile extends StatelessWidget {
       case 'growth':
         return const Color(0xFF3E9E5F);
       default:
-        return AppColors.aqua;
+        return AppColors.accent;
     }
   }
 

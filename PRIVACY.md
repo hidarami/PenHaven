@@ -1,8 +1,8 @@
 # Privacy Policy — Cadmus
 
-_Last updated: 2026-12-10 (Cadmus 1.1.0)_
+_Last updated: 2026-12-11 (Cadmus 1.2.0)_
 
-Cadmus is local-first. Your journal lives on your device, and nothing is
+Cadmus is local-first. Your writing lives on your device, and nothing is
 sent anywhere unless a feature you use requires it. This document describes
 what the code actually does.
 
@@ -10,10 +10,10 @@ what the code actually does.
 
 Stored locally in an SQLite database (plus app preferences):
 
-- Your stories, entries (including block content and images), tasks,
-  themes, fonts, and settings.
+- Your pieces (including block content and images), collections, your
+  reading font, and settings.
 - Your app-lock PIN and recovery code — only as salted SHA-256 hashes.
-- The editor's version history of your entries.
+- The editor's version history of your pieces.
 - A backup you export yourself (JSON/PDF/TXT/share-card) goes wherever
   you save or share it.
 
@@ -22,15 +22,19 @@ Local data is never uploaded unless you sign in and use a cloud feature
 
 ## What leaves the device, and when
 
-### Weather & atmosphere (optional location)
+### Location and weather
 
-Atmosphere features fetch the current weather from
-[Open-Meteo](https://open-meteo.com) and resolve a place name via
-[OpenStreetMap Nominatim](https://nominatim.org). If you grant location
-permission, your approximate coordinates are sent to those services for
-that lookup. Decline location and the app falls back to time-of-day themes.
+None. Cadmus does not ask for location permission and does not look up
+weather. The small sun and moon symbol on the home screen comes from your
+phone's clock.
 
-### Cloud account & Sanctuary (only if configured and you sign in)
+### Notifications
+
+Cadmus asks for permission to show notifications only after you publish
+for the first time, so it can tell you about appreciations and replies to
+your published pieces. Declining has no effect on writing.
+
+### Cloud account and community (only if configured and you sign in)
 
 Community features talk to a Cadmus Worker API on Cloudflare
 (Workers + D1 + R2) — an instance deployed by you or your provider.
@@ -43,16 +47,16 @@ When you sign in, the following is sent to and stored by that Worker:
   (email/password), or your Google subject ID + email (Google sign-in;
   the ID token itself is verified and not stored). Sessions use a
   30-day JWT, stored on the device in app preferences.
-- **Optional sync mirror:** stories, entries and tasks created while
-  signed in may be mirrored to your account so you can restore them on
-  another device.
-- **What you publish:** entries and reflections you choose to publish
+- **Optional sync mirror:** collections and pieces created while signed in
+  may be mirrored to your account so you can restore them on another
+  device.
+- **What you publish:** pieces and replies you choose to publish
   (named or anonymous), comments, replies, claps ("appreciations") and
   view records tied to your account id, plus your display name, avatar
   image and share-card images (stored in R2).
-- Turning Sanctuary off in Settings hides your published entries and
-  reflections (`is_hidden`) without deleting them; deleting a published
-  entry removes it from the service.
+- Turning the Read tab off in Settings hides your published pieces and
+  replies (`is_hidden`) without deleting them; deleting a published
+  piece removes it from the service.
 
 Cloudflare is the infrastructure processor for the Worker deployment.
 Google is involved only if you use Google sign-in.

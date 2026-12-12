@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/published_entry.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
@@ -100,11 +100,11 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final divColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
-    final accentColor = context.watch<AtmosphereState>().accentColor;
+    final accentColor = context.watch<PaletteState>().accentColor;
     final avatarColor = _avatarColor(widget.displayName);
     final initial = widget.displayName.isNotEmpty
         ? widget.displayName[0].toUpperCase()
@@ -189,7 +189,7 @@ class _PublicProfileModalState extends State<PublicProfileModal> {
                   color: avatarColor,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: dark ? AppColors.warmDark : Colors.white,
+                    color: dark ? AppColors.black : Colors.white,
                     width: 3,
                   ),
                   boxShadow: [
@@ -404,7 +404,7 @@ class _PublicEntryTile extends StatelessWidget {
                       style: GoogleFonts.inter(
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.aqua,
+                          color: AppColors.accent,
                           letterSpacing: 0.8),
                     ),
                   const SizedBox(height: 2),

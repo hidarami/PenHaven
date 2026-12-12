@@ -16,8 +16,7 @@ ISO-8601 UTC text. IDs are UUIDs generated client- or server-side.
 | `users` | Accounts: email, PBKDF2 password hash (nullable for Google-only), `google_sub` |
 | `stories` | Cloud mirror of local stories (`user_id`, `isDeleted` soft-delete) |
 | `entries` | Cloud mirror of local entries, incl. `blocks_json` block-editor payload |
-| `todos` | Cloud mirror of local tasks |
-| `published_entries` | Sanctuary feed rows (named/anonymous, category, clap/comment counters, `is_hidden`) |
+| `published_entries` | Community feed rows (named/anonymous, category, clap/comment counters, `is_hidden`) |
 | `community_claps` | PK `(entry_id, user_id)` — one clap per user per entry |
 | `community_comments` | Comments on published entries |
 | `write_backs` | Reflections/write-backs: origin entry, optional inspiration reflection, private/public |
@@ -32,15 +31,25 @@ by the Worker's queries (every write is scoped by the authenticated
 
 ## 2. Local — SQLite on device (`lib/data/database_helper.dart`)
 
-The offline source of truth: stories, entries, entry versions, todos.
-Current schema version is **8** (`time_capsules` was removed in v8 and is
-intentionally absent; older backups restore normally and skip it).
+The offline source of truth: stories (shown as **collections**), entries
+(shown as **pieces**) and entry versions. Current schema version is **10**.
 
-Mercy auto-archiving is a local-DB behaviour, enforced by
-`TodoDao.archiveExpired()` (`lib/data/todo_dao.dart`) on every todo load:
-unfinished tasks archive after 48h from creation, or 24h past deadline;
-completed/archived tasks are excluded, and pending deadline notifications
-for auto-archived tasks are cancelled.
+Migration history worth knowing:
+
+- **v8** removed `time_capsules`.
+- **v9** removed `todos` (tasks were removed from the app).
+- **v10** made `entries.storyId` nullable, so a piece can exist without a
+  collection (`ON DELETE SET NULL`). SQLite can't change a column in place,
+  so the table is rebuilt. Because `entry_versions` cascades from `entries`,
+  the migration copies version history aside first and restores it after.
+
+Older backups restore normally. Tables the app no longer has (`todos`,
+`time_capsules`) are ignored on restore.
+
+On the Cloudflare mirror, `entries.storyId` is `NOT NULL`, so a loose piece
+is stored with `storyId = ''` and mapped back to `null` by the app.
+
+Removing a collection keeps its pieces: they become loose pieces.
 
 ## History
 

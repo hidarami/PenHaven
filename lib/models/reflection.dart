@@ -69,7 +69,7 @@ class Reflection {
   String preview([int length = 140]) {
     final plain = content
         .replaceAll(RegExp(r'#{1,6}\s'), '')
-        .replaceAll(RegExp(r'\*\*|__'), '')
+        .replaceAll(RegExp(r'\*{2,}|__'), '')
         .replaceAll(RegExp(r'\*|_'), '')
         .trim();
     return plain.length > length ? '${plain.substring(0, length)}…' : plain;

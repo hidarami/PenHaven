@@ -1,297 +1,157 @@
 // ignore_for_file: non_constant_identifier_names, constant_identifier_names
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../config/labels.dart';
 import '../../data/backup_service.dart';
 import '../../providers/app_state.dart';
-
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/motion.dart';
+import '../community/community_panel.dart';
 import '../settings/appearance_screen.dart';
 import '../settings/settings_screen.dart';
 
-import 'package:url_launcher/url_launcher.dart';
-
-import '../community/community_panel.dart';
+// ─────────────────────────────────────────────────────────────────────────────
+// MENU
+// A full-screen page in the opposite colour to the app (black in light mode,
+// white in dark mode). It grows out of the menu button as a blob of ink with
+// a surface-tension wobble, and collapses back into it when closed.
+// The items are large type; there is nothing else on the page.
+// ─────────────────────────────────────────────────────────────────────────────
 
 class MenuPanel extends StatelessWidget {
   final BuildContext outerContext;
-  final VoidCallback? onNavigateToLibrary;
-  final VoidCallback? onCreateEntry;
 
-  const MenuPanel({
-    super.key,
-    required this.outerContext,
-    this.onNavigateToLibrary,
-    this.onCreateEntry,
-  });
+  const MenuPanel({super.key, required this.outerContext});
 
-  static Future<void> show(
-    BuildContext context, {
-    VoidCallback? onNavigateToLibrary,
-    VoidCallback? onCreateEntry,
-  }) {
-    return showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Menu',
-      barrierColor: Colors.black.withValues(alpha: 0.22),
-      transitionDuration: const Duration(milliseconds: 290),
-      pageBuilder: (ctx, anim, secAnim) => MenuPanel(
-        outerContext: context,
-        onNavigateToLibrary: onNavigateToLibrary,
-        onCreateEntry: onCreateEntry,
-      ),
-      transitionBuilder: (ctx, anim, secAnim, child) => SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-        child: child,
+  /// Opens the menu, growing from [origin] (the menu button's centre).
+  static Future<void> show(BuildContext context, {required Offset origin}) {
+    return Navigator.of(context).push(
+      LiquidRoute<void>(
+        origin: origin,
+        builder: (_) => MenuPanel(outerContext: context),
       ),
     );
   }
 
   void _navigate(Widget screen) {
-    Navigator.of(outerContext).push(
-      MaterialPageRoute(builder: (_) => screen),
-    );
+    Navigator.of(outerContext).push(MaterialPageRoute(builder: (_) => screen));
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final isDark = appState.isDarkMode;
-    final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
-    final textColor = AppColors.readableText(bg);
-    final mutedColor = AppColors.readableMuted(bg);
+    // The menu is the inverse of the app: ink-coloured page, paper-coloured type.
+    final bg = AppColors.ink;
+    final fg = AppColors.paper;
+    final muted = fg.withValues(alpha: 0.6);
+    final signedIn = CloudflareService.instance.isAuthenticated;
+    final top = MediaQuery.of(context).padding.top;
+    final bottom = MediaQuery.of(context).padding.bottom;
 
-    return Align(
-      alignment: Alignment.centerRight,
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.62,
-        height: double.infinity,
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24),
-            bottomLeft: Radius.circular(24),
+    final items = <_MenuEntry>[
+      _MenuEntry('Settings', 'Privacy, app lock and the Read tab', () {
+        Navigator.of(context).pop();
+        _navigate(const SettingsScreen());
+      }),
+      _MenuEntry('Appearance', 'Light or dark, and your reading font', () {
+        Navigator.of(context).pop();
+        _navigate(const AppearanceScreen());
+      }),
+      _MenuEntry('Backup & Export', 'Everything you wrote, as files', () {
+        Navigator.of(context).pop();
+        _showBackupSheet(appState.isDarkMode, appState.isDarkMode ? AppColors.black : AppColors.white);
+      }),
+      if (!appState.isSanctuaryEnabled)
+        _MenuEntry('Read and share', 'Read what others write, and publish your own', () async {
+          Navigator.of(context).pop();
+          await context.read<AppState>().setSanctuaryEnabled(true);
+        }),
+      _MenuEntry('Support on Ko-fi', 'Buy me a coffee', () async {
+        Navigator.of(context).pop();
+        final uri = Uri.parse('https://ko-fi.com/mikecairoo');
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      }),
+      if (signedIn)
+        _MenuEntry('Sign out', 'Your pieces stay on this device', () async {
+          Navigator.of(context).pop();
+          await _confirmSignOut();
+        })
+      else
+        _MenuEntry('Sign in', 'Needed to publish and write back', () {
+          Navigator.of(context).pop();
+          _showAuthSheet();
+        }),
+    ];
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(32, top + 96, 32, bottom + 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (int i = 0; i < items.length; i++)
+                        _Reveal(
+                          index: i,
+                          child: _MenuRow(
+                            entry: items[i],
+                            fg: fg,
+                            muted: muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                _Reveal(
+                  index: items.length,
+                  child: Text(
+                    'Cadmus  ·  ${Labels.tagline}',
+                    style: GoogleFonts.inter(fontSize: 12, color: muted),
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: Container(
-              color: bg.withValues(alpha: 0.82),
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: DefaultTextStyle.merge(
-                    style: const TextStyle(decoration: TextDecoration.none),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(height: 16),
 
-                        // ── Header: "Menu" + X ────────────────────────────
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 16, 20, 8),
-                          child: Row(
-                            children: [
-                              Text('Menu',
-                                  style: GoogleFonts.crimsonPro(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w700,
-                                    color: textColor,
-                                    letterSpacing: -0.3,
-                                    decoration: TextDecoration.none,
-                                  )),
-                              const Spacer(),
-                              GestureDetector(
-                                onTap: () => Navigator.of(context).pop(),
-                                child: Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? Colors.white.withValues(alpha: 0.07)
-                                        : Colors.black.withValues(alpha: 0.06),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(Icons.close_rounded,
-                                      size: 17, color: mutedColor),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 6),
-
-                        // ── General section ───────────────────────────────
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(28, 0, 28, 8),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text('General',
-                                style: GoogleFonts.inter(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: mutedColor,
-                                  letterSpacing: 0.4,
-                                  decoration: TextDecoration.none,
-                                )),
-                          ),
-                        ),
-
-                        _MenuItem(
-                          icon: Icons.settings_outlined,
-                          label: 'Settings',
-                          subtitle: 'Privacy, app lock & security',
-                          isDark: isDark,
-                          textColor: textColor,
-                          mutedColor: mutedColor,
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            _navigate(const SettingsScreen());
-                          },
-                        ),
-
-                        _MenuItem(
-                          icon: Icons.palette_outlined,
-                          label: 'Appearance',
-                          subtitle: 'Theme, font, dark mode & atmosphere',
-                          isDark: isDark,
-                          textColor: textColor,
-                          mutedColor: mutedColor,
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            _navigate(const AppearanceScreen());
-                          },
-                        ),
-
-                        _MenuItem(
-                          icon: Icons.download_outlined,
-                          label: 'Backup & Export',
-                          subtitle: 'Full backup, export & data management',
-                          isDark: isDark,
-                          textColor: textColor,
-                          mutedColor: mutedColor,
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            _showBackupSheet(isDark, bg);
-                          },
-                        ),
-
-                        _MenuItem(
-                          icon: Icons.coffee_outlined,
-                          label: 'Support on Ko-fi',
-                          subtitle: 'Buy me a coffee ☕',
-                          isDark: isDark,
-                          textColor: textColor,
-                          mutedColor: mutedColor,
-                          onTap: () async {
-                            Navigator.of(context).pop();
-                            final uri =
-                                Uri.parse('https://ko-fi.com/mikecairoo');
-                            if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri,
-                                  mode: LaunchMode.externalApplication);
-                            }
-                          },
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        // ── Account section ───────────────────────────────
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(28, 0, 28, 8),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text('Account',
-                                style: GoogleFonts.inter(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: mutedColor,
-                                  letterSpacing: 0.4,
-                                  decoration: TextDecoration.none,
-                                )),
-                          ),
-                        ),
-
-                        if (CloudflareService.instance.isAuthenticated)
-                          _MenuItem(
-                            icon: Icons.logout_rounded,
-                            label: 'Sign Out',
-                            subtitle: 'Sign out from your account',
-                            isDark: isDark,
-                            textColor: textColor,
-                            mutedColor: mutedColor,
-                            onTap: () async {
-                              Navigator.of(context).pop();
-                              await _confirmSignOut();
-                            },
-                          )
-                        else
-                          _MenuItem(
-                            icon: Icons.login_rounded,
-                            label: 'Sign In',
-                            subtitle: 'Join the Sanctuary community',
-                            isDark: isDark,
-                            textColor: textColor,
-                            mutedColor: mutedColor,
-                            onTap: () async {
-                              Navigator.of(context).pop();
-                              _showAuthSheet();
-                            },
-                          ),
-
-                        const SizedBox(height: 14),
-
-                        // ── Tagline card ──────────────────────────────────
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.04)
-                                  : Colors.black.withValues(alpha: 0.03),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(Icons.auto_stories_outlined,
-                                    size: 15,
-                                    color: mutedColor.withValues(alpha: 0.7)),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'A space for thoughtful writings\nand meaningful connections.',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12,
-                                      color: mutedColor,
-                                      height: 1.55,
-                                      fontStyle: FontStyle.italic,
-                                      decoration: TextDecoration.none,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 8),
-                      ],
+          // Close: a circle in the page's own colours, top right.
+          Positioned(
+            top: top + 8,
+            right: 20,
+            child: _Reveal(
+              index: 0,
+              child: Pressable(
+                onTap: () => Navigator.of(context).pop(),
+                child: Semantics(
+                  button: true,
+                  label: 'Close menu',
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: fg.withValues(alpha: 0.5)),
                     ),
+                    child: Icon(Icons.close_rounded, size: 20, color: fg),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -323,14 +183,19 @@ class MenuPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Backup & Export',
-                  style: GoogleFonts.crimsonPro(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: textColor)),
+              Text(
+                'Backup & Export',
+                style: GoogleFonts.crimsonPro(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text('Protect and export your writing.',
-                  style: GoogleFonts.inter(fontSize: 13, color: mutedColor)),
+              Text(
+                'Protect and export your writing.',
+                style: GoogleFonts.inter(fontSize: 13, color: mutedColor),
+              ),
               const SizedBox(height: 20),
               _BackupTile(
                 icon: Icons.backup_outlined,
@@ -345,8 +210,8 @@ class MenuPanel extends StatelessWidget {
               ),
               _BackupTile(
                 icon: Icons.download_outlined,
-                label: 'Export Entries as JSON',
-                subtitle: 'Readable export of all journal entries',
+                label: 'Export pieces as JSON',
+                subtitle: 'A readable export of everything you wrote',
                 textColor: textColor,
                 mutedColor: mutedColor,
                 onTap: () {
@@ -368,7 +233,8 @@ class MenuPanel extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-            'You can sign back in any time. Your local entries stay on this device.'),
+          'You can sign back in any time. Your pieces stay on this device.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -376,8 +242,10 @@ class MenuPanel extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sign Out',
-                style: TextStyle(color: AppColors.danger)),
+            child: Text(
+              'Sign Out',
+              style: TextStyle(color: AppColors.danger),
+            ),
           ),
         ],
       ),
@@ -406,78 +274,78 @@ class MenuPanel extends StatelessWidget {
   }
 }
 
-// ── Menu item ─────────────────────────────────────────────────────────────
+// ── Menu rows and reveal ─────────────────────────────────────────────────────
 
-class _MenuItem extends StatelessWidget {
-  final IconData icon;
+class _MenuEntry {
   final String label;
   final String subtitle;
-  final bool isDark;
-  final Color textColor;
-  final Color mutedColor;
   final VoidCallback onTap;
+  const _MenuEntry(this.label, this.subtitle, this.onTap);
+}
 
-  const _MenuItem({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.isDark,
-    required this.textColor,
-    required this.mutedColor,
-    required this.onTap,
-  });
+class _MenuRow extends StatelessWidget {
+  final _MenuEntry entry;
+  final Color fg;
+  final Color muted;
+  const _MenuRow({required this.entry, required this.fg, required this.muted});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
+    return Pressable(
+      onTap: entry.onTap,
+      scale: 0.98,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.06)
-                      : Colors.black.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 18, color: mutedColor),
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              entry.label,
+              style: GoogleFonts.crimsonPro(
+                fontSize: 36,
+                height: 1.05,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.5,
+                color: fg,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label,
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: textColor,
-                          decoration: TextDecoration.none,
-                        )),
-                    Text(subtitle,
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          color: mutedColor,
-                          decoration: TextDecoration.none,
-                        )),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              entry.subtitle,
+              style: GoogleFonts.inter(fontSize: 13, color: muted),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// ── Backup tile ────────────────────────────────────────────────────────────
+/// Fades and lifts its child in once the menu's blob has mostly grown, one
+/// item after the next. Plays backwards when the menu closes.
+class _Reveal extends StatelessWidget {
+  final int index;
+  final Widget child;
+  const _Reveal({required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final route = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
+    final start = 0.38 + index * 0.045;
+    return AnimatedBuilder(
+      animation: route,
+      child: child,
+      builder: (context, child) {
+        final v = ((route.value - start) / 0.3).clamp(0.0, 1.0);
+        final e = Curves.easeOutCubic.transform(v);
+        return Opacity(
+          opacity: e,
+          child: Transform.translate(offset: Offset(0, (1 - e) * 16), child: child),
+        );
+      },
+    );
+  }
+}
 
 class _BackupTile extends StatelessWidget {
   final IconData icon;
@@ -510,22 +378,31 @@ class _BackupTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                          decoration: TextDecoration.none)),
-                  Text(subtitle,
-                      style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: mutedColor,
-                          decoration: TextDecoration.none)),
+                  Text(
+                    label,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: mutedColor,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded,
-                size: 16, color: mutedColor.withValues(alpha: 0.4)),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 16,
+              color: mutedColor.withValues(alpha: 0.4),
+            ),
           ],
         ),
       ),

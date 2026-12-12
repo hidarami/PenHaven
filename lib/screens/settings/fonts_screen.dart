@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 
@@ -62,7 +62,7 @@ class FontsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final atmosphereState = context.watch<AtmosphereState>();
+    final atmosphereState = context.watch<PaletteState>();
     final isDark = appState.isDarkMode;
     final bg = atmosphereState.backgroundFor(isDark);
     final textColor = AppColors.readableText(bg);
@@ -104,7 +104,7 @@ class FontsScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(52, 4, 20, 16),
                 child: Text(
-                  'Affects how entries look when reading. ${AppTypography.fontDisplayNames[appState.preferredFont]} is selected.',
+                  'Affects how pieces look when reading. ${AppTypography.fontDisplayNames[appState.preferredFont]} is selected.',
                   style: GoogleFonts.inter(
                       fontSize: 12, color: mutedColor, height: 1.4),
                 ),
@@ -227,7 +227,7 @@ class _FontCard extends StatelessWidget {
           color: cardBg,
           borderRadius: BorderRadius.circular(14),
           border: isSelected
-              ? Border.all(color: AppColors.aqua.withValues(alpha: 0.5), width: 1.5)
+              ? Border.all(color: AppColors.accent.withValues(alpha: 0.5), width: 1.5)
               : Border.all(color: Colors.transparent, width: 1.5),
         ),
         child: Row(
@@ -240,7 +240,7 @@ class _FontCard extends StatelessWidget {
               height: isSelected ? 40 : 0,
               margin: const EdgeInsets.only(right: 12),
               decoration: BoxDecoration(
-                color: AppColors.aqua,
+                color: AppColors.accent,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -254,7 +254,7 @@ class _FontCard extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: isSelected ? AppColors.aqua : mutedColor,
+                      color: isSelected ? AppColors.accent : mutedColor,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -280,10 +280,10 @@ class _FontCard extends StatelessWidget {
               height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isSelected ? AppColors.aqua : Colors.transparent,
+                color: isSelected ? AppColors.accent : Colors.transparent,
                 border: Border.all(
                   color:
-                      isSelected ? AppColors.aqua : mutedColor.withValues(alpha: 0.3),
+                      isSelected ? AppColors.accent : mutedColor.withValues(alpha: 0.3),
                   width: 1.5,
                 ),
               ),

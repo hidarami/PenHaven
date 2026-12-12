@@ -34,12 +34,16 @@ class WysiwygToolbar extends StatefulWidget {
 }
 
 class _WysiwygToolbarState extends State<WysiwygToolbar> {
+  // Bold, italic and image are always visible. Everything else (headings,
+  // lists, alignment, links, embeds) opens with the "more" button.
+  bool _expanded = false;
+
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final dark = appState.isDarkMode;
-    final isMinimal = appState.isMinimalistMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final isMinimal = !_expanded;
+    final bg = dark ? AppColors.black : AppColors.white;
     final divider = dark ? AppColors.dividerDark : AppColors.dividerLight;
     final muted = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
@@ -214,11 +218,17 @@ class _WysiwygToolbarState extends State<WysiwygToolbar> {
                   ],
 
                   // ── Block insertion ──────────────────────────────────────
-                  // Image stays available even in minimalist mode.
                   _ToolbarIconButton(
                     icon: Icons.image_outlined,
                     color: muted,
                     onTap: widget.onImageInsert,
+                  ),
+                  _ToolbarIconButton(
+                    icon: _expanded
+                        ? Icons.chevron_left_rounded
+                        : Icons.more_horiz_rounded,
+                    color: muted,
+                    onTap: () => setState(() => _expanded = !_expanded),
                   ),
                   if (!isMinimal) ...[
                     _ToolbarIconButton(
@@ -491,7 +501,7 @@ class _FormatButton extends StatelessWidget {
         height: 44,
         decoration: isActive
             ? BoxDecoration(
-                color: AppColors.aqua.withValues(alpha: 0.15),
+                color: AppColors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
               )
             : null,
@@ -502,13 +512,13 @@ class _FormatButton extends StatelessWidget {
             fontSize: 13,
             fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
             fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-            color: isActive ? AppColors.aqua : color,
+            color: isActive ? AppColors.accent : color,
             decoration: underlineLabel
                 ? TextDecoration.underline
                 : strikeLabel
                     ? TextDecoration.lineThrough
                     : null,
-            decorationColor: isActive ? AppColors.aqua : color,
+            decorationColor: isActive ? AppColors.accent : color,
           ),
         ),
       ),
@@ -540,19 +550,19 @@ class _BlockTypeButton extends StatelessWidget {
         height: 36,
         decoration: isActive
             ? BoxDecoration(
-                color: AppColors.aqua.withValues(alpha: 0.15),
+                color: AppColors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
               )
             : null,
         alignment: Alignment.center,
         child: icon != null
-            ? Icon(icon, size: 18, color: isActive ? AppColors.aqua : color)
+            ? Icon(icon, size: 18, color: isActive ? AppColors.accent : color)
             : Text(
                 label!,
                 style: GoogleFonts.inter(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: isActive ? AppColors.aqua : color,
+                  color: isActive ? AppColors.accent : color,
                 ),
               ),
       ),

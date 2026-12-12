@@ -60,17 +60,6 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
 
     final appState = context.read<AppState>();
 
-    if (appState.activeStory == null) {
-      if (mounted) setState(() => _processing = false);
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text(
-                'Create a story first — your reflection will be saved there.')),
-      );
-      return;
-    }
-
     final headerBlock = ReflectionHeaderBlock(
       id: const Uuid().v4(),
       originEntryId: widget.entry.id,
@@ -107,7 +96,7 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
       if (mounted) setState(() => _processing = false);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to start reflection: $e')),
+          SnackBar(content: Text('Could not start the reply: $e')),
         );
       }
     }
@@ -116,7 +105,7 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final bottomPad =
@@ -166,12 +155,12 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
                     const SizedBox(height: 20),
                     _OptionCard(
                       icon: Icons.lock_outline_rounded,
-                      title: 'Private Journal',
+                      title: 'Keep it private',
                       subtitle:
-                          'Saved to your story entries. The author of the original entry can '
+                          'Saved with your pieces. The author of the original piece can '
                           'still read and appreciate/respond to it, but no one else can — '
                           'and they cannot edit or delete it.',
-                      accentColor: AppColors.teal,
+                      accentColor: AppColors.ink,
                       dark: dark,
                       textColor: textColor,
                       mutedColor: mutedColor,
@@ -181,10 +170,10 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
                     const SizedBox(height: 10),
                     _OptionCard(
                       icon: Icons.public_rounded,
-                      title: 'Publish to Sanctuary',
+                      title: 'Publish',
                       subtitle:
-                          'Share as a public reflection. Write it first, then submit from the editor.',
-                      accentColor: AppColors.aqua,
+                          'Share it as a public reply. Write it first, then publish from the editor.',
+                      accentColor: AppColors.accent,
                       dark: dark,
                       textColor: textColor,
                       mutedColor: mutedColor,
@@ -202,10 +191,10 @@ class _WriteBackSheetState extends State<WriteBackSheet> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const CircularProgressIndicator(
-                              strokeWidth: 2, color: AppColors.aqua),
+                          CircularProgressIndicator(
+                              strokeWidth: 2, color: AppColors.accent),
                           const SizedBox(height: 12),
-                          Text('Starting your reflection...',
+                          Text('Starting your reply...',
                               style: GoogleFonts.inter(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,

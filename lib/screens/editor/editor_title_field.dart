@@ -79,7 +79,7 @@ class _EditorTitleFieldState extends State<EditorTitleField> {
             contentPadding: EdgeInsets.zero,
             fillColor: Colors.transparent,
             filled: true,
-            hintText: 'Entry title...',
+            hintText: 'Title (optional)',
             hintStyle: AppTypography.editorTitle(mutedColor),
           ),
         ),

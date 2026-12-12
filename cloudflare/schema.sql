@@ -31,7 +31,7 @@ CREATE INDEX IF NOT EXISTS idx_stories_user ON stories(user_id, isDeleted);
 CREATE TABLE IF NOT EXISTS entries (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
-  storyId TEXT NOT NULL,
+  storyId TEXT NOT NULL,  -- '' = a loose piece with no collection
   title TEXT NOT NULL DEFAULT '',
   content TEXT NOT NULL DEFAULT '',
   createdAt TEXT NOT NULL,
@@ -46,18 +46,6 @@ CREATE TABLE IF NOT EXISTS entries (
   textAlignment TEXT NOT NULL DEFAULT 'justify'
 );
 CREATE INDEX IF NOT EXISTS idx_entries_user_story ON entries(user_id, storyId, isDeleted);
-
-CREATE TABLE IF NOT EXISTS todos (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  title TEXT NOT NULL DEFAULT '',
-  isCompleted INTEGER NOT NULL DEFAULT 0,
-  createdAt TEXT NOT NULL,
-  deadline TEXT,
-  isArchived INTEGER NOT NULL DEFAULT 0,
-  completedAt TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_todos_user ON todos(user_id);
 
 CREATE TABLE IF NOT EXISTS published_entries (
   id TEXT PRIMARY KEY,
@@ -162,3 +150,6 @@ CREATE TABLE IF NOT EXISTS featured_entries (
   featured_until TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- Tasks were removed from the app. On an existing deployment, run once:
+--   DROP TABLE IF EXISTS todos;

@@ -47,7 +47,7 @@ class _VersionHistoryScreenState extends State<VersionHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = widget.isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = widget.isDark ? AppColors.black : AppColors.white;
     final textColor = widget.isDark ? AppColors.textDark : AppColors.textLight;
     final mutedColor =
         widget.isDark ? AppColors.mutedDark : AppColors.mutedLight;
@@ -174,7 +174,7 @@ class _VersionTile extends StatelessWidget {
                     style: GoogleFonts.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.aqua),
+                        color: AppColors.accent),
                   ),
                   const SizedBox(height: 2),
                 ],
@@ -204,7 +204,7 @@ class _VersionTile extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.aqua.withValues(alpha: 0.15),
+                    color: AppColors.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -212,7 +212,7 @@ class _VersionTile extends StatelessWidget {
                     style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.aqua),
+                        color: AppColors.accent),
                   ),
                 ),
               ),

@@ -512,13 +512,6 @@ class ChecklistBlock extends EditorBlock {
         createdAt: createdAt,
       );
 
-  /// Mercy rule: unchecked items fade after 48h, checked items after 24h.
-  bool get shouldFade {
-    final now = DateTime.now();
-    if (isChecked) return now.difference(createdAt).inHours >= 24;
-    return now.difference(createdAt).inHours >= 48;
-  }
-
   @override
   Map<String, dynamic> toMap() => {
         'id': id,

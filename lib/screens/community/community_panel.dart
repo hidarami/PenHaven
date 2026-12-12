@@ -8,8 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/entry.dart';
 import '../../models/published_entry.dart';
+import '../../config/labels.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 
 
@@ -126,7 +127,7 @@ Color _categoryColor(String? cat) {
     case 'art':
       return const Color(0xFFD46A8A);
     default:
-      return AppColors.aqua;
+      return AppColors.accent;
   }
 }
 
@@ -337,12 +338,12 @@ class _CommunityPanelState extends State<CommunityPanel>
   Widget build(BuildContext context) {
     super.build(context);
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
     final divColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
     final topPadding = MediaQuery.of(context).padding.top;
-    final accentColor = context.watch<AtmosphereState>().accentColor;
+    final accentColor = context.watch<PaletteState>().accentColor;
     final communityState = context.watch<CommunityState>();
     final displayName = communityState.profileDisplayName;
 
@@ -371,7 +372,7 @@ class _CommunityPanelState extends State<CommunityPanel>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Sanctuary',
+                        Labels.tabRead,
                         style: GoogleFonts.crimsonPro(
                           fontSize: 34,
                           fontWeight: FontWeight.w700,
@@ -401,22 +402,22 @@ class _CommunityPanelState extends State<CommunityPanel>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.aqua.withValues(alpha: 0.10),
+                      color: AppColors.accent.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(20),
                       border:
-                          Border.all(color: AppColors.aqua.withValues(alpha: 0.35)),
+                          Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.add_rounded,
-                            size: 15, color: AppColors.aqua),
+                        Icon(Icons.add_rounded,
+                            size: 15, color: AppColors.accent),
                         const SizedBox(width: 5),
                         Text('Publish',
                             style: GoogleFonts.inter(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.aqua)),
+                                color: AppColors.accent)),
                       ],
                     ),
                   ),
@@ -563,7 +564,7 @@ class _ForYouTab extends StatelessWidget {
                         size: 52, color: mutedColor.withValues(alpha: 0.3)),
                     const SizedBox(height: 16),
                     Text(
-                      'No entries yet.\nBe the first to share.',
+                      'Nothing here yet.\nBe the first to share.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.crimsonPro(
                         fontSize: 18,
@@ -601,7 +602,7 @@ class _ForYouTab extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
-                child: Text('Featured Reflection',
+                child: Text('Featured reply',
                     style: GoogleFonts.inter(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -638,7 +639,7 @@ class _ForYouTab extends StatelessWidget {
                       child: Text('View all',
                           style: GoogleFonts.inter(
                               fontSize: 13,
-                              color: AppColors.aqua,
+                              color: AppColors.accent,
                               fontWeight: FontWeight.w500)),
                     ),
                   ],
@@ -700,7 +701,7 @@ class _CategoryChipsRow extends StatelessWidget {
     final textColor = isDark ? AppColors.textDark : AppColors.textLight;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: isDark ? AppColors.warmDark : AppColors.warmWhite,
+      backgroundColor: isDark ? AppColors.black : AppColors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -740,7 +741,7 @@ class _CategoryChipsRow extends StatelessWidget {
                     final cat = _kCategories[i];
                     final isSelected = cat == selectedCategory;
                     final color =
-                        cat == 'All' ? AppColors.aqua : _categoryColor(cat);
+                        cat == 'All' ? AppColors.accent : _categoryColor(cat);
                     final icon = _kCategoryIcons[cat] ?? Icons.label_outline;
                     return ListTile(
                       leading: Icon(icon,
@@ -787,7 +788,7 @@ class _CategoryChipsRow extends StatelessWidget {
               itemBuilder: (_, i) {
                 final cat = visible[i];
                 final isSelected = cat == selectedCategory;
-                final color = cat == 'All' ? AppColors.aqua : _categoryColor(cat);
+                final color = cat == 'All' ? AppColors.accent : _categoryColor(cat);
 
                 return GestureDetector(
                   onTap: () => onCategoryChanged(cat),
@@ -1236,15 +1237,15 @@ class _RecentTab extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.aqua.withValues(alpha: 0.12),
+                  color: AppColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.aqua.withValues(alpha: 0.4)),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
                 ),
                 child: Text('Publish Something',
                     style: GoogleFonts.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.aqua)),
+                        color: AppColors.accent)),
               ),
             ),
           ],
@@ -1543,11 +1544,11 @@ class _PublishSheetState extends State<_PublishSheet> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final divColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
-    final accentColor = context.watch<AtmosphereState>().accentColor;
+    final accentColor = context.watch<PaletteState>().accentColor;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -1573,7 +1574,7 @@ class _PublishSheetState extends State<_PublishSheet> {
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text('Share to Sanctuary',
+              child: Text('Publish a piece',
                   style: GoogleFonts.crimsonPro(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
@@ -1582,14 +1583,14 @@ class _PublishSheetState extends State<_PublishSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
               child: Text(
-                  'Choose an entry and a category to give readers context.',
+                  'Choose a piece and a category to give readers context.',
                   style: GoogleFonts.inter(fontSize: 13, color: mutedColor)),
             ),
             Divider(color: divColor, thickness: 0.5, height: 0),
             Expanded(
               child: widget.entries.isEmpty
                   ? Center(
-                      child: Text('No entries in current story.',
+                      child: Text('You have no pieces yet.',
                           style: GoogleFonts.crimsonPro(
                               fontSize: 16,
                               fontStyle: FontStyle.italic,
@@ -1751,9 +1752,9 @@ class _PublishSheetState extends State<_PublishSheet> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(5),
                             color:
-                                _isAnon ? AppColors.aqua : Colors.transparent,
+                                _isAnon ? AppColors.accent : Colors.transparent,
                             border: Border.all(
-                                color: _isAnon ? AppColors.aqua : mutedColor,
+                                color: _isAnon ? AppColors.accent : mutedColor,
                                 width: 1.5),
                           ),
                           child: _isAnon
@@ -1812,8 +1813,8 @@ class _PublishSheetState extends State<_PublishSheet> {
                                       strokeWidth: 1.5, color: accentColor))
                               : Text(
                                   _selected == null
-                                      ? 'Select an entry first'
-                                      : 'Publish to Sanctuary',
+                                      ? 'Select a piece first'
+                                      : 'Publish',
                                   style: GoogleFonts.inter(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -1933,7 +1934,7 @@ class AuthSheetState extends State<AuthSheet>
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final dark = appState.isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
 
@@ -1958,20 +1959,20 @@ class AuthSheetState extends State<AuthSheet>
                         color: mutedColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 20),
-            Text('Join the Sanctuary',
+            Text('Join in',
                 style: GoogleFonts.crimsonPro(
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
                     color: textColor)),
-            Text('Sign in to publish, appreciate, and reflect.',
+            Text('Sign in to publish, appreciate, and write back.',
                 style: GoogleFonts.inter(fontSize: 13, color: mutedColor)),
             const SizedBox(height: 20),
             TabBar(
               controller: _tab,
               tabs: const [Tab(text: 'Sign In'), Tab(text: 'Sign Up')],
-              labelColor: AppColors.aqua,
+              labelColor: AppColors.accent,
               unselectedLabelColor: mutedColor,
-              indicatorColor: AppColors.aqua,
+              indicatorColor: AppColors.accent,
               dividerColor: Colors.transparent,
             ),
             const SizedBox(height: 16),
@@ -2003,22 +2004,22 @@ class AuthSheetState extends State<AuthSheet>
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.aqua.withValues(alpha: 0.12),
+                    color: AppColors.accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.aqua.withValues(alpha: 0.5)),
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
                   ),
                   child: Center(
                     child: _loading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
-                                strokeWidth: 1.5, color: AppColors.aqua))
+                                strokeWidth: 1.5, color: AppColors.accent))
                         : Text('Continue',
                             style: GoogleFonts.inter(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.aqua)),
+                                color: AppColors.accent)),
                   ),
                 ),
               ),
@@ -2053,8 +2054,8 @@ class AuthSheetState extends State<AuthSheet>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.g_mobiledata,
-                          size: 20, color: AppColors.aqua),
+                      Icon(Icons.g_mobiledata,
+                          size: 20, color: AppColors.accent),
                       const SizedBox(width: 10),
                       Text('Continue with Google',
                           style: GoogleFonts.inter(
@@ -2213,7 +2214,7 @@ class _SetupRequired extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Sanctuary',
+            Text(Labels.tabRead,
                 style: GoogleFonts.crimsonPro(
                     fontSize: 30,
                     fontWeight: FontWeight.w700,

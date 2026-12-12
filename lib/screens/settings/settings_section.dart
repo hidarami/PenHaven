@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../theme/app_colors.dart';
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -110,8 +110,7 @@ class SettingsToggleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
-    // Accent adapts to manual theme
-    final accent = context.watch<AtmosphereState>().accentColor;
+    final accent = context.watch<PaletteState>().accentColor;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -158,12 +157,16 @@ class SettingsToggleTile extends StatelessWidget {
           ),
           const SizedBox(width: 12),
 
-          // Toggle — accent follows active manual theme
+          // Toggle: a clear on state, and an off state with no outline.
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: accent,
-            activeTrackColor: accent.withValues(alpha: 0.55),
+            activeThumbColor: Colors.white,
+            activeTrackColor: accent,
+            inactiveThumbColor: mutedColor,
+            inactiveTrackColor: (isDark ? Colors.white : Colors.black)
+                .withValues(alpha: 0.10),
+            trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
           ),
         ],
       ),
@@ -200,9 +203,9 @@ class SettingsNavTile extends StatelessWidget {
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
     final labelColor =
-        isDestructive ? Colors.redAccent.withValues(alpha: 0.85) : textColor;
+        isDestructive ? AppColors.ink.withValues(alpha: 0.85) : textColor;
     final iconColor =
-        isDestructive ? Colors.redAccent.withValues(alpha: 0.7) : mutedColor;
+        isDestructive ? AppColors.ink.withValues(alpha: 0.7) : mutedColor;
 
     return GestureDetector(
       onTap: onTap,

@@ -6,7 +6,7 @@ import 'app_typography.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // APP THEME
 // Provides ThemeData.light and ThemeData.dark.
-// Atmosphere background colors are applied at the screen level, not here —
+// Page background colors are applied at the screen level, not here —
 // ThemeData only sets the base scaffolding and component defaults.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -17,7 +17,7 @@ class AppTheme {
   static ThemeData get dark => _build(dark: true);
 
   static ThemeData _build({required bool dark}) {
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final text = dark ? AppColors.textDark : AppColors.textLight;
     final muted = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final divider = dark ? AppColors.dividerDark : AppColors.dividerLight;
@@ -28,9 +28,9 @@ class AppTheme {
       scaffoldBackgroundColor: bg,
       colorScheme: ColorScheme(
         brightness: dark ? Brightness.dark : Brightness.light,
-        primary: AppColors.aqua,
+        primary: AppColors.accent,
         onPrimary: Colors.white,
-        secondary: AppColors.tealLight,
+        secondary: AppColors.ink,
         onSecondary: AppColors.textLight,
         surface: bg,
         onSurface: text,
@@ -81,7 +81,7 @@ class AppTheme {
       ),
 
       // ── Input Decoration ─────────────────────────────────────────────────
-      // Neumorphic inputs are custom widgets — this is a base fallback.
+      // Base input style: flat, with no box.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: bg,
@@ -98,9 +98,9 @@ class AppTheme {
 
       // ── Snack Bar ─────────────────────────────────────────────────────────
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: dark ? AppColors.warmDark : AppColors.textLight,
+        backgroundColor: dark ? AppColors.black : AppColors.textLight,
         contentTextStyle: AppTypography.menuItem(
-          dark ? AppColors.textDark : AppColors.warmWhite,
+          dark ? AppColors.textDark : AppColors.white,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
@@ -111,12 +111,12 @@ class AppTheme {
       // ── Switch / Checkbox / Radio ─────────────────────────────────────────
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.aqua;
+          if (states.contains(WidgetState.selected)) return AppColors.accent;
           return muted;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return AppColors.aqua.withValues(alpha: 0.4);
+            return AppColors.accent.withValues(alpha: 0.4);
           }
           return muted.withValues(alpha: 0.3);
         }),
@@ -124,7 +124,7 @@ class AppTheme {
 
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.aqua;
+          if (states.contains(WidgetState.selected)) return AppColors.accent;
           return Colors.transparent;
         }),
         checkColor: WidgetStateProperty.all(Colors.white),

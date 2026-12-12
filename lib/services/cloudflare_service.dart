@@ -13,7 +13,6 @@ import '../models/community_comment.dart';
 import '../models/entry.dart';
 import '../models/published_entry.dart';
 import '../models/story.dart';
-import '../models/todo.dart';
 import 'backend_service.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -309,18 +308,6 @@ class CloudflareService implements BackendService {
     return rows;
   }
 
-  @override
-  Future<void> upsertTodo(Todo todo) async {
-    if (!isAuthenticated) return;
-    await _send('PUT', '/todos', body: {...todo.toMap(), 'user_id': userId});
-  }
-
-  @override
-  Future<void> archiveTodo(String id) async {
-    if (!isAuthenticated) return;
-    await _send('PATCH', '/todos/$id/archive');
-  }
-
   // ── Sanctuary: published entries ──────────────────────────────────────────
 
   @override
@@ -335,7 +322,7 @@ class CloudflareService implements BackendService {
     await _send('POST', '/published', body: {
       'id': entry.id,
       'user_id': userId,
-      'title': entry.title,
+      'title': entry.displayTitle,
       'content': entry.content,
       'blocks_json': entry.blocksJson,
       'is_anonymous': isAnonymous,

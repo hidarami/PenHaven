@@ -92,7 +92,7 @@ class EditorToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final dividerColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
     final bottomPadding = MediaQuery.of(context).padding.bottom;

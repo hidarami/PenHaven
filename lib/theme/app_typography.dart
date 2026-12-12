@@ -57,14 +57,6 @@ class AppTypography {
         height: 1.65,
       );
 
-  /// Comfort mode whisper text — 16pt italic, barely visible
-  static TextStyle whisper(Color color) => GoogleFonts.crimsonPro(
-        fontSize: 16,
-        fontStyle: FontStyle.italic,
-        color: color.withValues(alpha: 0.15),
-        height: 1.4,
-      );
-
   /// Story description — 16pt italic, muted
   static TextStyle storyDescription(Color color) => GoogleFonts.crimsonPro(
         fontSize: 16,

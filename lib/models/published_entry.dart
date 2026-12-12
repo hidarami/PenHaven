@@ -49,7 +49,7 @@ class PublishedEntry {
   String preview([int length = 140]) {
     final plain = content
         .replaceAll(RegExp(r'#{1,6}\s'), '')
-        .replaceAll(RegExp(r'\*\*|__'), '')
+        .replaceAll(RegExp(r'\*{2,}|__'), '')
         .replaceAll(RegExp(r'\*|_'), '')
         .replaceAll(RegExp(r'`{1,3}'), '')
         .replaceAll(RegExp(r'>\s'), '')

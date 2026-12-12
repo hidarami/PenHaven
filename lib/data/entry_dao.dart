@@ -131,6 +131,17 @@ class EntryDao {
     await db.delete('entries', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Takes every piece out of a collection (they become loose pieces).
+  Future<void> detachFromStory(String storyId) async {
+    final db = await DatabaseHelper.instance.database;
+    await db.update(
+      'entries',
+      {'storyId': null},
+      where: 'storyId = ?',
+      whereArgs: [storyId],
+    );
+  }
+
   /// Count of non-deleted entries in a story.
   Future<int> countByStory(String storyId) async {
     final db = await DatabaseHelper.instance.database;

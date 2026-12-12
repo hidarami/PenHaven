@@ -8,10 +8,9 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/app_state.dart';
-import '../providers/atmosphere_state.dart';
+import '../providers/palette_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import 'neumorphic_widgets.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // INLINE IMAGE WIDGET
@@ -57,7 +56,7 @@ class InlineImageWidget extends StatelessWidget {
     final dark = context.watch<AppState>().isDarkMode;
     return Container(
       height: 120,
-      color: AppColors.neuDark(dark).withValues(alpha: 0.1),
+      color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.06),
       child: const Center(
         child: Icon(
           Icons.broken_image_outlined,
@@ -138,29 +137,29 @@ class _StoryCreateDialogState extends State<StoryCreateDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('New Story', style: AppTypography.panelHeader(textColor)),
+            Text('New collection', style: AppTypography.panelHeader(textColor)),
             const SizedBox(height: 20),
-            NeumorphicInput(
+            TextField(
               controller: _titleController,
-              hintText: 'Story title...',
               autofocus: true,
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => FocusScope.of(context).nextFocus(),
+              decoration: const InputDecoration(hintText: 'Name...'),
             ),
             const SizedBox(height: 12),
-            NeumorphicInput(
+            TextField(
               controller: _descController,
-              hintText: 'Description (optional)',
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
+              decoration:
+                  const InputDecoration(hintText: 'Description (optional)'),
             ),
             const SizedBox(height: 16),
-            if (!context.watch<AppState>().isMinimalistMode)
-              _CoverPickerRow(
-                path: _coverImagePath,
-                onPicked: (p) => setState(() => _coverImagePath = p),
-                onRemoved: () => setState(() => _coverImagePath = null),
-              ),
+            _CoverPickerRow(
+              path: _coverImagePath,
+              onPicked: (p) => setState(() => _coverImagePath = p),
+              onRemoved: () => setState(() => _coverImagePath = null),
+            ),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -171,14 +170,12 @@ class _StoryCreateDialogState extends State<StoryCreateDialog> {
                       style: AppTypography.buttonLabel(mutedColor)),
                 ),
                 const SizedBox(width: 8),
-                NeumorphicButton(
-                  onTap: _canSubmit ? _submit : null,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                TextButton(
+                  onPressed: _canSubmit ? _submit : null,
                   child: Text(
                     'Create',
                     style: AppTypography.buttonLabel(
-                      _canSubmit ? AppColors.aqua : mutedColor,
+                      _canSubmit ? AppColors.accent : mutedColor,
                     ),
                   ),
                 ),
@@ -228,7 +225,7 @@ class CadmusMarkdownBody extends StatelessWidget {
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final codeBg = dark ? AppColors.codeBgDark : AppColors.codeBgLight;
-    final accent = context.watch<AtmosphereState>().accentColor;
+    final accent = context.watch<PaletteState>().accentColor;
 
     // Use user's preferred body font
     final bodyStyle = AppTypography.bodyTextFor(preferredFont, textColor);

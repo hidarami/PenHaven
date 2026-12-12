@@ -16,7 +16,7 @@ class AboutSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
-    const accentColor = AppColors.aqua;
+    final accentColor = AppColors.accent;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -87,9 +87,9 @@ class AboutSection extends StatelessWidget {
 
                 // Philosophy quote
                 Text(
-                  '"A journal for your words.\n'
-                  'Offline-first, with an optional\n'
-                  'community sanctuary."',
+                  '"Write anything.\n'
+                  'Private first, with an optional\n'
+                  'community to read and be read."',
                   style: GoogleFonts.crimsonPro(
                     fontSize: 17,
                     fontStyle: FontStyle.italic,
@@ -113,8 +113,8 @@ class AboutSection extends StatelessWidget {
 
                 // Design principles (brief)
                 _PrincipleRow(
-                  icon: Icons.wb_sunny_outlined,
-                  label: 'Time-and-weather themes, plus 21 manual themes',
+                  icon: Icons.lock_outline,
+                  label: 'Private by default: no ads, trackers or location',
                   mutedColor: mutedColor,
                   textColor: textColor,
                 ),

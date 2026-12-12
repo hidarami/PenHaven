@@ -12,7 +12,7 @@ import '../../models/published_entry.dart';
 import '../../models/community_comment.dart';
 import '../../models/editor_block.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
@@ -56,7 +56,7 @@ class ReflectionViewer extends StatefulWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
               content:
-                  Text('This reflection may have been removed or is private.')),
+                  Text('This reply may have been removed or is private.')),
         );
       }
       return;
@@ -238,7 +238,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
     final fontName = context.watch<AppState>().preferredFont;
@@ -260,7 +260,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
               child: Container(
                 height: 2.5,
                 width: MediaQuery.of(context).size.width * _readProgress,
-                color: AppColors.teal.withValues(alpha: 0.7),
+                color: AppColors.ink.withValues(alpha: 0.7),
               ),
             ),
 
@@ -409,7 +409,7 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  'This entry may have been removed by its author.',
+                                  'This piece may have been removed by its author.',
                                 ),
                               ),
                             );
@@ -427,23 +427,23 @@ class _ReflectionViewerState extends State<ReflectionViewer> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: AppColors.teal.withValues(alpha: 0.08),
+                          color: AppColors.ink.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: AppColors.teal.withValues(alpha: 0.25)),
+                              color: AppColors.ink.withValues(alpha: 0.25)),
                         ),
                         child: Row(children: [
                           Icon(Icons.lock_outline_rounded,
-                              size: 14, color: AppColors.teal.withValues(alpha: 0.8)),
+                              size: 14, color: AppColors.ink.withValues(alpha: 0.8)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Private reflection — only you and the author of '
-                              'the original entry can see this. They can appreciate '
+                              'Private reply: only you and the author of '
+                              'the original piece can see this. They can appreciate '
                               'and respond, but cannot edit or delete it.',
                               style: GoogleFonts.inter(
                                   fontSize: 11,
-                                  color: AppColors.teal.withValues(alpha: 0.85),
+                                  color: AppColors.ink.withValues(alpha: 0.85),
                                   height: 1.4),
                             ),
                           ),
@@ -633,10 +633,10 @@ class _RespondSection extends StatelessWidget {
                     height: 15,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
-                      color: isAnon ? AppColors.aqua : Colors.transparent,
+                      color: isAnon ? AppColors.accent : Colors.transparent,
                       border: Border.all(
                           color: isAnon
-                              ? AppColors.aqua
+                              ? AppColors.accent
                               : mutedColor.withValues(alpha: 0.5),
                           width: 1.5),
                     ),
@@ -657,21 +657,21 @@ class _RespondSection extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                      color: AppColors.aqua.withValues(alpha: 0.12),
+                      color: AppColors.accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(18),
                       border:
-                          Border.all(color: AppColors.aqua.withValues(alpha: 0.4))),
+                          Border.all(color: AppColors.accent.withValues(alpha: 0.4))),
                   child: submitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 12,
                           height: 12,
                           child: CircularProgressIndicator(
-                              strokeWidth: 1.5, color: AppColors.aqua))
+                              strokeWidth: 1.5, color: AppColors.accent))
                       : Text('Reply',
                           style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.aqua)),
+                              color: AppColors.accent)),
                 ),
               ),
             ]),

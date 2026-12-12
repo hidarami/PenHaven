@@ -4,12 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../atmosphere/atmosphere_overlay.dart';
-import '../atmosphere/atmosphere_image_layer.dart';
-import '../atmosphere/painters/dust_mote_painter.dart';
-import '../atmosphere/painters/starfield_painter.dart';
 import '../models/entry.dart';
-import '../providers/atmosphere_state.dart';
+import '../providers/palette_state.dart';
 import '../providers/app_state.dart';
 import '../theme/app_colors.dart';
 import 'community/community_search_screen.dart';
@@ -17,19 +13,20 @@ import 'community/profile_screen.dart';
 import 'editor/editor_screen.dart';
 import 'library/library_panel.dart';
 import 'search/search_screen.dart';
-import 'story/story_panel.dart';
+import '../theme/motion.dart';
+import 'home/write_panel.dart';
 import 'community/community_panel.dart';
 import 'menu/menu_panel.dart';
 import 'home_persistent_ui.dart';
 import 'lock_screen.dart';
-import '../widgets/tutorial_overlay.dart';
 import '../widgets/main_bottom_nav.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HOME SCREEN
-// Root of the app after splash. Panels (Home / Library / Sanctuary / Profile)
-// are switched via the bottom navigation bar — no swipe navigation.
-// The center "+" button in the bottom nav creates a new entry.
+// Root of the app after splash. Panels (Write / Shelf / Read / You) are
+// switched via the bottom navigation bar, with no swipe navigation. Read only
+// appears once the community is switched on.
+// The centre "+" starts a new piece and opens the editor straight away.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class HomeScreen extends StatefulWidget {
@@ -41,7 +38,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? _lockTimer;
-  bool _showTutorial = false;
   int _tabIndex = 0;
 
   @override
@@ -50,11 +46,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AppState>().runMercyArchive();
       _checkPendingLock();
-      if (!context.read<AppState>().hasSeenNavTutorial) {
-        setState(() => _showTutorial = true);
-      }
     });
   }
 
@@ -107,38 +99,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _openMenu() async {
-    await MenuPanel.show(context);
+  void _openMenu(Offset origin) async {
+    await MenuPanel.show(context, origin: origin);
   }
 
-  Future<void> _createNewEntry() async {
+  /// Tap + and you are writing: a new loose piece opens straight in the
+  /// editor. No collection is needed, and an empty piece is discarded when
+  /// the editor closes without any words.
+  Future<void> _createNewEntry(Offset origin) async {
     final appState = context.read<AppState>();
-    if (!appState.hasStories || appState.activeStory == null) {
-      setState(() => _tabIndex = 1);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Create a story first in your Library.')),
-      );
-      return;
-    }
     try {
       final entry = await appState.createEntry();
       if (!mounted) return;
       final result = await Navigator.of(context).push<Entry>(
-        MaterialPageRoute(builder: (_) => EditorScreen(entry: entry)),
+        LiquidRoute<Entry>(
+          origin: origin,
+          rim: true,
+          builder: (_) => EditorScreen(entry: entry),
+        ),
       );
       if (result != null && mounted) appState.refreshEntries();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to create entry: $e')),
+        SnackBar(content: Text('Could not start a new piece: $e')),
       );
     }
   }
 
   void _openSearch() {
     final dark = context.read<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
 
@@ -198,23 +189,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: AppColors.aqua.withValues(alpha: 0.1),
+                          color: AppColors.accent.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.book_outlined,
-                            color: AppColors.aqua, size: 20),
+                        child: Icon(Icons.book_outlined,
+                            color: AppColors.accent, size: 20),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('My Entries',
+                            Text('My writing',
                                 style: GoogleFonts.inter(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     color: textColor)),
-                            Text('Search within your journal',
+                            Text('Search your writing',
                                 style: GoogleFonts.inter(
                                     fontSize: 12, color: mutedColor)),
                           ],
@@ -250,11 +241,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: AppColors.aqua.withValues(alpha: 0.1),
+                            color: AppColors.accent.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.people_outline_rounded,
-                              color: AppColors.aqua, size: 20),
+                          child: Icon(Icons.people_outline_rounded,
+                              color: AppColors.accent, size: 20),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -267,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       fontWeight: FontWeight.w600,
                                       color: textColor)),
                               Text(
-                                  'Search all published entries from writers',
+                                  'Search pieces published by others',
                                   style: GoogleFonts.inter(
                                       fontSize: 12, color: mutedColor)),
                             ],
@@ -291,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final dark = appState.isDarkMode;
-    final atmo = context.watch<AtmosphereState>();
+    final atmo = context.watch<PaletteState>();
     final sanctuaryOn = appState.isSanctuaryEnabled;
 
     if (appState.isLocked) {
@@ -302,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final safeIndex = _tabIndex.clamp(0, maxIndex);
 
     final panels = <Widget>[
-      const StoryPanel(),
+      const WritePanel(),
       const LibraryPanel(),
       if (sanctuaryOn) const CommunityPanel(),
       const ProfileScreen(),
@@ -310,35 +301,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     return Scaffold(
       backgroundColor: atmo.backgroundFor(dark),
-      body: AtmosphereBackground(
-        child: Stack(
-          children: [
-            IndexedStack(index: safeIndex, children: panels),
-            const AtmosphereOverlay(),
-            const AtmosphereImageLayer(),
-            const DustMoteOverlay(),
-            const StarfieldOverlay(),
-            HomePersistentUI(onMenuTap: _openMenu, onSearchTap: _openSearch),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: MainBottomNav(
-                currentIndex: safeIndex,
-                showSanctuary: sanctuaryOn,
-                onTabSelected: (i) => setState(() => _tabIndex = i),
-                onAddPressed: _createNewEntry,
-              ),
+      body: Stack(
+        children: [
+          IndexedStack(index: safeIndex, children: panels),
+          HomePersistentUI(onMenuTap: _openMenu, onSearchTap: _openSearch),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: MainBottomNav(
+              currentIndex: safeIndex,
+              showSanctuary: sanctuaryOn,
+              onTabSelected: (i) => setState(() => _tabIndex = i),
+              onAddPressed: _createNewEntry,
             ),
-            if (_showTutorial)
-              NavTutorialOverlay(
-                onDone: () {
-                  context.read<AppState>().markNavTutorialSeen();
-                  setState(() => _showTutorial = false);
-                },
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -69,7 +69,7 @@ class EntryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry.title.isEmpty ? 'Untitled' : entry.title,
+                        entry.displayTitle,
                         style: GoogleFonts.crimsonPro(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -80,10 +80,10 @@ class EntryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
 
-                      if (entry.preview().isNotEmpty) ...[
+                      if (entry.displayPreview().isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          entry.preview(90),
+                          entry.displayPreview(90),
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             color: mutedColor,
@@ -143,8 +143,8 @@ class EntryCard extends StatelessWidget {
             const SizedBox(height: 8),
             ListTile(
               leading:
-                  const Icon(Icons.delete_outline, color: AppColors.danger),
-              title: const Text('Delete entry',
+                  Icon(Icons.delete_outline, color: AppColors.danger),
+              title: Text('Delete piece',
                   style: TextStyle(color: AppColors.danger)),
               onTap: () {
                 Navigator.pop(ctx);

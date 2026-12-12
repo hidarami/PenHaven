@@ -7,8 +7,9 @@ import 'package:intl/intl.dart';
 
 import 'dart:io';
 import '../../models/reflection.dart';
+import '../../config/labels.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
@@ -70,7 +71,7 @@ class _LibraryPanelState extends State<LibraryPanel>
         final dark = appState.isDarkMode;
         final textColor = dark ? AppColors.textDark : AppColors.textLight;
         final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
-        final accent = context.watch<AtmosphereState>().accentColor;
+        final accent = context.watch<PaletteState>().accentColor;
         final divColor =
             dark ? AppColors.dividerDark : AppColors.dividerLight;
 
@@ -96,11 +97,11 @@ class _LibraryPanelState extends State<LibraryPanel>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Library',
+                          Text(Labels.tabShelf,
                               style: AppTypography.panelHeader(textColor)),
                           const SizedBox(height: 4),
                           Text(
-                            'Your writing collections.',
+                            'Your collections.',
                             style: GoogleFonts.crimsonPro(
                               fontSize: 16,
                               fontStyle: FontStyle.italic,
@@ -150,8 +151,8 @@ class _LibraryPanelState extends State<LibraryPanel>
                   TabBar(
                     controller: _mainTab,
                     tabs: const [
-                      Tab(text: 'Stories'),
-                      Tab(text: 'Reflections'),
+                      Tab(text: Labels.collections),
+                      Tab(text: Labels.replies),
                     ],
                     labelColor: accent,
                     unselectedLabelColor: mutedColor,
@@ -184,7 +185,7 @@ class _LibraryPanelState extends State<LibraryPanel>
                                     color: accent.withValues(alpha: 0.8)),
                                 const SizedBox(width: 6),
                                 Text(
-                                  '${stories.length} ${stories.length == 1 ? "story" : "stories"}',
+                                  '${stories.length} ${stories.length == 1 ? "collection" : "collections"}',
                                   style: GoogleFonts.inter(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
@@ -284,7 +285,7 @@ class _LibraryPanelState extends State<LibraryPanel>
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to create story: $e')),
+        SnackBar(content: Text('Could not create the collection: $e')),
       );
     }
   }
@@ -313,7 +314,7 @@ class _SortDropdown extends StatelessWidget {
         current == _SortBy.lastEdited ? 'Last edited' : 'A–Z';
     return PopupMenuButton<_SortBy>(
       onSelected: onChanged,
-      color: dark ? AppColors.warmDark : AppColors.warmWhite,
+      color: dark ? AppColors.black : AppColors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 4,
       child: Row(
@@ -338,7 +339,7 @@ class _SortDropdown extends StatelessWidget {
         child: Row(
           children: [
             if (current == val) ...[
-              const Icon(Icons.check_rounded, size: 14, color: AppColors.aqua),
+              Icon(Icons.check_rounded, size: 14, color: AppColors.accent),
               const SizedBox(width: 8),
             ] else
               const SizedBox(width: 22),
@@ -382,7 +383,7 @@ class _ReflectionsTab extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
-            'No reflections received yet.\nPublish entries to Sanctuary so others can reflect on them.',
+            'No replies yet.\nWhen you publish a piece, others can write back to it.',
             textAlign: TextAlign.center,
             style: GoogleFonts.crimsonPro(
               fontSize: 17,
@@ -494,7 +495,7 @@ class _ReceivedReflectionCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (receivedReason == 'reflection')
                 Text(
-                  'Someone wrote back on your reflection',
+                  'Someone wrote back to your piece',
                   style: GoogleFonts.inter(
                       fontSize: 11, color: mutedColor, fontStyle: FontStyle.italic),
                   maxLines: 1,
@@ -532,13 +533,13 @@ class _ReceivedReflectionCard extends StatelessWidget {
                 GestureDetector(
                   onTap: () => ReflectionViewer.openById(context, inspirationId),
                   child: Text(
-                    'Inspired by ${inspirationAuthor ?? "someone"}\'s reflection',
+                    'Inspired by ${inspirationAuthor ?? "someone"}\'s reply',
                     style: GoogleFonts.inter(
                         fontSize: 11,
-                        color: AppColors.aqua,
+                        color: AppColors.accent,
                         fontStyle: FontStyle.italic,
                         decoration: TextDecoration.underline,
-                        decorationColor: AppColors.aqua),
+                        decorationColor: AppColors.accent),
                   ),
                 ),
               ],

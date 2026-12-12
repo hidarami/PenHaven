@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/published_entry.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../theme/app_colors.dart';
 import 'community_entry_viewer.dart';
@@ -61,7 +61,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
 
@@ -104,7 +104,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 12),
-                            hintText: 'Search community entries...',
+                            hintText: 'Search published pieces...',
                             hintStyle: GoogleFonts.inter(
                                 fontSize: 15, color: mutedColor),
                             prefixIcon: Icon(Icons.search_rounded,
@@ -252,7 +252,7 @@ class _Hint extends StatelessWidget {
             Icon(Icons.people_outline_rounded,
                 size: 52, color: mutedColor.withValues(alpha: 0.25)),
             const SizedBox(height: 14),
-            Text('Search community entries.',
+            Text('Search published pieces.',
                 style: GoogleFonts.crimsonPro(
                   fontSize: 18,
                   fontStyle: FontStyle.italic,

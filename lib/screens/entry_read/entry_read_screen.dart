@@ -13,11 +13,8 @@ import 'package:provider/provider.dart';
 
 
 import '../../models/entry.dart';
-import '../../atmosphere/atmosphere_overlay.dart';
-import '../../atmosphere/atmosphere_image_layer.dart';
-import '../../atmosphere/painters/starfield_painter.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../theme/app_colors.dart';
 import '../editor/editor_screen.dart';
 import '../../services/cloudflare_service.dart';
@@ -109,7 +106,7 @@ class _EntryReadScreenState extends State<EntryReadScreen> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
 
     return Scaffold(
       backgroundColor: bg,
@@ -121,12 +118,6 @@ class _EntryReadScreenState extends State<EntryReadScreen> {
             behavior: HitTestBehavior.translucent,
             child: _ReadContent(entry: _entry, isDark: dark),
           ),
-          // ── Atmosphere visual overlay (glow painters) ──────────────────
-          const AtmosphereOverlay(),
-          // ── Atmosphere image layer (PNG window/shadow overlays) ─────────
-          const AtmosphereImageLayer(),
-          // ── Starfield (Midnight Ink, clear skies only) ───────────────────
-          const StarfieldOverlay(),
           // ── Glassmorphic community stats pill / share pill ────────────────
       _PublishedStatsPill(entryId: _entry.id, entry: _entry),
         ],
@@ -164,7 +155,7 @@ class _ReadContent extends StatelessWidget {
               path: entry.headerImage!,
               ratio: entry.headerImageRatio,
               backgroundColor:
-                  context.watch<AtmosphereState>().backgroundFor(isDark),
+                  context.watch<PaletteState>().backgroundFor(isDark),
             ),
           )
         else
@@ -440,7 +431,7 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
 
@@ -515,11 +506,11 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(3),
                                   color: _isAnon
-                                      ? AppColors.aqua
+                                      ? AppColors.accent
                                       : Colors.transparent,
                                   border: Border.all(
                                       color: _isAnon
-                                          ? AppColors.aqua
+                                          ? AppColors.accent
                                           : mutedColor.withValues(alpha: 0.5),
                                       width: 1.5)),
                               child: _isAnon
@@ -540,22 +531,22 @@ class _InlineRepliesSheetState extends State<_InlineRepliesSheet> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 7),
                             decoration: BoxDecoration(
-                                color: AppColors.aqua.withValues(alpha: 0.12),
+                                color: AppColors.accent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                    color: AppColors.aqua.withValues(alpha: 0.4))),
+                                    color: AppColors.accent.withValues(alpha: 0.4))),
                             child: _submitting
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 12,
                                     height: 12,
                                     child: CircularProgressIndicator(
                                         strokeWidth: 1.5,
-                                        color: AppColors.aqua))
+                                        color: AppColors.accent))
                                 : Text('Reply',
                                     style: GoogleFonts.inter(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.aqua)),
+                                        color: AppColors.accent)),
                           ),
                         ),
                       ],
@@ -722,7 +713,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     final divColor = dark ? AppColors.dividerDark : AppColors.dividerLight;
@@ -811,11 +802,11 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(3),
                                   color: _isAnon
-                                      ? AppColors.aqua
+                                      ? AppColors.accent
                                       : Colors.transparent,
                                   border: Border.all(
                                       color: _isAnon
-                                          ? AppColors.aqua
+                                          ? AppColors.accent
                                           : mutedColor.withValues(alpha: 0.5),
                                       width: 1.5)),
                               child: _isAnon
@@ -836,22 +827,22 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 7),
                             decoration: BoxDecoration(
-                                color: AppColors.aqua.withValues(alpha: 0.12),
+                                color: AppColors.accent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                    color: AppColors.aqua.withValues(alpha: 0.4))),
+                                    color: AppColors.accent.withValues(alpha: 0.4))),
                             child: _submitting
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 12,
                                     height: 12,
                                     child: CircularProgressIndicator(
                                         strokeWidth: 1.5,
-                                        color: AppColors.aqua))
+                                        color: AppColors.accent))
                                 : Text('Post',
                                     style: GoogleFonts.inter(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.aqua)),
+                                        color: AppColors.accent)),
                           ),
                         ),
                       ],
@@ -910,7 +901,7 @@ class _InlineCommentsSheetState extends State<_InlineCommentsSheet> {
                                                 Navigator.pop(ctx);
                                                 _deleteComment(c.id);
                                               },
-                                              child: const Text('Delete',
+                                              child: Text('Delete',
                                                   style: TextStyle(
                                                       color:
                                                           AppColors.danger)),
