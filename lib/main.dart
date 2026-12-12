@@ -1,10 +1,9 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/app_state.dart';
-import 'providers/atmosphere_state.dart';
+import 'providers/palette_state.dart';
 import 'providers/editor_state.dart';
 import 'providers/community_state.dart';
 import 'screens/splash_screen.dart';
@@ -23,7 +22,6 @@ void main() async {
   }
   await CloudflareService.initialize();
   await NotificationService.instance.init();
-  unawaited(NotificationService.instance.requestPermission());
   runApp(const CadmusApp());
 }
 
@@ -35,7 +33,7 @@ class CadmusApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AppState()),
-        ChangeNotifierProvider(create: (_) => AtmosphereState()),
+        ChangeNotifierProvider(create: (_) => PaletteState()),
         ChangeNotifierProvider(create: (_) => EditorState()),
         ChangeNotifierProvider(create: (_) => CommunityState()),
       ],

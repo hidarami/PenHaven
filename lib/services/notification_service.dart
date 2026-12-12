@@ -1,16 +1,17 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest_all.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NOTIFICATION SERVICE
-// Handles local push notifications for:
-//   - Task deadlines (1h before)
+// Shows local notifications for community activity (appreciations, replies).
 //
-// Uses flutter_local_notifications. No backend required.
-// All data stays local.
+// Cadmus is private first, so nothing here runs until the writer publishes
+// for the first time: the permission prompt is requested at that moment
+// (see CommunityState.publishEntry), never at app launch.
+//
+// Delivery from the server (push) is a separate step; this service is the
+// on-device half that turns an incoming event into a notification.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class NotificationService {
@@ -21,28 +22,20 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
-  static const _channelId = 'flow_main';
-  static const _channelName = 'Cadmus';
-  static const _channelDesc = 'Reminders and updates from Cadmus';
+  static const _channelId = 'cadmus_community';
+  static const _channelName = 'Community';
+  static const _channelDesc = 'Appreciations and replies to your writing';
 
   static const _androidChannel = AndroidNotificationChannel(
     _channelId,
     _channelName,
     description: _channelDesc,
-    importance: Importance.high,
+    importance: Importance.defaultImportance,
   );
-
-  // ── IDs ──────────────────────────────────────────────────────────────────
-  static const int _taskBaseId = 3000; // task notifications start here
 
   Future<void> init() async {
     if (_initialized) return;
     try {
-      tz.initializeTimeZones();
-      try {
-        tz.setLocalLocation(tz.local);
-      } catch (e) { debugPrint('[notification_service] $e'); }
-
       const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
       const iosInit = DarwinInitializationSettings(
         requestAlertPermission: false,
@@ -67,6 +60,9 @@ class NotificationService {
     }
   }
 
+  /// Asks the OS for permission to show notifications. Call this at a moment
+  /// the writer would expect it (for example right after they publish), not
+  /// at launch.
   Future<bool> requestPermission() async {
     if (!_initialized) await init();
     try {
@@ -82,80 +78,41 @@ class NotificationService {
             AndroidFlutterLocalNotificationsPlugin>();
         return await android?.requestNotificationsPermission() ?? false;
       }
-    } catch (e) { debugPrint('[notification_service] $e'); }
+    } catch (e) {
+      debugPrint('[NotificationService] requestPermission: $e');
+    }
     return false;
   }
-
-  // ── Helpers ───────────────────────────────────────────────────────────────
 
   NotificationDetails get _details => const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,
           channelDescription: _channelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
           icon: '@mipmap/ic_launcher',
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
-          presentSound: true,
+          presentSound: false,
         ),
       );
 
-  // ── Immediate notifications ───────────────────────────────────────────────
-
-  Future<void> showMilestone(int words) async {
-    if (!_initialized) await init();
-    final label = words >= 5000
-        ? 'Five thousand words'
-        : words >= 2000
-            ? 'Two thousand words'
-            : words >= 1000
-                ? 'One thousand words'
-                : 'Five hundred words';
-    try {
-      await _plugin.show(
-          4001, '✦ $label', 'Keep writing. This is real.', _details);
-    } catch (e) {
-      debugPrint('[NotificationService] showMilestone: $e');
-    }
-  }
-
-  // ── Scheduled notifications ───────────────────────────────────────────────
-
-  Future<void> scheduleTaskDeadline({
-    required String taskId,
+  /// Shows one community notification. [id] lets a later event for the same
+  /// piece replace the earlier one instead of stacking.
+  Future<void> showCommunity({
+    required int id,
     required String title,
-    required DateTime deadline,
+    required String body,
   }) async {
     if (!_initialized) await init();
-    final notifyAt = deadline.subtract(const Duration(hours: 1));
-    if (notifyAt.isBefore(DateTime.now())) return;
-
-    // Use hashCode to get consistent int ID from string task id
-    final notifId = _taskBaseId + (taskId.hashCode.abs() % 900);
-
     try {
-      await _plugin.zonedSchedule(
-        notifId,
-        '📝 Task due soon',
-        title,
-        tz.TZDateTime.from(notifyAt, tz.local),
-        _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-      );
+      await _plugin.show(id, title, body, _details);
     } catch (e) {
-      debugPrint('[NotificationService] scheduleTaskDeadline: $e');
+      debugPrint('[NotificationService] showCommunity: $e');
     }
-  }
-
-  Future<void> cancelTask(String taskId) async {
-    final notifId = _taskBaseId + (taskId.hashCode.abs() % 900);
-    await _plugin.cancel(notifId);
   }
 
   Future<void> cancelAll() async => _plugin.cancelAll();

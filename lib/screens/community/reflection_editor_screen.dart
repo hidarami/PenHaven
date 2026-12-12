@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/published_entry.dart';
 import '../../models/reflection.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
@@ -112,7 +112,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
       if (ok) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Reflection published to Sanctuary ✓')),
+          const SnackBar(content: Text('Reply published ✓')),
         );
       } else {
         ScaffoldMessenger.of(context)
@@ -158,7 +158,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
     final topPad = MediaQuery.of(context).padding.top;
@@ -184,7 +184,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                   '$_wordCount / $_minWords words',
                   style: GoogleFonts.inter(
                     fontSize: 12,
-                    color: _canPublish ? AppColors.teal : mutedColor,
+                    color: _canPublish ? AppColors.ink : mutedColor,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -197,16 +197,16 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
-                        color: AppColors.teal.withValues(alpha: 0.08),
+                        color: AppColors.ink.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: AppColors.teal.withValues(alpha: 0.3)),
+                            color: AppColors.ink.withValues(alpha: 0.3)),
                       ),
                       child: Text('Save Private',
                           style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.teal)),
+                              color: AppColors.ink)),
                     ),
                   ),
                 const SizedBox(width: 8),
@@ -219,24 +219,24 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                         horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
                       color: _canPublish
-                          ? AppColors.aqua.withValues(alpha: 0.12)
+                          ? AppColors.accent.withValues(alpha: 0.12)
                           : Colors.grey.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                           color: _canPublish
-                              ? AppColors.aqua.withValues(alpha: 0.4)
+                              ? AppColors.accent.withValues(alpha: 0.4)
                               : Colors.grey.withValues(alpha: 0.2)),
                     ),
                     child: _saving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16, height: 16,
                             child: CircularProgressIndicator(
-                                strokeWidth: 1.5, color: AppColors.aqua))
+                                strokeWidth: 1.5, color: AppColors.accent))
                         : Text('Publish',
                             style: GoogleFonts.inter(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: _canPublish ? AppColors.aqua : mutedColor)),
+                                color: _canPublish ? AppColors.accent : mutedColor)),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -269,22 +269,22 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.aqua.withValues(alpha: 0.06),
+                        color: AppColors.accent.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: AppColors.aqua.withValues(alpha: 0.2)),
+                            color: AppColors.accent.withValues(alpha: 0.2)),
                       ),
                       child: Row(children: [
                         Icon(Icons.info_outline_rounded,
-                            size: 14, color: AppColors.aqua.withValues(alpha: 0.7)),
+                            size: 14, color: AppColors.accent.withValues(alpha: 0.7)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Published Reflections need 150+ words. '
+                            'Published replies need 150+ words. '
                             'Shorter pieces can be saved privately.',
                             style: GoogleFonts.inter(
                                 fontSize: 12,
-                                color: AppColors.aqua.withValues(alpha: 0.85),
+                                color: AppColors.accent.withValues(alpha: 0.85),
                                 height: 1.4),
                           ),
                         ),
@@ -303,7 +303,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
-                      hintText: 'Reflection title...',
+                      hintText: 'Title (optional)',
                       hintStyle: GoogleFonts.crimsonPro(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
@@ -325,7 +325,7 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
-                      hintText: 'Write your reflection...',
+                      hintText: 'Write your reply...',
                       hintStyle: GoogleFonts.crimsonPro(
                           fontSize: 18,
                           color: mutedColor.withValues(alpha: 0.45),
@@ -345,10 +345,10 @@ class _ReflectionEditorScreenState extends State<ReflectionEditorScreen> {
                         width: 18, height: 18,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(5),
-                          color: _isAnon ? AppColors.aqua : Colors.transparent,
+                          color: _isAnon ? AppColors.accent : Colors.transparent,
                           border: Border.all(
                               color: _isAnon
-                                  ? AppColors.aqua
+                                  ? AppColors.accent
                                   : mutedColor.withValues(alpha: 0.5),
                               width: 1.5),
                         ),
@@ -420,7 +420,7 @@ class ReflectionOnCard extends StatelessWidget {
       children: [
         // "Reflection on" label
         Text(
-          'Reflection on',
+          'Reply to',
           style: GoogleFonts.inter(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -512,15 +512,15 @@ class ReflectionOnCard extends StatelessWidget {
                 ? () => onTapInspiration!(inspirationId!)
                 : null,
             child: Text(
-              'Inspired by $inspirationAuthor\'s reflection',
+              'Inspired by $inspirationAuthor\'s reply',
               style: GoogleFonts.inter(
                 fontSize: 12,
-                color: AppColors.aqua,
+                color: AppColors.accent,
                 fontStyle: FontStyle.italic,
                 decoration: (inspirationId != null && onTapInspiration != null)
                     ? TextDecoration.underline
                     : null,
-                decorationColor: AppColors.aqua,
+                decorationColor: AppColors.accent,
               ),
             ),
           ),

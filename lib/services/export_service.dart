@@ -37,7 +37,7 @@ class ExportService {
       final dateStr = DateFormat('EEEE, MMMM d, yyyy').format(entry.createdAt);
       final buffer = StringBuffer();
 
-      buffer.writeln(entry.title.isEmpty ? 'Untitled' : entry.title);
+      buffer.writeln(entry.displayTitle);
       buffer.writeln(dateStr);
       buffer.writeln();
 
@@ -49,19 +49,14 @@ class ExportService {
       }
       if (body.trim().isNotEmpty) buffer.writeln(body);
 
-      if (entry.formattedTimeSpent.isNotEmpty) {
-        buffer.writeln();
-        buffer.writeln('Time spent: ${entry.formattedTimeSpent}');
-      }
-
       final file = await _writeTempFile(
-        name: '${_sanitizeFilename(entry.title)}.txt',
+        name: '${_sanitizeFilename(entry.displayTitle)}.txt',
         content: buffer.toString(),
       );
 
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: entry.title.isEmpty ? 'Cadmus Entry' : entry.title,
+        subject: entry.displayTitle,
       );
     } catch (e) {
       debugPrint('[ExportService] exportAsTxt error: $e');
@@ -88,7 +83,7 @@ class ExportService {
   String _stripMarkdown(String md) {
     return md
         .replaceAll(RegExp(r'#{1,6}\s'), '')
-        .replaceAll(RegExp(r'\*\*|__'), '')
+        .replaceAll(RegExp(r'\*{2,}|__'), '')
         .replaceAll(RegExp(r'\*|_'), '')
         .replaceAll(RegExp(r'`{1,3}'), '')
         .replaceAll(RegExp(r'>\s'), '')
@@ -140,7 +135,7 @@ class ExportService {
               pw.SizedBox(height: 24),
             ],
             pw.Text(
-              entry.title.isEmpty ? 'Untitled' : entry.title,
+              entry.displayTitle,
               style: pw.TextStyle(fontSize: 28, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 6),
@@ -156,28 +151,19 @@ class ExportService {
                 bodyContent,
                 style: const pw.TextStyle(fontSize: 13, lineSpacing: 6),
               ),
-            if (entry.formattedTimeSpent.isNotEmpty) ...[
-              pw.SizedBox(height: 32),
-              pw.Divider(color: PdfColors.grey200),
-              pw.SizedBox(height: 8),
-              pw.Text(
-                'Time spent: ${entry.formattedTimeSpent}  •  Cadmus',
-                style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey500),
-              ),
-            ],
           ],
         ),
       );
 
       final bytes = await doc.save();
       final file = await _writeTempFileBytes(
-        name: '${_sanitizeFilename(entry.title)}.pdf',
+        name: '${_sanitizeFilename(entry.displayTitle)}.pdf',
         bytes: bytes,
       );
 
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'application/pdf')],
-        subject: entry.title.isEmpty ? 'Cadmus Entry' : entry.title,
+        subject: entry.displayTitle,
       );
     } catch (e) {
       debugPrint('[ExportService] exportAsPdf error: $e');
@@ -213,7 +199,7 @@ class ExportService {
 
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png')],
-        subject: entry.title,
+        subject: entry.displayTitle,
       );
     } catch (_) {
       // Silently fail — share sheet won't open
@@ -223,7 +209,7 @@ class ExportService {
   /// Builds the social card widget that should be wrapped in RepaintBoundary.
   /// Render this off-screen (e.g. via Offstage) then capture with the key.
   Widget buildSocialCardWidget(Entry entry, {bool isDark = false}) {
-    final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = isDark ? AppColors.black : AppColors.white;
     final textColor = isDark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = isDark ? AppColors.mutedDark : AppColors.mutedLight;
     final dateStr = DateFormat('MMMM d, yyyy').format(entry.createdAt);
@@ -242,14 +228,14 @@ class ExportService {
             width: 40,
             height: 3,
             decoration: BoxDecoration(
-              color: AppColors.aqua,
+              color: AppColors.accent,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           const SizedBox(height: 32),
           // Entry title
           Text(
-            entry.title.isEmpty ? 'Untitled' : entry.title,
+            entry.displayTitle,
             style: GoogleFonts.crimsonPro(
               fontSize: 28,
               fontWeight: FontWeight.w700,

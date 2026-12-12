@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../services/lock_service.dart';
 import '../../theme/app_colors.dart';
 import 'lock_numpad.dart';
@@ -119,7 +119,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.watch<AtmosphereState>().accentColor;
+    final accent = context.watch<PaletteState>().accentColor;
 
     if (_step == 3 && _recoveryCode != null) {
       return _RecoveryCodeDisplay(
@@ -138,7 +138,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
     };
 
     return Scaffold(
-      backgroundColor: AppColors.warmDark,
+      backgroundColor: AppColors.black,
       body: SafeArea(
         child: Column(
           children: [
@@ -261,13 +261,13 @@ class _RecoveryCodeDisplay extends StatelessWidget {
   const _RecoveryCodeDisplay({
     required this.code,
     required this.onDone,
-    this.accentColor = AppColors.aqua,
+    this.accentColor = AppColors.white,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.warmDark,
+      backgroundColor: AppColors.black,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),

@@ -42,14 +42,15 @@ class EntryContent extends StatelessWidget {
         children: [
           const SizedBox(height: 28),
 
-          // ── Title ──────────────────────────────────────────────────────
-          Text(
-            entry.title.isEmpty ? 'Untitled' : entry.title,
-            style: AppTypography.entryTitle(textColor),
-            textAlign: TextAlign.left,
-          ),
-
-          const SizedBox(height: 10),
+          // ── Title (optional: a piece can simply begin) ─────────────────
+          if (entry.title.trim().isNotEmpty) ...[
+            Text(
+              entry.title,
+              style: AppTypography.entryTitle(textColor),
+              textAlign: TextAlign.left,
+            ),
+            const SizedBox(height: 10),
+          ],
 
           // ── Date ───────────────────────────────────────────────────────
           Text(

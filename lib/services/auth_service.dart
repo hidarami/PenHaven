@@ -7,7 +7,6 @@ import 'package:local_auth/local_auth.dart';
 // Wraps local_auth for biometric authentication.
 // Used for:
 //   - App-level lock (if user enables in Settings)
-//   - Per-story lock (if story.isLocked = true)
 //
 // Android: Fingerprint / face unlock via BiometricPrompt
 // iOS: Face ID / Touch ID (same Dart API, different native impl)

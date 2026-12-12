@@ -8,7 +8,7 @@ import '../../theme/app_typography.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // ENTRY FOOTER
 // Appears at the bottom of the Read-Only entry view.
-// Shows: session time spent (Proof of Work) + last updated date.
+// Shows: the last updated date, when it differs from the created date.
 // 11pt, 50% opacity — small, muted, unobtrusive.
 // Only rendered if at least one piece of metadata exists.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -21,11 +21,10 @@ class EntryFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasTimeSpent = entry.formattedTimeSpent.isNotEmpty;
     final updatedStr = _updatedLabel();
 
     // Nothing to show
-    if (!hasTimeSpent && updatedStr == null) return const SizedBox.shrink();
+    if (updatedStr == null) return const SizedBox.shrink();
 
     final mutedColor = isDark ? AppColors.mutedDark : AppColors.mutedLight;
 
@@ -47,18 +46,11 @@ class EntryFooter extends StatelessWidget {
             spacing: 16,
             runSpacing: 4,
             children: [
-              if (hasTimeSpent)
-                _FooterItem(
-                  icon: Icons.timer_outlined,
-                  label: entry.formattedTimeSpent,
-                  color: mutedColor,
-                ),
-              if (updatedStr != null)
-                _FooterItem(
-                  icon: Icons.edit_outlined,
-                  label: updatedStr,
-                  color: mutedColor,
-                ),
+              _FooterItem(
+                icon: Icons.edit_outlined,
+                label: updatedStr,
+                color: mutedColor,
+              ),
             ],
           ),
         ],

@@ -20,14 +20,16 @@ class EntryImage {
   }
 }
 
+String? _nullIfEmpty(String? v) => (v == null || v.isEmpty) ? null : v;
+
 class Entry {
   final String id;
-  final String storyId;
+  final String? storyId; // null = a loose piece, not in any collection
   String title;
   String content; // Raw markdown text
   final DateTime createdAt;
   DateTime updatedAt;
-  int timeSpentSeconds; // Proof of Work — cumulative seconds in editor
+  int timeSpentSeconds; // no longer tracked; kept so old data and backups load
   String moodColor;
   String? headerImage; // Optional full-width banner (path)
   String?
@@ -39,7 +41,7 @@ class Entry {
 
   Entry({
     String? id,
-    required this.storyId,
+    this.storyId,
     this.title = '',
     this.content = '',
     DateTime? createdAt,
@@ -51,7 +53,7 @@ class Entry {
     List<EntryImage>? images,
     this.isDeleted = false,
     this.blocksJson,
-    this.textAlignment = 'justify',
+    this.textAlignment = 'left',
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
@@ -101,7 +103,7 @@ class Entry {
 
     return Entry(
       id: map['id'] as String?,
-      storyId: map['storyId'] as String? ?? '',
+      storyId: _nullIfEmpty(map['storyId'] as String?),
       title: map['title'] as String? ?? '',
       content: map['content'] as String? ?? '',
       createdAt: parseDate(map['createdAt']),
@@ -113,11 +115,13 @@ class Entry {
       images: parsedImages,
       isDeleted: map['isDeleted'] == 1 || map['isDeleted'] == true,
       blocksJson: map['blocksJson'] as String?,
-      textAlignment: map['textAlignment'] as String? ?? 'justify',
+      textAlignment: map['textAlignment'] as String? ?? 'left',
     );
   }
 
   Entry copyWith({
+    String? storyId,
+    bool clearStoryId = false,
     String? title,
     String? content,
     DateTime? updatedAt,
@@ -134,7 +138,7 @@ class Entry {
   }) {
     return Entry(
       id: id,
-      storyId: storyId,
+      storyId: clearStoryId ? null : (storyId ?? this.storyId),
       title: title ?? this.title,
       content: content ?? this.content,
       createdAt: createdAt,
@@ -152,28 +156,42 @@ class Entry {
 
   // ── Computed helpers ───────────────────────────────────────────────────
 
-  /// Human-readable time spent: "2h 15m", "45m", "30s"
-  String get formattedTimeSpent {
-    if (timeSpentSeconds <= 0) return '';
-    final h = timeSpentSeconds ~/ 3600;
-    final m = (timeSpentSeconds % 3600) ~/ 60;
-    final s = timeSpentSeconds % 60;
-    if (h > 0) return '${h}h ${m}m';
-    if (m > 0) return '${m}m';
-    return '${s}s';
-  }
-
-  /// Returns a plain-text preview (no markdown syntax), max [length] chars.
-  String preview([int length = 120]) {
-    final plain = content
+  /// Strips markdown syntax and trims to [length] characters.
+  static String _plain(String text, int length) {
+    final plain = text
         .replaceAll(RegExp(r'#{1,6}\s'), '')
-        .replaceAll(RegExp(r'\*\*|__'), '')
+        .replaceAll(RegExp(r'\*{2,}|__'), '')
         .replaceAll(RegExp(r'\*|_'), '')
         .replaceAll(RegExp(r'`{1,3}'), '')
         .replaceAll(RegExp(r'>\s'), '')
         .replaceAll(RegExp(r'\[([^\]]+)\]\([^)]+\)'), r'$1')
         .trim();
     return plain.length > length ? '${plain.substring(0, length)}…' : plain;
+  }
+
+  /// Returns a plain-text preview (no markdown syntax), max [length] chars.
+  String preview([int length = 120]) => _plain(content, length);
+
+  /// The title to show in lists and cards. A title is optional: when the
+  /// writer didn't give one, the first line of the piece stands in for it.
+  String get displayTitle {
+    final t = title.trim();
+    if (t.isNotEmpty) return t;
+    for (final line in content.split('\n')) {
+      final clean = _plain(line, 60);
+      if (clean.isNotEmpty) return clean;
+    }
+    return 'Untitled';
+  }
+
+  /// The preview to show under [displayTitle]. When the first line is
+  /// standing in for the title it is skipped, so it isn't shown twice.
+  String displayPreview([int length = 120]) {
+    if (title.trim().isNotEmpty) return preview(length);
+    final lines = content.split('\n');
+    final first = lines.indexWhere((l) => l.trim().isNotEmpty);
+    if (first == -1) return '';
+    return _plain(lines.skip(first + 1).join('\n'), length);
   }
 
   bool get hasImages => images.isNotEmpty;

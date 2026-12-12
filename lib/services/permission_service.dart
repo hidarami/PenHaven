@@ -5,7 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // PERMISSION SERVICE
 // Centralised runtime permission handling for Android.
-// iOS permissions are handled inline by system APIs (image_picker, geolocator)
+// iOS permissions are handled inline by system APIs (image_picker)
 // so they don't need explicit requests here.
 //
 // Call check methods before using their associated features.
@@ -38,20 +38,6 @@ class PermissionService {
     if (photos.isGranted) return true;
     final storage = await Permission.storage.status;
     return storage.isGranted;
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // LOCATION (for weather)
-  // ─────────────────────────────────────────────────────────────────────────
-
-  Future<bool> requestLocation() async {
-    final status = await Permission.locationWhenInUse.request();
-    return status.isGranted;
-  }
-
-  Future<bool> hasLocationPermission() async {
-    final status = await Permission.locationWhenInUse.status;
-    return status.isGranted;
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -117,27 +103,6 @@ class PermissionService {
         reason:
             'Cadmus needs access to your photos to add images to your entries. '
             'Please enable it in Settings.',
-      );
-    }
-
-    return false;
-  }
-
-  Future<bool> ensureLocation(BuildContext context) async {
-    if (await hasLocationPermission()) return true;
-
-    final granted = await requestLocation();
-    if (granted) return true;
-
-    final status = await Permission.locationWhenInUse.status;
-    if (status.isPermanentlyDenied && context.mounted) {
-      await showDeniedDialog(
-        context,
-        permissionName: 'Location',
-        reason:
-            'Cadmus uses your location to detect the local weather and set the '
-            'right atmosphere for your writing. '
-            'You can disable this in Settings.',
       );
     }
 

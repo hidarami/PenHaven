@@ -8,7 +8,7 @@ import '../settings/settings_screen.dart';
 import '../search/search_screen.dart';
 
 /// Bottom action rows inside the menu panel.
-/// Covers: Archived Tasks, Deleted Entries (Bin), Settings, Lock app.
+/// Covers: Deleted Entries (Bin), Settings, Lock app.
 class MenuActions extends StatelessWidget {
   final bool isDark;
   final Color bg;
@@ -60,7 +60,7 @@ class MenuActions extends StatelessWidget {
           // Deleted entries bin
           _ActionTile(
             icon: Icons.delete_outline_rounded,
-            label: 'Deleted Entries',
+            label: 'Deleted pieces',
             isDark: isDark,
             textColor: textColor,
             mutedColor: mutedColor,
@@ -116,7 +116,7 @@ class MenuActions extends StatelessWidget {
   ) {
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
-    final sheetBg = isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final sheetBg = isDark ? AppColors.black : AppColors.white;
 
     showModalBottomSheet(
       context: context,
@@ -150,7 +150,7 @@ class MenuActions extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
                     child: Text(
-                      'Deleted Entries',
+                      'Deleted pieces',
                       style: GoogleFonts.crimsonPro(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
@@ -180,7 +180,7 @@ class MenuActions extends StatelessWidget {
                           final entry = deleted[i];
                           return ListTile(
                             title: Text(
-                              entry.title.isEmpty ? 'Untitled' : entry.title,
+                              entry.displayTitle,
                               style: GoogleFonts.crimsonPro(
                                 fontSize: 17,
                                 color: textColor,
@@ -200,9 +200,9 @@ class MenuActions extends StatelessWidget {
                               children: [
                                 // Restore
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.restore_rounded,
-                                    color: AppColors.aqua,
+                                    color: AppColors.accent,
                                     size: 20,
                                   ),
                                   onPressed: () {
@@ -214,7 +214,7 @@ class MenuActions extends StatelessWidget {
                                 IconButton(
                                   icon: Icon(
                                     Icons.delete_forever_rounded,
-                                    color: Colors.redAccent.withValues(alpha: 0.75),
+                                    color: AppColors.ink.withValues(alpha: 0.75),
                                     size: 20,
                                   ),
                                   onPressed: () {

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cadmus/config/labels.dart';
 import 'package:cadmus/models/community_comment.dart';
 import 'package:cadmus/models/entry.dart';
 import 'package:cadmus/models/published_entry.dart';
 import 'package:cadmus/models/story.dart';
-import 'package:cadmus/models/todo.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Model + pure-logic tests.
@@ -114,21 +114,6 @@ void main() {
       expect(entry.preview(), 'short');
     });
 
-    test('formattedTimeSpent renders s / m / h', () {
-      final entry = Entry(storyId: 's1');
-
-      expect(entry.formattedTimeSpent, '', reason: 'nothing logged yet');
-
-      entry.timeSpentSeconds = 45;
-      expect(entry.formattedTimeSpent, '45s');
-
-      entry.timeSpentSeconds = 180;
-      expect(entry.formattedTimeSpent, '3m');
-
-      entry.timeSpentSeconds = 3660;
-      expect(entry.formattedTimeSpent, '1h 1m');
-    });
-
     test('isSameDayAs requires the same year, month and day', () {
       final entry = Entry(storyId: 's1', createdAt: DateTime(2024, 3, 9, 8));
 
@@ -189,46 +174,73 @@ void main() {
     });
   });
 
-  // Mercy auto-archiving (24h post-deadline / 48h post-creation) is enforced
-  // by TodoDao.archiveExpired() at load time; it needs a real database, so it
-  // is covered by the DAO queries rather than unit tests here.
-  group('Todo', () {
-    test('completed and archived flags round-trip through toMap/fromMap', () {
-      final completed = Todo.fromMap(
-        Todo(title: 'T', isCompleted: true).toMap(),
-      );
-      final archived = Todo.fromMap(
-        Todo(title: 'T', isArchived: true).toMap(),
-      );
-
-      expect(completed.isCompleted, isTrue);
-      expect(archived.isArchived, isTrue);
+  group('Loose pieces and titles', () {
+    test('a piece needs no collection', () {
+      final entry = Entry(content: 'hello');
+      expect(entry.storyId, isNull);
+      expect(Entry.fromMap(entry.toMap()).storyId, isNull);
     });
 
-    test('copyWith clearDeadline removes the deadline', () {
-      final todo = Todo(title: 'T', deadline: DateTime(2026, 5, 1));
-
-      expect(todo.copyWith(clearDeadline: true).deadline, isNull);
-      expect(todo.copyWith(title: 'New').deadline, DateTime(2026, 5, 1));
+    test('an empty storyId from the cloud mirror reads as no collection', () {
+      final map = Entry(content: 'x').toMap();
+      map['storyId'] = '';
+      expect(Entry.fromMap(map).storyId, isNull);
     });
 
-    test('fromMap tolerates sparse maps and boolean flags', () {
-      final sparse = Todo.fromMap(<String, dynamic>{});
-      expect(sparse.title, '');
-      expect(sparse.isCompleted, isFalse);
-      expect(sparse.deadline, isNull);
+    test('copyWith can put a piece in a collection and take it out', () {
+      final loose = Entry(content: 'x');
+      final filed = loose.copyWith(storyId: 's1');
+      expect(filed.storyId, 's1');
+      expect(filed.copyWith(clearStoryId: true).storyId, isNull);
+      // Unrelated edits keep the collection.
+      expect(filed.copyWith(title: 'T').storyId, 's1');
+    });
 
-      final restored = Todo.fromMap({
-        'id': 't1',
-        'title': 'T',
-        'isCompleted': true,
-        'createdAt': 'garbage',
-        'deadline': 'also-garbage',
-        'isArchived': 1,
-      });
-      expect(restored.isCompleted, isTrue);
-      expect(restored.isArchived, isTrue);
-      expect(restored.deadline, isNull);
+    test('displayTitle prefers the written title', () {
+      final entry = Entry(title: '  Dusk ', content: 'First line\nSecond');
+      expect(entry.displayTitle, 'Dusk');
+    });
+
+    test('displayTitle falls back to the first non-empty line', () {
+      final entry = Entry(content: '\n\n  **Bold** opening line\nmore');
+      expect(entry.displayTitle, 'Bold opening line');
+    });
+
+    test('displayTitle trims a very long first line', () {
+      final entry = Entry(content: 'a' * 200);
+      expect(entry.displayTitle.length, lessThanOrEqualTo(61));
+      expect(entry.displayTitle.endsWith('…'), isTrue);
+    });
+
+    test('displayTitle is Untitled when there is nothing', () {
+      expect(Entry().displayTitle, 'Untitled');
+    });
+
+    test('displayPreview skips the line standing in for the title', () {
+      final entry = Entry(content: 'The title line\nThe body begins here.');
+      expect(entry.displayPreview(), 'The body begins here.');
+    });
+
+    test('displayPreview keeps the first line when there is a real title', () {
+      final entry = Entry(title: 'T', content: 'Body first line\nMore');
+      expect(entry.displayPreview(), startsWith('Body first line'));
+    });
+
+    test('preview strips triple-asterisk markers', () {
+      final entry = Entry(content: '***"Why?"** she asked');
+      expect(entry.preview().contains('*'), isFalse);
+    });
+
+    test('new pieces are left-aligned by default', () {
+      expect(Entry().textAlignment, 'left');
+    });
+  });
+
+  group('Labels', () {
+    test('pieceCount pluralises', () {
+      expect(Labels.pieceCount(0), '0 pieces');
+      expect(Labels.pieceCount(1), '1 piece');
+      expect(Labels.pieceCount(2), '2 pieces');
     });
   });
 

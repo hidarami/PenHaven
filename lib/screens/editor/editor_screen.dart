@@ -7,16 +7,11 @@ import '../../models/entry.dart';
 import '../../models/entry_version.dart';
 import '../../providers/app_state.dart';
 import '../../providers/editor_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../data/version_dao.dart';
 import '../../theme/app_colors.dart';
-import '../../atmosphere/comfort_engine.dart';
-// MilestoneOverlay is in comfort_engine.dart
-import '../../atmosphere/atmosphere_overlay.dart';
-import '../../atmosphere/atmosphere_image_layer.dart';
-import '../../atmosphere/painters/starfield_painter.dart';
 import 'editor_header_image.dart';
 import 'editor_title_field.dart';
 import 'editor_canvas.dart';
@@ -65,10 +60,8 @@ class _EditorScreenState extends State<EditorScreen> {
     if (_blocks.isEmpty) _blocks = [TextBlock.empty()];
 
     final editorState = context.read<EditorState>();
-    final atmoState = context.read<AtmosphereState>();
-    editorState.bindAtmosphere(atmoState);
     editorState.onAutoSave = _performSave;
-    editorState.startSession();
+    editorState.startWith(plainTextFromBlocks(_blocks));
     _checkIfPublished();
     // Force rebuild after first frame so _canvasKey.currentState is populated
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -97,6 +90,7 @@ class _EditorScreenState extends State<EditorScreen> {
       updatedAt: DateTime.now(),
     );
     await appState.saveEntry(_entry);
+    if (mounted) context.read<EditorState>().markSaved();
   }
 
   // ── Auto-save with version snapshot ───────────────────────────────────────
@@ -137,7 +131,7 @@ class _EditorScreenState extends State<EditorScreen> {
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sanctuary updated ✓')),
+            const SnackBar(content: Text('Updated ✓')),
           );
           context.read<CommunityState>().loadFeed(refresh: true);
         }
@@ -166,15 +160,15 @@ class _EditorScreenState extends State<EditorScreen> {
           context: context,
           barrierDismissible: false,
           builder: (ctx) => AlertDialog(
-            title: const Text('Leave Reflection?'),
+            title: const Text('Leave this reply?'),
             content: const Text(
-                'Publish to Sanctuary, keep it private, or discard?\n\n'
-                'Note: even a private reflection can be read by the author of '
-                'the entry you wrote back on — they just can\'t edit or delete it.'),
+                'Publish it, keep it private, or discard it?\n\n'
+                'Note: even a private reply can be read by the author of '
+                'the piece you wrote back to. They just can\'t edit or delete it.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'discard'),
-                child: const Text('Discard',
+                child: Text('Discard',
                     style: TextStyle(color: AppColors.danger)),
               ),
               TextButton(
@@ -183,8 +177,8 @@ class _EditorScreenState extends State<EditorScreen> {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'publish'),
-                child: const Text('Publish',
-                    style: TextStyle(color: AppColors.aqua)),
+                child: Text('Publish',
+                    style: TextStyle(color: AppColors.accent)),
               ),
             ],
           ),
@@ -213,11 +207,12 @@ class _EditorScreenState extends State<EditorScreen> {
 
     if (isEmpty) {
       if (!mounted) return;
-      // Delete empty entry instead of saving
+      // Discard the empty piece instead of saving it (and keep it out of
+      // the bin: nothing was written).
       try {
-        await context.read<AppState>().deleteEntry(_entry.id);
+        await context.read<AppState>().discardEmptyEntry(_entry.id);
       } catch (e) {
-        debugPrint('[EditorScreen] Delete empty entry failed: $e');
+        debugPrint('[EditorScreen] Discard empty entry failed: $e');
       }
       editorState.reset();
       if (mounted) Navigator.of(context).pop(null);
@@ -229,17 +224,6 @@ class _EditorScreenState extends State<EditorScreen> {
       await _saveWithVersion();
     } catch (e) {
       debugPrint('[EditorScreen] Save on back failed: $e');
-    }
-
-    final seconds = editorState.stopSession();
-    try {
-      if (seconds > 0 && mounted) {
-        await context.read<AppState>().addEntryTimeSpent(_entry.id, seconds);
-        _entry = _entry.copyWith(
-            timeSpentSeconds: _entry.timeSpentSeconds + seconds);
-      }
-    } catch (e) {
-      debugPrint('[EditorScreen] Time spent update failed: $e');
     }
 
     editorState.reset();
@@ -255,8 +239,8 @@ class _EditorScreenState extends State<EditorScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(color: AppColors.aqua),
+      builder: (_) => Center(
+        child: CircularProgressIndicator(color: AppColors.accent),
       ),
     );
     try {
@@ -369,7 +353,7 @@ class _EditorScreenState extends State<EditorScreen> {
     if (!CloudflareService.instance.isAuthenticated) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sign in to publish to Sanctuary.')),
+        const SnackBar(content: Text('Sign in to publish.')),
       );
       return;
     }
@@ -424,7 +408,7 @@ class _EditorScreenState extends State<EditorScreen> {
       if (!mounted) return;
       setState(() => _entry = published);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reflection published to Sanctuary ✓')),
+        const SnackBar(content: Text('Reply published ✓')),
       );
       communityState.loadFeed(refresh: true);
     } else {
@@ -441,7 +425,7 @@ class _EditorScreenState extends State<EditorScreen> {
     final appState = context.watch<AppState>();
     final dark = appState.isDarkMode;
     final fontName = appState.preferredFont;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
 
     return PopScope(
       canPop: false,
@@ -461,7 +445,10 @@ class _EditorScreenState extends State<EditorScreen> {
                   isDark: dark,
                   onBack: _handleBack,
                   onHistory: _openVersionHistory,
-                  onEntryChanged: (e) => setState(() => _entry = e),
+                  onEntryChanged: (e) {
+                    setState(() => _entry = e);
+                    _performSave();
+                  },
                   onImageExport: _exportAsImage,
                   isPublished: _isPublished,
                   updatingSanctuary: _updatingSanctuary,
@@ -478,10 +465,9 @@ class _EditorScreenState extends State<EditorScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Header image — in Minimalist Mode we stop
-                        // prompting for a NEW header, but an entry that
-                        // already has one keeps showing/editing it normally.
-                        if (!appState.isMinimalistMode || _entry.hasHeaderImage)
+                        // Cover image: only shown once one has been added
+                        // (Add cover image lives in the overflow menu).
+                        if (_entry.hasHeaderImage)
                           EditorHeaderImage(
                             currentPath: _entry.headerImage,
                             currentRatio: _entry.headerImageRatio,
@@ -540,18 +526,6 @@ class _EditorScreenState extends State<EditorScreen> {
               ],
             ),
 
-            // Atmosphere overlay (light/mood effects)
-            const AtmosphereOverlay(),
-            // Atmosphere image layer (PNG overlays)
-            const AtmosphereImageLayer(),
-            // Starfield (Midnight Ink, clear skies only)
-            const StarfieldOverlay(),
-            // Comfort engine
-            const ComfortWhisperOverlay(),
-            const ComfortTintOverlay(),
-            // Word milestone easter egg
-            const MilestoneOverlay(),
-
             // Export view is rendered inside ExportSheet on demand
           ],
         ),
@@ -561,9 +535,36 @@ class _EditorScreenState extends State<EditorScreen> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// SAVE STATUS
+// A quiet word count and "Saved" in the middle of the editor bar.
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _SaveStatus extends StatelessWidget {
+  final Color color;
+  const _SaveStatus({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final editor = context.watch<EditorState>();
+    if (editor.wordCount == 0) return const SizedBox.shrink();
+    final words = editor.wordCount;
+    final label = editor.hasUnsavedChanges
+        ? '$words ${words == 1 ? 'word' : 'words'}'
+        : '$words ${words == 1 ? 'word' : 'words'}  ·  Saved';
+    return Text(
+      label,
+      style: GoogleFonts.inter(
+        fontSize: 12,
+        color: color.withValues(alpha: 0.7),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // EDITOR BAR
-// Simpler top bar — keeps the existing EditorAppBar design but adds
-// history button and removes word count (EditorState handles that).
+// Simple top bar: back, version history and an overflow menu. Word count
+// is tracked by EditorState and shown quietly elsewhere.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _EditorBar extends StatelessWidget {
@@ -606,7 +607,7 @@ class _EditorBar extends StatelessWidget {
             icon: Icon(Icons.chevron_left_rounded, size: 28, color: mutedColor),
             onPressed: onBack,
           ),
-          const Spacer(),
+          Expanded(child: Center(child: _SaveStatus(color: mutedColor))),
           // Version history
           IconButton(
             icon: Icon(Icons.history_rounded, size: 20, color: mutedColor),
@@ -622,27 +623,27 @@ class _EditorBar extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.aqua.withValues(alpha: 0.12),
+                  color: AppColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.aqua.withValues(alpha: 0.4)),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
                 ),
                 child: updatingSanctuary
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(
-                            strokeWidth: 1.5, color: AppColors.aqua))
+                            strokeWidth: 1.5, color: AppColors.accent))
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.cloud_sync_outlined,
-                              size: 13, color: AppColors.aqua),
+                          Icon(Icons.cloud_sync_outlined,
+                              size: 13, color: AppColors.accent),
                           const SizedBox(width: 4),
                           Text('Sync',
                               style: GoogleFonts.inter(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.aqua)),
+                                  color: AppColors.accent)),
                         ],
                       ),
               ),
@@ -670,10 +671,10 @@ class _EditorBar extends StatelessWidget {
             // Reflection-specific: Submit to Sanctuary
             if (isReflectionEntry && entry.moodColor != 'reflection')
               ListTile(
-                leading: const Icon(Icons.public_rounded, color: AppColors.aqua),
-                title: const Text('Publish to Sanctuary',
-                    style: TextStyle(color: AppColors.aqua)),
-                subtitle: const Text('Share this reflection with the community'),
+                leading: Icon(Icons.public_rounded, color: AppColors.accent),
+                title: Text('Publish',
+                    style: TextStyle(color: AppColors.accent)),
+                subtitle: const Text('Share this reply with the community'),
                 onTap: () {
                   Navigator.pop(ctx);
                   onSubmitReflection?.call();
@@ -682,14 +683,14 @@ class _EditorBar extends StatelessWidget {
             if (isReflectionEntry && entry.moodColor == 'reflection')
               ListTile(
                 leading: const Icon(Icons.public_off_outlined),
-                title: const Text('Remove from Sanctuary'),
+                title: const Text('Unpublish'),
                 onTap: () async {
                   Navigator.pop(ctx);
                   await CloudflareService.instance.deleteWriteBack(entry.id);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                          content: Text('Removed from Sanctuary.')),
+                          content: Text('Unpublished.')),
                     );
                   }
                 },
@@ -706,12 +707,36 @@ class _EditorBar extends StatelessWidget {
               },
             ),
 
+            // ── Collection (optional) ─────────────────────────────────────
+            ListTile(
+              leading: const Icon(Icons.folder_outlined),
+              title: const Text('Collection'),
+              subtitle: Text(_collectionName(appState) ?? 'None'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickCollection(context, appState);
+              },
+            ),
+
             const Divider(height: 1),
             // ── Manage ────────────────────────────────────────────────────
+            if (!entry.hasHeaderImage)
+              ListTile(
+                leading: const Icon(Icons.image_outlined),
+                title: const Text('Add cover image'),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final picked = await pickCoverImage(context);
+                  if (picked != null && context.mounted) {
+                    onEntryChanged(entry.copyWith(
+                        headerImage: picked.$1, headerImageRatio: picked.$2));
+                  }
+                },
+              ),
             if (entry.hasHeaderImage)
               ListTile(
                 leading: const Icon(Icons.image_not_supported_outlined),
-                title: const Text('Remove header image'),
+                title: const Text('Remove cover image'),
                 onTap: () {
                   Navigator.pop(ctx);
                   onEntryChanged(entry.copyWith(clearHeaderImage: true));
@@ -719,8 +744,8 @@ class _EditorBar extends StatelessWidget {
               ),
             ListTile(
               leading:
-                  const Icon(Icons.delete_outline, color: AppColors.danger),
-              title: const Text('Delete entry',
+                  Icon(Icons.delete_outline, color: AppColors.danger),
+              title: Text('Delete piece',
                   style: TextStyle(color: AppColors.danger)),
               onTap: () {
                 Navigator.pop(ctx);
@@ -734,12 +759,64 @@ class _EditorBar extends StatelessWidget {
     );
   }
 
+  String? _collectionName(AppState appState) {
+    final id = entry.storyId;
+    if (id == null) return null;
+    for (final s in appState.stories) {
+      if (s.id == id) return s.title;
+    }
+    return null;
+  }
+
+  /// Lets the writer put this piece in a collection, or take it out of one.
+  void _pickCollection(BuildContext context, AppState appState) {
+    final stories = appState.stories;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.remove_circle_outline),
+              title: const Text('No collection'),
+              trailing: entry.storyId == null ? const Icon(Icons.check) : null,
+              onTap: () {
+                Navigator.pop(ctx);
+                onEntryChanged(entry.copyWith(clearStoryId: true));
+              },
+            ),
+            for (final s in stories)
+              ListTile(
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(s.title),
+                trailing:
+                    entry.storyId == s.id ? const Icon(Icons.check) : null,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onEntryChanged(entry.copyWith(storyId: s.id));
+                },
+              ),
+            if (stories.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Text(
+                    'No collections yet. Create one from the Shelf tab.'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _confirmDelete(BuildContext context, AppState appState) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete entry?'),
-        content: const Text('This entry will be moved to the Bin.'),
+        title: const Text('Delete piece?'),
+        content: const Text('This piece will be moved to the Bin.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
@@ -758,7 +835,7 @@ class _EditorBar extends StatelessWidget {
               }
             },
             child:
-                const Text('Delete', style: TextStyle(color: AppColors.danger)),
+                Text('Delete', style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),

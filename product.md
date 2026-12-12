@@ -1,81 +1,47 @@
-# Cadmus — Product Document
+# Product
 
-## What Is Cadmus?
+## Who it is for
 
-Cadmus is a private writing app — a journaling and long-form writing space built
-for people who want to write for themselves first, and share selectively second.
+Anyone who writes, in any form, and wants one beautiful place to do it
+without setting anything up first. Some people will only ever write
+privately. Some will want readers.
 
-It is not a social network. It is not a productivity tool. It is not a notes
-app. Cadmus is a writing sanctuary: a calm, intimate space where your words live
-without judgment, pressure, or expectation.
+## Core experience
 
----
+1. Tap **+**. The editor opens with the cursor ready.
+2. Write. A title is optional (the first line stands in for one in lists).
+   Text auto-saves, and a quiet word count and "Saved" show at the top.
+3. Read it back. The reader is type-led, with the layout following the
+   writing.
+4. Optionally, put the piece in a **collection**, add a cover image, share it
+   as a card, export it, or publish it.
 
-## Core Product Pillars
+## Features
 
-### 1. The Writing Space (Primary)
-The main screen is a personal journal. Users create **Stories** (collections)
-and write **Entries** within them. The writing experience is full-screen,
-distraction-free, and editorially rich — with a block-based WYSIWYG editor,
-inline images, multiple content types, and a reading font the user can customize.
+- **Pieces and collections.** A piece does not need a collection. Collections
+  group pieces (a book, a notebook, a series) and are created from the Shelf.
+- **Editor.** Bold and italic are always visible, along with images; a "more"
+  button opens headings, lists, alignment, links and embeds. Version history
+  and a Bin for deleted pieces.
+- **Privacy.** App lock (PIN, biometrics, recovery code), local search,
+  PDF/TXT export, full JSON backup and restore.
+- **Share cards.** Editorial, Magazine and Quote Story formats.
+- **Community (optional).** Appears as a **Read** tab after you choose
+  Menu → Read and share. Publish named or anonymous pieces, appreciate,
+  comment, and write back. Sign-in is required only for this.
+- **Notifications.** Asked for only after your first publish, for
+  appreciations and replies.
+- **Time of day.** A small sun or moon on Home follows the clock.
 
-Every entry is its own complete thing. There are no drafts. There is no
-"publish-ready" vs "unfinished." Your unpublished writing is not a draft waiting
-to go somewhere — it is already something, whole and real, just private.
+## Removed on purpose
 
-### 2. Atmosphere System
-The app's visual environment breathes with the world around the user. The
-background, overlays, and lighting shift with the time of day, day of week, and
-live weather. A golden 3PM on a clear afternoon looks different from a rainy
-midnight. Writing at different times literally feels different.
+Tasks, 21 themes and live weather atmospheres, Minimalist Mode, the tutorial
+overlay and onboarding slides, word-milestone celebrations, the sentiment
+tint, per-piece time tracking, and the location permission.
 
-This is not a theme selector. It is the app being aware of the world.
+## Not built yet
 
-### 3. The Sanctuary (Secondary — Optional)
-The Sanctuary is Cadmus's community panel, placed deliberately in the third
-position — to the right of the home screen, not the center. It is not the app.
-It is an option within the app.
-
-Users can choose to share selected entries publicly or anonymously. They can
-read what others have shared. They can appreciate entries and leave responses.
-They can never be forced to participate. The app functions perfectly with the
-Sanctuary completely ignored.
-
-The Sanctuary exists because sometimes we want our most personal writing to find
-an audience — not for virality, but for resonance. For the feeling that someone
-else has been in the same 3AM. The sharing experience is therefore calm and
-editorial, not algorithmic or gamified.
-
----
-
-## What Makes Cadmus Different
-
-| Typical Journal App | Cadmus |
-|---|---|
-| Streaks and reminders | No streaks. No guilt. No reminders unless asked. |
-| Minimalist but sterile | Editorial richness — atmosphere, typography, art |
-| Social-first or social-never | Social-optional, private-first |
-| Published = validated | Written = valid, whether shared or not |
-| Pressure to be consistent | Mercy rule: old tasks and entries quietly fade |
-
----
-
-## Target User
-
-Cadmus is built for people who write because they *need* to, not because they
-have to. People who have journals but feel let down by journal apps. People who
-are neurodivergent, emotional, creative, or simply thoughtful. People who want
-their writing to live somewhere that feels like it was built with care.
-
-They are not looking for a productivity boost. They are looking for a place.
-
----
-
-## What Cadmus Is Not
-
-- Not a Twitter/Instagram competitor
-- Not a Notion or Obsidian replacement
-- Not an AI writing assistant
-- Not a content publishing platform
-- Not a streak or habit tracker
-- Not a read-it-later app
+- Report and block for community content (needed before a public release).
+- Server-side push for notifications (the on-device half exists).
+- Replies written as ordinary pieces linked to the piece they answer.
+- Coins: deferred until there is a community that needs them.

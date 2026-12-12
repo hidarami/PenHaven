@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/app_state.dart';
-import '../providers/atmosphere_state.dart';
+import '../providers/palette_state.dart';
 import '../services/auth_service.dart';
 import '../services/lock_service.dart';
 import '../theme/app_colors.dart';
@@ -127,9 +127,9 @@ class _LockScreenState extends State<LockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.watch<AtmosphereState>().accentColor;
+    final accent = context.watch<PaletteState>().accentColor;
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
 
     if (_showPinEntry) {
       return _PinEntryView(
@@ -176,9 +176,9 @@ class _BiometricView extends StatelessWidget {
     required this.statusMessage,
     required this.onRetry,
     required this.onUsePin,
-    this.accentColor = AppColors.aqua,
+    this.accentColor = AppColors.white,
     this.isDark = true,
-    this.bg = AppColors.warmDark,
+    this.bg = AppColors.black,
   });
 
   @override
@@ -206,7 +206,7 @@ class _BiometricView extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'your sanctuary',
+                  'your writing',
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     color: textColor.withValues(alpha: 0.4),
@@ -301,9 +301,9 @@ class _PinEntryView extends StatelessWidget {
     required this.onDelete,
     this.showBiometric = false,
     this.onBiometric,
-    this.accentColor = AppColors.aqua,
+    this.accentColor = AppColors.white,
     this.isDark = true,
-    this.bg = AppColors.warmDark,
+    this.bg = AppColors.black,
   });
 
   @override

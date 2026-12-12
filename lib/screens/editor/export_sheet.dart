@@ -36,7 +36,7 @@ class _ExportSheetState extends State<ExportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = widget.isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = widget.isDark ? AppColors.black : AppColors.white;
     final textColor = widget.isDark ? AppColors.textDark : AppColors.textLight;
     final mutedColor =
         widget.isDark ? AppColors.mutedDark : AppColors.mutedLight;

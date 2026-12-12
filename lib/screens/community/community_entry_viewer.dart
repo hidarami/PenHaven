@@ -22,7 +22,7 @@ import '../../models/published_entry.dart';
 import '../../models/editor_block.dart';
 import '../../models/reflection.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../providers/community_state.dart';
 import '../../services/cloudflare_service.dart';
 import '../../theme/app_colors.dart';
@@ -256,7 +256,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
 
   void _showFontPicker(BuildContext ctx) {
     final dark = ctx.read<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
     showModalBottomSheet<void>(
@@ -303,8 +303,8 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                           style: AppTypography.bodyTextFor(key, textColor,
                               size: 16, height: 1.5)),
                       trailing: current == key
-                          ? const Icon(Icons.check_rounded,
-                              color: AppColors.aqua)
+                          ? Icon(Icons.check_rounded,
+                              color: AppColors.accent)
                           : null,
                       onTap: () {
                         setState(() => _viewerFontName = key);
@@ -414,7 +414,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
 
   void _showMoreMenu(BuildContext ctx) {
     final dark = ctx.read<AppState>().isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
 
@@ -433,8 +433,8 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
             if (_entry.isOwner)
               ListTile(
                 leading:
-                    const Icon(Icons.delete_outline, color: AppColors.danger),
-                title: const Text('Delete from Sanctuary',
+                    Icon(Icons.delete_outline, color: AppColors.danger),
+                title: Text('Unpublish',
                     style: TextStyle(color: AppColors.danger)),
                 onTap: () async {
                   Navigator.pop(sheetCtx);
@@ -446,7 +446,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
             ListTile(
               leading: Icon(Icons.share_outlined, color: mutedColor),
               title:
-                  Text('Share this entry', style: TextStyle(color: textColor)),
+                  Text('Share this piece', style: TextStyle(color: textColor)),
               onTap: () {
                 Navigator.pop(sheetCtx);
                 _handleShare();
@@ -476,7 +476,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
   @override
   Widget build(BuildContext context) {
     final dark = context.watch<AppState>().isDarkMode;
-    final bg = context.watch<AtmosphereState>().backgroundFor(dark);
+    final bg = context.watch<PaletteState>().backgroundFor(dark);
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
     final fontName = _viewerFontName ?? context.watch<AppState>().preferredFont;
@@ -505,7 +505,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
               child: Container(
                 height: 2.5,
                 width: MediaQuery.of(context).size.width * _readProgress,
-                color: AppColors.aqua.withValues(alpha: 0.7),
+                color: AppColors.accent.withValues(alpha: 0.7),
               ),
             ),
 
@@ -702,7 +702,7 @@ class _CommunityEntryViewerState extends State<CommunityEntryViewer> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  'This entry may have been removed by its author.',
+                                  'This piece may have been removed by its author.',
                                 ),
                               ),
                             );
@@ -890,7 +890,7 @@ class _NavIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Active state uses theme accent; inactive uses white over blurred bg
-    final accentColor = context.watch<AtmosphereState>().accentColor;
+    final accentColor = context.watch<PaletteState>().accentColor;
     final iconColor = active ? accentColor : Colors.white;
     return GestureDetector(
       onTap: onTap,
@@ -1083,10 +1083,10 @@ class _CommentsSection extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(4),
                               color:
-                                  isAnon ? AppColors.aqua : Colors.transparent,
+                                  isAnon ? AppColors.accent : Colors.transparent,
                               border: Border.all(
                                 color: isAnon
-                                    ? AppColors.aqua
+                                    ? AppColors.accent
                                     : mutedColor.withValues(alpha: 0.5),
                                 width: 1.5,
                               ),
@@ -1110,24 +1110,24 @@ class _CommentsSection extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 7),
                         decoration: BoxDecoration(
-                          color: AppColors.aqua.withValues(alpha: 0.12),
+                          color: AppColors.accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: AppColors.aqua.withValues(alpha: 0.4)),
+                              color: AppColors.accent.withValues(alpha: 0.4)),
                         ),
                         child: submitting
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 14,
                                 height: 14,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 1.5, color: AppColors.aqua),
+                                    strokeWidth: 1.5, color: AppColors.accent),
                               )
                             : Text(
                                 'Respond',
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.aqua,
+                                  color: AppColors.accent,
                                 ),
                               ),
                       ),
@@ -1229,7 +1229,7 @@ class _CommentCard extends StatelessWidget {
                         Navigator.pop(ctx);
                         onDelete?.call();
                       },
-                      child: const Text('Delete',
+                      child: Text('Delete',
                           style: TextStyle(color: AppColors.danger)),
                     ),
                   ],
@@ -1297,7 +1297,7 @@ class _CommentCard extends StatelessWidget {
                                     Navigator.pop(ctx);
                                     onDelete?.call();
                                   },
-                                  child: const Text('Delete',
+                                  child: Text('Delete',
                                       style:
                                           TextStyle(color: AppColors.danger)),
                                 ),
@@ -1444,7 +1444,7 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png')],
         text: shareUrl,
-        subject: widget.entry.title.isEmpty ? 'Sanctuary' : widget.entry.title,
+        subject: widget.entry.title.isEmpty ? 'Cadmus' : widget.entry.title,
         sharePositionOrigin: sharePositionOrigin,
       );
 
@@ -1457,7 +1457,7 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = widget.isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = widget.isDark ? AppColors.black : AppColors.white;
     final textColor = widget.isDark ? AppColors.textDark : AppColors.textLight;
     final mutedColor =
         widget.isDark ? AppColors.mutedDark : AppColors.mutedLight;
@@ -1671,27 +1671,27 @@ class _SanctuaryShareSheetState extends State<SanctuaryShareSheet> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color: AppColors.aqua.withValues(alpha: 0.12),
+                      color: AppColors.accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                       border:
-                          Border.all(color: AppColors.aqua.withValues(alpha: 0.5)),
+                          Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
                     ),
                     child: Center(
                       child: _sharing
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 1.5, color: AppColors.aqua))
+                                  strokeWidth: 1.5, color: AppColors.accent))
                           : Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(Icons.ios_share_outlined,
-                                  size: 16, color: AppColors.aqua),
+                              Icon(Icons.ios_share_outlined,
+                                  size: 16, color: AppColors.accent),
                               const SizedBox(width: 8),
                               Text('Share this card',
                                   style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.aqua)),
+                                      color: AppColors.accent)),
                             ]),
                     ),
                   ),
@@ -1728,21 +1728,21 @@ class _ShareTab extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color:
-              selected ? AppColors.aqua.withValues(alpha: 0.12) : Colors.transparent,
+              selected ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
               color: selected
-                  ? AppColors.aqua.withValues(alpha: 0.5)
+                  ? AppColors.accent.withValues(alpha: 0.5)
                   : Colors.grey.withValues(alpha: 0.3)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13, color: selected ? AppColors.aqua : Colors.grey),
+          Icon(icon, size: 13, color: selected ? AppColors.accent : Colors.grey),
           const SizedBox(width: 5),
           Text(label,
               style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.aqua : Colors.grey)),
+                  color: selected ? AppColors.accent : Colors.grey)),
         ]),
       ),
     );
@@ -1760,9 +1760,9 @@ class _SanctuaryMark extends StatelessWidget {
     final color =
         light ? Colors.white.withValues(alpha: 0.55) : const Color(0xFF8A8178);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(Icons.nightlight_rounded, size: 9, color: color),
+      Icon(Icons.edit_note_rounded, size: 10, color: color),
       const SizedBox(width: 4),
-      Text('Sanctuary',
+      Text('Cadmus',
           style: GoogleFonts.inter(
               fontSize: 8,
               fontWeight: FontWeight.w600,
@@ -2051,7 +2051,7 @@ class _ReflectionsFeedSection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Divider(color: divColor, thickness: 0.5),
         const SizedBox(height: 16),
-        Text('Reflections',
+        Text('Replies',
             style: GoogleFonts.crimsonPro(
                 fontSize: 22, fontWeight: FontWeight.w700, color: textColor)),
         const SizedBox(height: 4),
@@ -2067,7 +2067,7 @@ class _ReflectionsFeedSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
             child: Text(
-              'No reflections yet.\nBe the first to Write Back.',
+              'No replies yet.\nBe the first to write back.',
               style: GoogleFonts.crimsonPro(
                   fontSize: 16,
                   fontStyle: FontStyle.italic,
@@ -2100,7 +2100,7 @@ class _ReflectionsFeedSection extends StatelessWidget {
                 ? ''
                 : content
                     .replaceAll(RegExp(r'#{1,6}\s'), '')
-                    .replaceAll(RegExp(r'\*\*|__'), '')
+                    .replaceAll(RegExp(r'\*{2,}|__'), '')
                     .replaceAll(RegExp(r'\*|_'), '')
                     .trim();
             final preview = excerpt.length > 120
@@ -2218,10 +2218,10 @@ class _ReflectionsFeedSection extends StatelessWidget {
                                       'Inspired by ${r['inspiration_author'] ?? "someone"}\'s reflection',
                                       style: GoogleFonts.inter(
                                           fontSize: 11,
-                                          color: AppColors.aqua,
+                                          color: AppColors.accent,
                                           fontStyle: FontStyle.italic,
                                           decoration: TextDecoration.underline,
-                                          decorationColor: AppColors.aqua),
+                                          decorationColor: AppColors.accent),
                                     ),
                                   ),
                                 ],
@@ -2263,11 +2263,11 @@ class _SizeChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
           color:
-              selected ? AppColors.aqua.withValues(alpha: 0.12) : Colors.transparent,
+              selected ? AppColors.accent.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected
-                ? AppColors.aqua.withValues(alpha: 0.5)
+                ? AppColors.accent.withValues(alpha: 0.5)
                 : mutedColor.withValues(alpha: 0.3),
             width: 1.5,
           ),
@@ -2277,7 +2277,7 @@ class _SizeChip extends StatelessWidget {
           style: GoogleFonts.inter(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? AppColors.aqua : mutedColor,
+            color: selected ? AppColors.accent : mutedColor,
           ),
         ),
       ),
@@ -2517,10 +2517,10 @@ class _CommunityRespondSection extends StatelessWidget {
                       height: 15,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
-                        color: isAnon ? AppColors.aqua : Colors.transparent,
+                        color: isAnon ? AppColors.accent : Colors.transparent,
                         border: Border.all(
                             color: isAnon
-                                ? AppColors.aqua
+                                ? AppColors.accent
                                 : mutedColor.withValues(alpha: 0.5),
                             width: 1.5),
                       ),
@@ -2542,22 +2542,22 @@ class _CommunityRespondSection extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.aqua.withValues(alpha: 0.12),
+                      color: AppColors.accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(18),
                       border:
-                          Border.all(color: AppColors.aqua.withValues(alpha: 0.4)),
+                          Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
                     ),
                     child: submitting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 12,
                             height: 12,
                             child: CircularProgressIndicator(
-                                strokeWidth: 1.5, color: AppColors.aqua))
+                                strokeWidth: 1.5, color: AppColors.accent))
                         : Text('Reply',
                             style: GoogleFonts.inter(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.aqua)),
+                                color: AppColors.accent)),
                   ),
                 ),
               ]),

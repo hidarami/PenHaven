@@ -33,13 +33,16 @@ cheapest possible bug filter.
 
 ## Store readiness (Android)
 - [ ] Signed release keystore configured via GitHub secrets
-- [ ] App icon set via `flutter_launcher_icons` (`flutter pub run
-      flutter_launcher_icons`)
+- [ ] App icon: run `python3 tool/generate_icons.py` (writes every platform
+      size), or `dart run flutter_launcher_icons` for the Android/iOS sets
+- [ ] **User-generated content:** the community needs a way to report a piece
+      and to block an author before it ships to Google Play. This is not
+      built yet.
 - [ ] Privacy Policy URL ready for Play Console (host `PRIVACY.md`, e.g. via
       the GitHub Pages site)
 - [ ] Screenshots captured for store listing (also referenced from `README.md`)
 - [ ] Data Safety form completed in Play Console (no ads, no data sales;
-      Supabase + Open-Meteo + OpenStreetMap disclosed)
+      Cloudflare disclosed; no location or weather lookups)
 - [ ] `LICENSE` present at the repo root
 
 ## Release

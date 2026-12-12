@@ -2,7 +2,6 @@ import '../models/community_comment.dart';
 import '../models/entry.dart';
 import '../models/published_entry.dart';
 import '../models/story.dart';
-import '../models/todo.dart';
 
 /// Contract every cloud backend adapter must satisfy.
 ///
@@ -67,9 +66,6 @@ abstract class BackendService {
 
   Future<void> upsertEntry(Entry entry);
   Future<List<Map<String, dynamic>>> fetchEntries(String storyId);
-
-  Future<void> upsertTodo(Todo todo);
-  Future<void> archiveTodo(String id);
 
   // ───────────────────────────────────────────────────────────────────────────
   // SANCTUARY — PUBLISHED ENTRIES

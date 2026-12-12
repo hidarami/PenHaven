@@ -4,14 +4,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/labels.dart';
 import '../../data/entry_dao.dart';
 import '../../models/story.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../services/image_service.dart';
 import '../../services/permission_service.dart';
 import '../../theme/app_colors.dart';
 import '../story_cover.dart';
+import 'collection_screen.dart';
 
 class StoryCard extends StatelessWidget {
   final Story story;
@@ -34,41 +36,38 @@ class StoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final dark = appState.isDarkMode;
-    final isMinimal = appState.isMinimalistMode;
+    final hasCover = (story.coverImage ?? '').isNotEmpty;
     final textColor = dark ? AppColors.textDark : AppColors.textLight;
     final mutedColor = dark ? AppColors.mutedDark : AppColors.mutedLight;
-    final cardBg = dark ? AppColors.warmDark : AppColors.warmWhite;
-    final accent = context.watch<AtmosphereState>().accentColor;
+    final cardBg = dark ? AppColors.black : AppColors.white;
+    final accent = context.watch<PaletteState>().accentColor;
 
     return GestureDetector(
-      onTap: () => context.read<AppState>().selectStory(story),
+      onTap: () async {
+        final appState = context.read<AppState>();
+        final navigator = Navigator.of(context);
+        await appState.selectStory(story);
+        navigator.push(
+          MaterialPageRoute(builder: (_) => const CollectionScreen()),
+        );
+      },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: isActive
-              ? Border.all(color: accent.withValues(alpha: 0.4), width: 1.5)
-              : null,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.neuDark(dark).withValues(alpha: 0.55),
-              offset: const Offset(3, 3),
-              blurRadius: 8,
-            ),
-            BoxShadow(
-              color: AppColors.neuLight(dark),
-              offset: const Offset(-3, -3),
-              blurRadius: 8,
-            ),
-          ],
+          border: Border.all(
+            color: isActive
+                ? accent.withValues(alpha: 0.4)
+                : (dark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+            width: isActive ? 1.5 : 1,
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Thumbnail (hidden in Minimalist Mode; cover art itself
-            // is never deleted, just not displayed here) ─────────────────
-            if (!isMinimal)
+            // ── Thumbnail (only when the collection has cover art) ───────
+            if (hasCover)
               StoryCoverWidget(
                 storyTitle: story.title,
                 imagePath: story.coverImage,
@@ -135,7 +134,7 @@ class StoryCard extends StatelessWidget {
                       builder: (context, snapshot) {
                         final count = snapshot.data ?? 0;
                         return Text(
-                          '$count ${count == 1 ? "entry" : "entries"}  ·  Last edited ${_relativeTime(story.updatedAt)}',
+                          '${Labels.pieceCount(count)}  ·  Last edited ${_relativeTime(story.updatedAt)}',
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             color: mutedColor.withValues(alpha: 0.7),
@@ -143,19 +142,6 @@ class StoryCard extends StatelessWidget {
                         );
                       },
                     ),
-
-                    if (story.isLocked) ...[
-                      const SizedBox(height: 6),
-                      Row(children: [
-                        Icon(Icons.lock_outline,
-                            size: 11, color: mutedColor.withValues(alpha: 0.5)),
-                        const SizedBox(width: 4),
-                        Text('Locked',
-                            style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: mutedColor.withValues(alpha: 0.5))),
-                      ]),
-                    ],
                   ],
                 ),
               ),
@@ -169,7 +155,7 @@ class StoryCard extends StatelessWidget {
   void _showOptions(BuildContext context) {
     final appState = context.read<AppState>();
     final dark = appState.isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
 
@@ -217,55 +203,9 @@ class StoryCard extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: Icon(
-                story.isLocked
-                    ? Icons.lock_open_outlined
-                    : Icons.lock_outline,
-                color: mutedColor,
-              ),
-              title: Text(story.isLocked ? 'Unlock Story' : 'Lock Story',
-                  style: GoogleFonts.inter(fontSize: 15, color: textColor)),
-              onTap: () {
-                Navigator.pop(ctx);
-                appState.updateStory(
-                    story.copyWith(isLocked: !story.isLocked));
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                story.themeLock == 'dark'
-                    ? Icons.dark_mode
-                    : story.themeLock == 'light'
-                        ? Icons.light_mode
-                        : Icons.brightness_auto,
-                color: mutedColor,
-              ),
-              title: Text(
-                story.themeLock == 'dark'
-                    ? 'Theme: Always Dark'
-                    : story.themeLock == 'light'
-                        ? 'Theme: Always Light'
-                        : 'Theme: Follow System',
-                style: GoogleFonts.inter(fontSize: 15, color: textColor),
-              ),
-              subtitle: Text('Tap to cycle',
-                  style: GoogleFonts.inter(fontSize: 12, color: mutedColor)),
-              onTap: () {
-                Navigator.pop(ctx);
-                final next = story.themeLock == null
-                    ? 'dark'
-                    : story.themeLock == 'dark'
-                        ? 'light'
-                        : null;
-                appState.updateStory(next == null
-                    ? story.copyWith(clearThemeLock: true)
-                    : story.copyWith(themeLock: next));
-              },
-            ),
-            ListTile(
               leading:
-                  const Icon(Icons.delete_outline, color: AppColors.danger),
-              title: Text('Delete Story',
+                  Icon(Icons.delete_outline, color: AppColors.danger),
+              title: Text('Delete collection',
                   style: GoogleFonts.inter(
                       fontSize: 15, color: AppColors.danger)),
               onTap: () {
@@ -282,7 +222,7 @@ class StoryCard extends StatelessWidget {
 
   Future<void> _pickCover(BuildContext context, AppState appState) async {
     final dark = appState.isDarkMode;
-    final bg = dark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = dark ? AppColors.black : AppColors.white;
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
 
@@ -304,7 +244,7 @@ class StoryCard extends StatelessWidget {
                 onTap: () => Navigator.pop(sheetCtx, 'change'),
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline,
+                leading: Icon(Icons.delete_outline,
                     color: AppColors.danger),
                 title: Text('Remove Cover',
                     style:
@@ -341,7 +281,7 @@ class StoryCard extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Edit Story',
+        title: Text('Edit collection',
             style: GoogleFonts.crimsonPro(
                 fontSize: 22, fontWeight: FontWeight.w700)),
         content: Column(
@@ -350,7 +290,7 @@ class StoryCard extends StatelessWidget {
             TextField(
               controller: titleCtrl,
               autofocus: true,
-              decoration: const InputDecoration(hintText: 'Story title'),
+              decoration: const InputDecoration(hintText: 'Name'),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -386,9 +326,9 @@ class StoryCard extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Story?'),
+        title: const Text('Delete collection?'),
         content: const Text(
-            'This will delete all entries in this story. This cannot be undone.'),
+            'The collection is removed. Its pieces stay on your shelf.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -398,7 +338,7 @@ class StoryCard extends StatelessWidget {
               Navigator.pop(ctx);
               appState.deleteStory(story.id);
             },
-            child: const Text('Delete',
+            child: Text('Delete',
                 style: TextStyle(color: AppColors.danger)),
           ),
         ],

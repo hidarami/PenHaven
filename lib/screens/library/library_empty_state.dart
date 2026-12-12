@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../theme/app_colors.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ class LibraryEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Add New Story',
+            'New collection',
             style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -65,23 +65,15 @@ class _LargePlusButtonState extends State<_LargePlusButton> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Theme.of(context).scaffoldBackgroundColor,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neuLight(widget.isDark),
-            offset: const Offset(-4, -4),
-            blurRadius: 8,
-          ),
-          BoxShadow(
-            color: AppColors.neuDark(widget.isDark),
-            offset: const Offset(4, 4),
-            blurRadius: 8,
-          ),
-        ],
+        border: Border.all(
+          color: (widget.isDark ? Colors.white : Colors.black)
+              .withValues(alpha: 0.12),
+        ),
       ),
       child: Icon(
         Icons.add,
         size: 32,
-        color: context.watch<AtmosphereState>().accentColor,
+        color: context.watch<PaletteState>().accentColor,
       ),
     );
   }

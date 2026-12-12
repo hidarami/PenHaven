@@ -94,8 +94,8 @@ class ImageService {
     double? aspectRatioY,
   }) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
-    final toolbarColor = isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = isDark ? AppColors.black : AppColors.white;
+    final toolbarColor = isDark ? AppColors.black : AppColors.white;
     final toolbarWidgetColor =
         isDark ? AppColors.textDark : AppColors.textLight;
 
@@ -116,9 +116,9 @@ class ImageService {
           toolbarColor: toolbarColor,
           toolbarWidgetColor: toolbarWidgetColor,
           backgroundColor: bg,
-          activeControlsWidgetColor: AppColors.aqua,
-          cropGridColor: AppColors.aqua.withValues(alpha: 0.4),
-          cropFrameColor: AppColors.aqua,
+          activeControlsWidgetColor: AppColors.accent,
+          cropGridColor: AppColors.accent.withValues(alpha: 0.4),
+          cropFrameColor: AppColors.accent,
           initAspectRatio: CropAspectRatioPreset.original,
           lockAspectRatio: aspectRatio != null,
           hideBottomControls: false,

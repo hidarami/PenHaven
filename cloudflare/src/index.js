@@ -3,7 +3,7 @@
 // Implements the contract in lib/services/backend_service.dart:
 //   * email/password auth (PBKDF2-SHA256 hashes in D1, HS256 JWT bearer tokens)
 //   * Google sign-in (ID token verified against Google's JWKS)
-//   * local-content mirror (stories / entries / todos)
+//   * local-content mirror (stories / entries)
 //   * Sanctuary (published entries, claps, comments, views, featured)
 //   * write-backs / reflections + replies
 //   * media uploads to R2 (avatars, share cards), served from /media/*
@@ -157,7 +157,6 @@ const pick = (obj, cols) => Object.fromEntries(cols.map((c) => [c, obj?.[c] ?? n
 // Columns per table, in insert order. Mirror tables use the Dart toMap() keys.
 const STORY_COLS = ["id", "user_id", "title", "description", "createdAt", "updatedAt", "isLocked", "isDeleted", "themeLock", "coverImage"];
 const ENTRY_COLS = ["id", "user_id", "storyId", "title", "content", "createdAt", "updatedAt", "timeSpentSeconds", "moodColor", "headerImage", "headerImageRatio", "images", "isDeleted", "blocks_json", "textAlignment"];
-const TODO_COLS = ["id", "user_id", "title", "isCompleted", "createdAt", "deadline", "isArchived", "completedAt"];
 const PUBLISHED_COLS = ["id", "user_id", "title", "content", "blocks_json", "is_anonymous", "display_name", "clap_count", "comment_count", "created_at", "updated_at", "header_image", "header_image_ratio", "category", "profile_image_url", "is_hidden"];
 const WRITEBACK_COLS = ["id", "origin_entry_id", "inspiration_id", "user_id", "origin_author_id", "title", "content", "blocks_json", "is_private", "is_anonymous", "display_name", "header_image", "header_image_ratio", "category", "clap_count", "reply_count", "created_at", "origin_title", "origin_author", "origin_excerpt", "origin_header_image", "inspiration_author", "inspiration_title", "profile_image_url", "is_hidden"];
 
@@ -252,7 +251,6 @@ export default {
         // Local-content mirror
         ["PUT", "stories", "auth"], ["DELETE", "stories/:id", "auth"], ["GET", "stories", "auth"],
         ["PUT", "entries", "auth"], ["GET", "entries", "auth"],
-        ["PUT", "todos", "auth"], ["PATCH", "todos/:id/archive", "auth"],
         // Sanctuary
         ["POST", "published", "auth"], ["GET", "published", "public"], ["GET", "published/mine", "auth"],
         ["GET", "published/user/:id", "public"], ["GET", "published/:id", "public"],
@@ -316,24 +314,17 @@ export default {
       if (key === "PUT entries") {
         const body = await req.json();
         if (body.blocksJson !== undefined && body.blocks_json === undefined) body.blocks_json = body.blocksJson;
-        await upsert(db, "entries", ENTRY_COLS, { ...pick(body, ENTRY_COLS), user_id: uid });
+        // A loose piece has no collection. The mirror column is NOT NULL, so an
+        // empty string stands for "no collection" here (the app maps it back).
+        const entryRow = { ...pick(body, ENTRY_COLS), user_id: uid };
+        entryRow.storyId = entryRow.storyId || "";
+        await upsert(db, "entries", ENTRY_COLS, entryRow);
         return json({ ok: true });
       }
       if (key === "GET entries") {
         const storyId = url.searchParams.get("storyId") || "";
         const { results } = await db.prepare("SELECT * FROM entries WHERE user_id = ? AND storyId = ? AND isDeleted = 0 ORDER BY createdAt DESC").bind(uid, storyId).all();
         return json(results);
-      }
-
-      // ── Mirror: todos ──
-      if (key === "PUT todos") {
-        const body = await req.json();
-        await upsert(db, "todos", TODO_COLS, { ...pick(body, TODO_COLS), user_id: uid });
-        return json({ ok: true });
-      }
-      if (key === "PATCH todos/:id/archive") {
-        await db.prepare("UPDATE todos SET isArchived = 1 WHERE id = ? AND user_id = ?").bind(params.id, uid).run();
-        return json({ ok: true });
       }
 
       // ── Sanctuary: published entries ──

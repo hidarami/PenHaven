@@ -2,19 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/lock_service.dart';
+import '../theme/app_colors.dart';
 import '../services/cloudflare_service.dart';
 import '../models/story.dart';
 import '../models/entry.dart';
-import '../models/todo.dart';
 import '../data/story_dao.dart';
 import '../data/entry_dao.dart';
-import '../data/todo_dao.dart';
-import '../services/notification_service.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // APP STATE
 // Central provider for all persistent app data and user settings.
-// Atmosphere logic lives in AtmosphereState.
+// Light/dark palette and the time-of-day glyph live in PaletteState.
 // Editor session logic lives in EditorState.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -22,24 +20,14 @@ class AppState extends ChangeNotifier {
   // ── Settings ──────────────────────────────────────────────────────────────
   bool _isDarkMode = false;
   bool _isBiometricEnabled = false;
-  bool _hasSeenOnboarding = false;
-  bool _hasSeenNavTutorial = false;
-  bool _isConfettiEnabled = true;
-  bool _isSanctuaryEnabled = true;
-  bool _isMinimalistMode = false;
+  // Community (the Read tab and publishing) is off until the writer first
+  // publishes or chooses to read others. Cadmus is private by default.
+  bool _isSanctuaryEnabled = false;
   String _preferredFont = 'crimsonPro';
 
-  bool get isDarkMode => _storyThemeOverride == 'dark'
-      ? true
-      : _storyThemeOverride == 'light'
-          ? false
-          : _isDarkMode;
+  bool get isDarkMode => _isDarkMode;
   bool get isBiometricEnabled => _isBiometricEnabled;
-  bool get hasSeenOnboarding => _hasSeenOnboarding;
-  bool get hasSeenNavTutorial => _hasSeenNavTutorial;
-  bool get isConfettiEnabled => _isConfettiEnabled;
   bool get isSanctuaryEnabled => _isSanctuaryEnabled;
-  bool get isMinimalistMode => _isMinimalistMode;
   String get preferredFont => _preferredFont;
 
   // ── Stories ───────────────────────────────────────────────────────────────
@@ -54,19 +42,17 @@ class AppState extends ChangeNotifier {
   List<Entry> _currentEntries = [];
   List<Entry> _deletedEntries = []; // Soft-deleted entries for the bin
 
+  /// Pieces in the collection that is currently open.
   List<Entry> get currentEntries => _currentEntries;
   int get entryCount => _currentEntries.length;
+
+  /// Every piece that isn't in the bin, most recently edited first. This is
+  /// what Home shows: a piece doesn't need to belong to a collection.
+  List<Entry> _pieces = [];
+  List<Entry> get pieces => _pieces;
   List<Entry> get deletedEntries => _deletedEntries;
 
-  // ── Todos ─────────────────────────────────────────────────────────────────
-  List<Todo> _activeTodos = [];
-  List<Todo> _archivedTodos = [];
-
-  List<Todo> get activeTodos => _activeTodos;
-  List<Todo> get archivedTodos => _archivedTodos;
-
   // ── Story theme override ──────────────────────────────────────────────────
-  String? _storyThemeOverride; // 'dark', 'light', or null
 
   // ── Loading state ─────────────────────────────────────────────────────────
   bool _isLoading = false;
@@ -99,8 +85,8 @@ class AppState extends ChangeNotifier {
     _isLockEnabled = await LockService.instance.hasPin();
     if (_isLockEnabled) _isLocked = true;
     await _loadStories();
+    await _loadPieces();
     await _loadDeletedEntries();
-    await _loadTodos();
     _isLoading = false;
     notifyListeners();
   }
@@ -112,18 +98,16 @@ class AppState extends ChangeNotifier {
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     _isDarkMode = prefs.getBool('isDarkMode') ?? false;
+    AppColors.dark = _isDarkMode;
     _isBiometricEnabled = prefs.getBool('isBiometricEnabled') ?? false;
-    _hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-    _hasSeenNavTutorial = prefs.getBool('hasSeenNavTutorial') ?? false;
-    _isConfettiEnabled = prefs.getBool('isConfettiEnabled') ?? true;
-    _isSanctuaryEnabled = prefs.getBool('isSanctuaryEnabled') ?? true;
-    _isMinimalistMode = prefs.getBool('isMinimalistMode') ?? false;
+    _isSanctuaryEnabled = prefs.getBool('isSanctuaryEnabled') ?? false;
     _isLocked = prefs.getBool('isLocked') ?? false;
     _preferredFont = prefs.getString('preferredFont') ?? 'crimsonPro';
   }
 
   Future<void> setDarkMode(bool value) async {
     _isDarkMode = value;
+    AppColors.dark = value;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isDarkMode', value);
@@ -136,26 +120,6 @@ class AppState extends ChangeNotifier {
     await prefs.setBool('isBiometricEnabled', value);
   }
 
-  Future<void> markOnboardingSeen() async {
-    _hasSeenOnboarding = true;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('hasSeenOnboarding', true);
-  }
-
-  Future<void> resetOnboarding() async {
-    _hasSeenOnboarding = false;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('hasSeenOnboarding', false);
-  }
-
-  Future<void> markNavTutorialSeen() async {
-    _hasSeenNavTutorial = true;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('hasSeenNavTutorial', true);
-  }
-
   /// Toggling this off "freezes" the user's community presence: their
   /// published entries and reflections are hidden (not deleted) from the
   /// Sanctuary feed. Toggling back on restores everything automatically.
@@ -165,27 +129,6 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isSanctuaryEnabled', value);
     await CloudflareService.instance.setSanctuaryVisibility(value);
-  }
-
-  Future<void> setConfetti(bool value) async {
-    _isConfettiEnabled = value;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isConfettiEnabled', value);
-  }
-
-  /// Turning minimalist mode ON simplifies the toolbar, hides story cover
-  /// art and hero cards, and stops prompting for header images — but never
-  /// deletes headers/covers/images already added. Turning it OFF just
-  /// un-hides everything again.
-  Future<void> setMinimalistMode(bool value) async {
-    _isMinimalistMode = value;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isMinimalistMode', value);
-    if (value && _isSanctuaryEnabled) {
-      await setSanctuaryEnabled(false);
-    }
   }
 
   Future<void> setPreferredFont(String font) async {
@@ -241,7 +184,6 @@ class AppState extends ChangeNotifier {
 
   Future<void> selectStory(Story story) async {
     _activeStory = story;
-    _storyThemeOverride = story.themeLock;
     await _loadEntriesForActiveStory();
     notifyListeners();
   }
@@ -254,8 +196,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes a collection. Its pieces are kept: they become loose pieces.
   Future<void> deleteStory(String id) async {
+    await EntryDao.instance.detachFromStory(id);
     await StoryDao.instance.softDelete(id);
+    await _loadPieces();
     _stories.removeWhere((s) => s.id == id);
     if (_activeStory?.id == id) {
       _activeStory = _stories.isNotEmpty ? _stories.first : null;
@@ -286,42 +231,59 @@ class AppState extends ChangeNotifier {
     _currentEntries = await EntryDao.instance.getByStory(_activeStory!.id);
   }
 
+  Future<void> _loadPieces() async {
+    _pieces = await EntryDao.instance.getAll();
+  }
+
   Future<void> _loadDeletedEntries() async {
     // Load all soft-deleted entries for the bin screen
     _deletedEntries = await EntryDao.instance.getDeleted();
   }
 
-  Future<Entry> createEntry() async {
-    if (_activeStory == null) {
-      throw StateError('No active story selected');
-    }
-    final entry = Entry(storyId: _activeStory!.id);
+  /// Creates a new, empty piece. With no [storyId] it is a loose piece that
+  /// belongs to no collection; a collection can be chosen later.
+  Future<Entry> createEntry({String? storyId}) async {
+    final entry = Entry(storyId: storyId);
     await EntryDao.instance.insert(entry);
-    _currentEntries.insert(0, entry);
+    _pieces.insert(0, entry);
+    if (storyId != null && _activeStory?.id == storyId) {
+      _currentEntries.insert(0, entry);
+    }
     notifyListeners();
     return entry;
   }
 
   Future<void> saveEntry(Entry entry) async {
     await EntryDao.instance.update(entry);
+
+    // Home list: an edited piece moves to the top.
+    _pieces.removeWhere((e) => e.id == entry.id);
+    _pieces.insert(0, entry);
+
+    // Open collection: keep it in step, including when a piece is moved in
+    // or out of the collection.
     final idx = _currentEntries.indexWhere((e) => e.id == entry.id);
-    if (idx != -1) {
-      _currentEntries[idx] = entry;
-    } else {
-      _currentEntries.insert(0, entry);
+    final belongsHere =
+        _activeStory != null && entry.storyId == _activeStory!.id;
+    if (belongsHere) {
+      if (idx != -1) {
+        _currentEntries[idx] = entry;
+      } else {
+        _currentEntries.insert(0, entry);
+      }
+    } else if (idx != -1) {
+      _currentEntries.removeAt(idx);
     }
     notifyListeners();
   }
 
-  /// Called when editor closes — adds session time to DB total.
-  Future<void> addEntryTimeSpent(String entryId, int seconds) async {
-    if (seconds <= 0) return;
-    await EntryDao.instance.addTimeSpent(entryId, seconds);
-    final idx = _currentEntries.indexWhere((e) => e.id == entryId);
-    if (idx != -1) {
-      _currentEntries[idx].timeSpentSeconds += seconds;
-      notifyListeners();
-    }
+  /// Removes a piece that never got any words, so abandoned "+" taps don't
+  /// pile up in the bin. Not for pieces the writer wrote and deleted.
+  Future<void> discardEmptyEntry(String id) async {
+    await EntryDao.instance.hardDelete(id);
+    _pieces.removeWhere((e) => e.id == id);
+    _currentEntries.removeWhere((e) => e.id == id);
+    notifyListeners();
   }
 
   Future<void> deleteEntry(String id) async {
@@ -329,23 +291,25 @@ class AppState extends ChangeNotifier {
     // If this entry was published to Sanctuary, remove it there too
     CloudflareService.instance.deletePublishedEntry(id);
     // Move entry to deleted list in memory — avoids a DB round-trip
-    final idx = _currentEntries.indexWhere((e) => e.id == id);
-    if (idx != -1) {
-      final deleted = _currentEntries[idx].copyWith(isDeleted: true);
-      _currentEntries.removeAt(idx);
+    final pieceIdx = _pieces.indexWhere((e) => e.id == id);
+    if (pieceIdx != -1) {
+      final deleted = _pieces[pieceIdx].copyWith(isDeleted: true);
+      _pieces.removeAt(pieceIdx);
       _deletedEntries.insert(0, deleted);
     }
+    _currentEntries.removeWhere((e) => e.id == id);
     notifyListeners();
   }
 
   Future<void> refreshEntries() async {
     await _loadEntriesForActiveStory();
+    await _loadPieces();
     notifyListeners();
   }
 
   /// Gets all entries including deleted ones for the bin/restore functionality.
   /// Returns all entries including soft-deleted ones (for the bin screen).
-  List<Entry> get allEntries => [..._currentEntries, ..._deletedEntries];
+  List<Entry> get allEntries => [..._pieces, ..._deletedEntries];
 
   /// Locks the app — shows lock screen overlay requiring biometric to re-enter.
   Future<void> lockApp() async {
@@ -371,7 +335,8 @@ class AppState extends ChangeNotifier {
     if (idx != -1) {
       final restored = _deletedEntries[idx].copyWith(isDeleted: false);
       _deletedEntries.removeAt(idx);
-      if (_activeStory?.id == restored.storyId) {
+      _pieces.insert(0, restored);
+      if (_activeStory != null && _activeStory!.id == restored.storyId) {
         _currentEntries.insert(0, restored);
       }
     }
@@ -399,102 +364,6 @@ class AppState extends ChangeNotifier {
       await EntryDao.instance.hardDelete(entry.id);
     }
     _deletedEntries.clear();
-    notifyListeners();
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // TODOS
-  // ─────────────────────────────────────────────────────────────────────────
-
-  Future<void> _loadTodos() async {
-    // Run mercy archival before loading — cancel any pending "due soon"
-    // notifications for todos the mercy rule just silently archived, so a
-    // reminder never fires for a task that already faded away.
-    final autoArchivedIds = await TodoDao.instance.archiveExpired();
-    for (final id in autoArchivedIds) {
-      await NotificationService.instance.cancelTask(id);
-    }
-    _activeTodos = await TodoDao.instance.getActive();
-    _archivedTodos = await TodoDao.instance.getArchived();
-  }
-
-  Future<Todo> addTodo({required String title, DateTime? deadline}) async {
-    final todo = Todo(title: title, deadline: deadline);
-    await TodoDao.instance.insert(todo);
-    _activeTodos.add(todo);
-    if (deadline != null) {
-      await NotificationService.instance.requestPermission();
-      NotificationService.instance.scheduleTaskDeadline(
-        taskId: todo.id,
-        title: title,
-        deadline: deadline,
-      );
-    }
-    notifyListeners();
-    return todo;
-  }
-
-  Future<void> updateTodoTitle(String id, String newTitle) async {
-    final idx = _activeTodos.indexWhere((t) => t.id == id);
-    if (idx == -1) return;
-    final updated = _activeTodos[idx].copyWith(title: newTitle);
-    _activeTodos[idx] = updated;
-    await TodoDao.instance.update(updated);
-    // Keep any scheduled deadline notification's title in sync — otherwise
-    // a renamed task still shows its old title when the reminder fires.
-    if (updated.deadline != null &&
-        updated.deadline!.isAfter(DateTime.now())) {
-      NotificationService.instance.scheduleTaskDeadline(
-        taskId: updated.id,
-        title: newTitle,
-        deadline: updated.deadline!,
-      );
-    }
-    notifyListeners();
-  }
-
-  /// Marks complete in DB. UI calls this immediately; AnimatedOpacity
-  /// handles the 3-second fade, then calls archiveTodo().
-  Future<void> completeTodo(String id) async {
-    await TodoDao.instance.complete(id);
-    final idx = _activeTodos.indexWhere((t) => t.id == id);
-    if (idx != -1) {
-      _activeTodos[idx] = _activeTodos[idx].copyWith(
-        isCompleted: true,
-        completedAt: DateTime.now(),
-      );
-    }
-    // Task is done — don't let a "due soon" reminder fire for it later.
-    await NotificationService.instance.cancelTask(id);
-    notifyListeners();
-  }
-
-  /// Called after the 3-second fade animation finishes.
-  Future<void> archiveTodo(String id) async {
-    await TodoDao.instance.archive(id);
-    _activeTodos.removeWhere((t) => t.id == id);
-    // Faded away — cancel any pending deadline reminder for it.
-    await NotificationService.instance.cancelTask(id);
-    notifyListeners();
-  }
-
-  /// Restores an archived todo back to active list.
-  Future<void> restoreTodo(String id) async {
-    await TodoDao.instance.restore(id);
-    await _loadTodos(); // Reload both active and archived lists
-    notifyListeners();
-  }
-
-  /// Permanently deletes an archived todo from database.
-  Future<void> permanentlyDeleteTodo(String id) async {
-    await TodoDao.instance.hardDelete(id);
-    _archivedTodos.removeWhere((t) => t.id == id);
-    await NotificationService.instance.cancelTask(id);
-    notifyListeners();
-  }
-
-  Future<void> runMercyArchive() async {
-    await _loadTodos();
     notifyListeners();
   }
 }

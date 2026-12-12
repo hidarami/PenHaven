@@ -4,9 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../services/lock_service.dart';
 import '../lock/pin_setup_screen.dart';
-import '../onboarding/onboarding_screen.dart';
 import '../../providers/app_state.dart';
-import '../../providers/atmosphere_state.dart';
+import '../../providers/palette_state.dart';
 import '../../theme/app_colors.dart';
 import 'about_section.dart';
 import 'settings_section.dart';
@@ -19,7 +18,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
-    final atmosphereState = context.watch<AtmosphereState>();
+    final atmosphereState = context.watch<PaletteState>();
     final isDark = appState.isDarkMode;
     final bg = atmosphereState.backgroundFor(isDark);
     final textColor = AppColors.readableText(bg);
@@ -82,7 +81,7 @@ class SettingsScreen extends StatelessWidget {
                           appState.isLockEnabled ? 'App Lock · On' : 'App Lock',
                       description: appState.isLockEnabled
                           ? 'PIN lock is active. Tap to change or remove.'
-                          : 'Set a PIN to protect your sanctuary.',
+                          : 'Set a PIN to protect your writing.',
                       isDark: isDark,
                       bg: bg,
                       onTap: () => appState.isLockEnabled
@@ -95,56 +94,25 @@ class SettingsScreen extends StatelessWidget {
 
               const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-              // ── SANCTUARY ────────────────────────────────────────────
+              // ── COMMUNITY ────────────────────────────────────────────
               SliverToBoxAdapter(
                 child: SettingsSection(
-                  label: 'SANCTUARY',
+                  label: 'COMMUNITY',
                   isDark: isDark,
                   bg: bg,
                   children: [
                     SettingsToggleTile(
-                      icon: Icons.nightlight_rounded,
-                      label: appState.isSanctuaryEnabled
-                          ? 'Sanctuary · On'
-                          : 'Sanctuary · Off',
+                      icon: Icons.menu_book_outlined,
+                      label: 'Read tab',
                       description: appState.isSanctuaryEnabled
-                          ? 'The community space is visible. Your published entries appear in the feed.'
-                          : 'The community space is hidden. Your entries are frozen from public view.',
+                          ? 'Reading and publishing are on. Your published pieces appear in the feed.'
+                          : 'Off by default. Turn on to read what others write and to publish. Nothing is shared until you choose to.',
                       value: appState.isSanctuaryEnabled,
                       isDark: isDark,
                       bg: bg,
                       onChanged: (v) => v
                           ? appState.setSanctuaryEnabled(true)
                           : _confirmDisableSanctuary(context, appState),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-              // ── HELP ─────────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: SettingsSection(
-                  label: 'HELP',
-                  isDark: isDark,
-                  bg: bg,
-                  children: [
-                    SettingsNavTile(
-                      icon: Icons.play_circle_outline_rounded,
-                      label: 'View Tutorial Again',
-                      description: 'Restart the onboarding walkthrough.',
-                      isDark: isDark,
-                      bg: bg,
-                      onTap: () async {
-                        await context.read<AppState>().resetOnboarding();
-                        if (!context.mounted) return;
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                              builder: (_) => const OnboardingScreen()),
-                          (route) => false,
-                        );
-                      },
                     ),
                   ],
                 ),
@@ -169,13 +137,12 @@ class SettingsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Turn off Sanctuary?'),
+        title: const Text('Turn off the Read tab?'),
         content: const Text(
-          'This hides the community space entirely — the Sanctuary panel and '
-          'the Reflections tab in your Library will disappear, and your '
-          'published entries and reflections will be removed from the public '
-          'feed.\n\nNothing is deleted. Turn Sanctuary back on any time and '
-          'everything reappears exactly as it was.',
+          'This hides reading and publishing. The Read tab and the Replies '
+          'tab in your Shelf disappear, and your published pieces and '
+          'replies are hidden from the public feed.\n\nNothing is deleted. '
+          'Turn it back on any time and everything reappears as it was.',
         ),
         actions: [
           TextButton(
@@ -187,7 +154,7 @@ class SettingsScreen extends StatelessWidget {
               Navigator.pop(ctx);
               appState.setSanctuaryEnabled(false);
             },
-            child: const Text('Turn Off',
+            child: Text('Turn Off',
                 style: TextStyle(color: AppColors.danger)),
           ),
         ],
@@ -205,7 +172,7 @@ class SettingsScreen extends StatelessWidget {
 
   void _showLockOptions(BuildContext context, AppState appState) async {
     final isDark = appState.isDarkMode;
-    final bg = isDark ? AppColors.warmDark : AppColors.warmWhite;
+    final bg = isDark ? AppColors.black : AppColors.white;
     final textColor = AppColors.readableText(bg);
     final mutedColor = AppColors.readableMuted(bg);
 
@@ -251,7 +218,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(
                     Icons.fingerprint_rounded,
-                    color: bioEnabled ? AppColors.aqua : mutedColor,
+                    color: bioEnabled ? AppColors.accent : mutedColor,
                   ),
                   title: Text(
                     'Biometric Unlock',
@@ -269,14 +236,14 @@ class SettingsScreen extends StatelessWidget {
                       await LockService.instance.setBiometricEnabled(v);
                       setSheetState(() => bioEnabled = v);
                     },
-                    activeThumbColor: AppColors.aqua,
-                    activeTrackColor: AppColors.aqua,
+                    activeThumbColor: AppColors.accent,
+                    activeTrackColor: AppColors.accent,
                   ),
                 ),
 
               // Remove lock
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.lock_open_outlined,
                   color: AppColors.danger,
                 ),
@@ -314,7 +281,7 @@ class SettingsScreen extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child:
-                const Text('Remove', style: TextStyle(color: AppColors.danger)),
+                Text('Remove', style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
